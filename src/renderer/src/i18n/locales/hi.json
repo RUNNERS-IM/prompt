@@ -9490,7 +9490,9 @@
           "f9a9cf6928": "बोलकर लिखना चालू करने से पहले माइक्रोफ़ोन की अनुमति ज़रूरी है।",
           "1eac933202": "macOS Privacy & Security खुल गया। एक्सेस देने के बाद बोलकर लिखना फिर से चालू करें।",
           "cd9fe37556": "माइक्रोफ़ोन की अनुमति मिल गई",
-          "openAiKeyName": "आपकी OpenAI ट्रांसक्रिप्शन key"
+          "openAiKeyName": "आपकी OpenAI ट्रांसक्रिप्शन key",
+          "dictationShortcutDescription": "किसी भी फ़ोकस किए गए pane में टेक्स्ट बोलकर लिखने के लिए {{shortcut}} दबाएँ।",
+          "dictationModesDescription": "टॉगल: शुरू करने के लिए {{shortcut}} एक बार दबाएँ, रोकने के लिए फिर दबाएँ। दबाए रखें: {{shortcut}} दबाए रखने तक बोलकर लिखा जाता है।"
         },
         "WorktreeSymlinksSection": {
           "1c1e35b219": "{{value0}} हटाएँ",
@@ -11321,6 +11323,8 @@
               "322d457a0d": "transcription",
               "dcc7846641": "क्लाउड speech-to-text model के लिए इस्तेमाल होने वाली OpenAI API key कॉन्फ़िगर करें।",
               "ebfd0b32e5": "OpenAI ट्रांसक्रिप्शन",
+              "microphoneTitle": "माइक्रोफ़ोन",
+              "microphoneDescription": "चुनें कि बोलकर लिखने के लिए कौन-सा इनपुट डिवाइस इस्तेमाल हो।",
               "micInput": "इनपुट",
               "micDevice": "डिवाइस",
               "micAirpods": "airpods",
@@ -12264,6 +12268,19 @@
           "devChannelUnsupported": "{{value0}} बिल्ड केवल {{value1}} के लिए बनाए जाते हैं। Linux पर Stable या RC ही उपलब्ध रहते हैं।",
           "downloadInstaller": "इंस्टॉलर डाउनलोड करें",
           "manualInstallHint": "Windows पर {{value0}} बिल्ड unsigned होते हैं, इसलिए ऐप का अपडेटर इन्हें signed बिल्ड के ऊपर इंस्टॉल नहीं कर सकता। डाउनलोड किया गया इंस्टॉलर एक बार चलाएँ। Windows अज्ञात प्रकाशक की चेतावनी दिखाएगा। इसके बाद Stable पर वापस जाने सहित हर बदलाव यहीं से हो सकेगा।"
+        },
+        "VoiceMicrophoneSetting": {
+          "systemDefault": "सिस्टम डिफ़ॉल्ट",
+          "unavailable": "उपलब्ध नहीं",
+          "label": "माइक्रोफ़ोन",
+          "description": "बोलकर लिखने के लिए इस्तेमाल होने वाला इनपुट डिवाइस। सिस्टम डिफ़ॉल्ट, OS की माइक्रोफ़ोन सेटिंग का पालन करता है।",
+          "accessHint": "इनपुट डिवाइस की सूची देखने के लिए माइक्रोफ़ोन का एक्सेस दें।",
+          "allowAccess": "एक्सेस दें",
+          "noMicrophoneFound": "कोई माइक्रोफ़ोन नहीं मिला। कोई माइक्रोफ़ोन जोड़ें, फिर दोबारा कोशिश करें।",
+          "openFailedDetail": "माइक्रोफ़ोन नहीं खुल सका। {{value0}}",
+          "openFailed": "माइक्रोफ़ोन नहीं खुल सका।",
+          "openedSystemSettings": "macOS का Privacy & Security खुल गया है। माइक्रोफ़ोन का एक्सेस दें, फिर दोबारा कोशिश करें।",
+          "permissionDenied": "माइक्रोफ़ोन का एक्सेस बंद है। इसे अपनी सिस्टम सेटिंग्स में दें, फिर दोबारा कोशिश करें।"
         },
         "TerminalTccAttributionNotice": {
           "body": "टर्मिनल daemon ऐसे Orca इंस्टॉल से शुरू हुआ था जो अब मौजूद नहीं है, इसलिए macOS इसके कमांड को Orca के नाम से नहीं जोड़ पाता। Accessibility और Automation की अनुमतियाँ चुपचाप अनदेखी हो जाती हैं (osascript त्रुटि -25211 के साथ विफल होता है)। daemon को रीस्टार्ट करने से यह ठीक हो जाता है, लेकिन चल रहे टर्मिनल सत्र बंद हो जाएँगे।",
@@ -16897,6 +16914,26 @@
           }
         }
       },
+      "dictation": {
+        "DictationController": {
+          "de136f1199": "बोली पहचानने में त्रुटि: {{value0}}",
+          "7afff43472": "बोलकर लिखना पूरा हुआ, लेकिन कोई टेक्स्ट फ़ील्ड फ़ोकस में नहीं था।",
+          "55127a3706": "बोलकर लिखना विफल रहा: {{value0}}",
+          "bb7f599ee7": "सेटिंग्स खोलें",
+          "2d5b9fabf9": "माइक्रोफ़ोन की पहुँच अस्वीकृत है। सिस्टम सेटिंग्स में पहुँच दें, फिर Orca को रीस्टार्ट करें।",
+          "5d2c3e7ae3": "कोई आवाज़ नहीं मिली।",
+          "micFallback": "चुना गया माइक्रोफ़ोन उपलब्ध नहीं है। सिस्टम डिफ़ॉल्ट का उपयोग हो रहा है।",
+          "micDisconnected": "माइक्रोफ़ोन डिस्कनेक्ट हो गया। बोलकर लिखना बंद हो गया।"
+        },
+        "DictationIndicator": {
+          "335e1bc6cb": "बोलकर लिखना रोकें",
+          "7f3660a7ba": "माइक शुरू हो रहा है…",
+          "f082d0cb9d": "प्रोसेस हो रहा है…",
+          "3de5a129e7": "सुन रहा है",
+          "4977162383": "बहुत तेज़ आवाज़",
+          "25f2b7a6a5": "बोल रहे हैं"
+        }
+      },
       "dashboard": {
         "DashboardAgentChildDisclosure": {
           "hideChildAgents_one": "{{count}} child agent छिपाएँ",
@@ -19300,6 +19337,8 @@
         "noFiles": "कोई मिलती-जुलती फ़ाइल नहीं",
         "filesLoadFailed": "फ़ाइलें लोड नहीं हो सकीं।",
         "attach": "फ़ाइल अटैच करें",
+        "startDictation": "बोलकर लिखना शुरू करें",
+        "stopDictation": "बोलकर लिखना रोकें",
         "noSkills": "कोई मेल खाता skill नहीं",
         "noCommandsOrSkills": "कोई मेल खाता कमांड या skill नहीं",
         "noCommands": "कोई मेल खाता कमांड नहीं",
@@ -20622,6 +20661,7 @@
     },
     "voice": {
       "demoPrompt": "edge case के लिए इस diff का review करें और जो भी मिले उसके लिए टेस्ट जोड़ें।",
+      "startDictation": "बोलकर लिखना शुरू करें",
       "agentPromptTitle": "Agent prompt",
       "listening": "सुन रहा है…",
       "unassignedInstruction": "फ़ोकस किए गए pane में बोलकर लिखना शुरू करने से पहले एक शॉर्टकट असाइन करें।",
@@ -22290,6 +22330,7 @@
       "workspaceOpenBoard": "वर्कस्पेस बोर्ड टॉगल करें",
       "dashboardToggle": "Agent Dashboard चालू/बंद करें",
       "workspaceSelectByIndex": "वर्कस्पेस 1–9 चुनें",
+      "voiceDictation": "बोलकर लिखना",
       "viewTasks": "कार्य खोलें",
       "sidebarLeftToggle": "साइड बार टॉगल करें",
       "sidebarRightToggle": "दायाँ साइड बार टॉगल करें",

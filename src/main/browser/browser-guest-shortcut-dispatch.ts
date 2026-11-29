@@ -10,12 +10,14 @@ import type { BrowserPageTabShortcut } from '../../shared/browser-page-command-t
 import type { ResolveRenderer } from './browser-guest-renderer-target'
 import { matchesGuestTabShortcut } from './browser-guest-tab-shortcut'
 
+export type ShouldForwardDictationShortcut = () => boolean
 export type IsMobileEmulatorEnabled = () => boolean
 export type GuestShortcutInput = WindowShortcutInput & { isAutoRepeat?: boolean }
 
 export type GuestShortcutForwardContext = {
   browserTabId: string
   resolveRenderer: ResolveRenderer
+  shouldForwardDictationShortcut?: ShouldForwardDictationShortcut
   isMobileEmulatorEnabled?: IsMobileEmulatorEnabled
   getKeybindings?: () => KeybindingOverrides | undefined
   resolveWorktreeId?: (browserTabId: string) => string | null
@@ -32,6 +34,7 @@ export function forwardGuestShortcutInput(
   const {
     browserTabId,
     resolveRenderer,
+    shouldForwardDictationShortcut,
     isMobileEmulatorEnabled,
     getKeybindings,
     resolveWorktreeId,
@@ -45,6 +48,7 @@ export function forwardGuestShortcutInput(
   }
   if (input.isAutoRepeat) {
     if (
+      (action?.type === 'dictationKeyDown' && shouldForwardDictationShortcut?.()) ||
       action?.type === 'deleteCurrentWorkspace' ||
       // Why: Orca claims a held tab chord on every repeat but acts once, so repeats never reach the page.
       matchesGuestTabShortcut(
@@ -155,6 +159,11 @@ export function forwardGuestShortcutInput(
     } else {
       renderer.send('ui:jumpToTabIndex', action.index)
     }
+  } else if (action?.type === 'dictationKeyDown') {
+    if (!shouldForwardDictationShortcut?.()) {
+      return false
+    }
+    renderer.send('ui:dictationKeyDown')
   } else if (
     matchesGuestTabShortcut(
       input,

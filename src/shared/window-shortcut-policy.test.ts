@@ -36,7 +36,7 @@ describe('resolveWindowShortcutAction', () => {
         { code: 'KeyE', key: 'e', meta: false, control: true, alt: false, shift: false },
         'linux'
       )
-    ).toBeNull()
+    ).toEqual({ type: 'dictationKeyDown' })
   })
 
   it.each(['darwin', 'linux', 'win32'] as const)(

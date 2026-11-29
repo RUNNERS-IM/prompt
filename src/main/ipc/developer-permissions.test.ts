@@ -189,13 +189,12 @@ describe('registerDeveloperPermissionHandlers', () => {
     expect(terminalHostsStatusMock).not.toHaveBeenCalled()
   })
 
-  // 마이크 · 카메라 · USB · 블루투스는 앱 권한에서 뺐다. 옛 화면이 물어도 macOS 에 묻지 않는다.
-  it('never asks macOS for microphone or camera and lists only the kept permissions', async () => {
+  it('allows the dictation microphone without listing it in developer settings', async () => {
     getMacosFullDiskAccessStatusMock.mockResolvedValue('granted')
     getMediaAccessStatusMock.mockReturnValue('granted')
     registerDeveloperPermissionHandlers()
 
-    for (const id of ['microphone', 'camera', 'usb', 'bluetooth']) {
+    for (const id of ['camera', 'usb', 'bluetooth']) {
       await expect(getRequestHandler()({}, { id })).resolves.toEqual({
         id,
         status: 'unsupported',
@@ -213,6 +212,14 @@ describe('registerDeveloperPermissionHandlers', () => {
       'local-network'
     ])
     expect(getMediaAccessStatusMock.mock.calls).toEqual([['screen']])
+
+    askForMediaAccessMock.mockResolvedValue(true)
+    await expect(getRequestHandler()({}, { id: 'microphone' })).resolves.toEqual({
+      id: 'microphone',
+      status: 'granted',
+      openedSystemSettings: false
+    })
+    expect(askForMediaAccessMock.mock.calls).toEqual([['microphone']])
   })
 
   it('keeps the local-network status unknown when UDP send settles without an error', async () => {

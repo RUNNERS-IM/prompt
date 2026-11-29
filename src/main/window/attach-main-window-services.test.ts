@@ -583,7 +583,7 @@ describe('attachMainWindowServices', () => {
     const permissionHandler = setPermissionRequestHandlerMock.mock.calls[0][0]
     const callback = vi.fn()
 
-    permissionHandler(null, 'media', callback, { mediaTypes: ['audio'] })
+    permissionHandler(null, 'media', callback, { isMainFrame: true, mediaTypes: ['audio'] })
     permissionHandler(null, 'fullscreen', callback)
     permissionHandler(null, 'pointerLock', callback)
     permissionHandler(null, 'clipboard-read', callback)
@@ -591,12 +591,33 @@ describe('attachMainWindowServices', () => {
     expect(callback.mock.calls).toEqual([[false], [true], [true], [false]])
   })
 
-  it('never asks macOS for camera or microphone access', () => {
-    attachMainWindowServices(createMainWindow() as never, createStore(), createRuntime() as never)
-    const permissionHandler = setPermissionRequestHandlerMock.mock.calls[0][0]
-    permissionHandler(null, 'media', vi.fn(), { mediaTypes: ['audio', 'video'] })
+  it('grants only main-frame microphone requests and checks', async () => {
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform')
+    Object.defineProperty(process, 'platform', { value: 'darwin' })
+    try {
+      const mainWindow = createMainWindow()
+      attachMainWindowServices(mainWindow as never, createStore(), createRuntime() as never)
+      const request = setPermissionRequestHandlerMock.mock.calls[0][0]
+      const check = setPermissionCheckHandlerMock.mock.calls[0][0]
+      const callback = vi.fn()
+      const contents = mainWindow.webContents
+      const details = { isMainFrame: true, requestingUrl: contents.getURL(), mediaTypes: ['audio'] }
 
-    expect(systemPreferencesAskForMediaAccessMock).not.toHaveBeenCalled()
+      request(contents, 'media', callback, { ...details, mediaTypes: ['audio', 'video'] })
+      request(contents, 'media', callback, { ...details, isMainFrame: false })
+      request({}, 'media', callback, details)
+      expect(callback.mock.calls).toEqual([[false], [false], [false]])
+      expect(systemPreferencesAskForMediaAccessMock).not.toHaveBeenCalled()
+
+      request(contents, 'media', callback, details)
+      await vi.waitFor(() => expect(callback).toHaveBeenLastCalledWith(true))
+      expect(systemPreferencesAskForMediaAccessMock.mock.calls).toEqual([['microphone']])
+      expect(check(contents, 'media', '', { ...details, mediaType: 'audio' })).toBe(true)
+      expect(check(contents, 'media', '', { ...details, mediaType: 'video' })).toBe(false)
+      expect(check({}, 'media', '', { ...details, mediaType: 'audio' })).toBe(false)
+    } finally {
+      Object.defineProperty(process, 'platform', platform ?? { value: process.platform })
+    }
   })
 
   it('clears browser guest registrations when the main window closes', () => {

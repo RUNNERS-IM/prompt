@@ -9303,7 +9303,9 @@
           "f9a9cf6928": "ต้องได้รับสิทธิ์ใช้ไมโครโฟนก่อนเปิดใช้งานการพิมพ์ด้วยเสียง",
           "1eac933202": "เปิด Privacy & Security ของ macOS แล้ว เปิดใช้งานการพิมพ์ด้วยเสียงอีกครั้งหลังให้สิทธิ์",
           "cd9fe37556": "ได้รับสิทธิ์ใช้ไมโครโฟนแล้ว",
-          "openAiKeyName": "OpenAI transcription key ของคุณ"
+          "openAiKeyName": "OpenAI transcription key ของคุณ",
+          "dictationShortcutDescription": "กด {{shortcut}} เพื่อพิมพ์ข้อความด้วยเสียงลงใน pane ที่โฟกัสอยู่",
+          "dictationModesDescription": "สลับ: กด {{shortcut}} หนึ่งครั้งเพื่อเริ่ม และกดอีกครั้งเพื่อหยุด กดค้าง: พิมพ์ด้วยเสียงขณะกด {{shortcut}} ค้างไว้"
         },
         "WorktreeSymlinksSection": {
           "1c1e35b219": "นำ {{value0}} ออก",
@@ -11134,6 +11136,8 @@
               "322d457a0d": "การถอดเสียง",
               "dcc7846641": "กำหนดค่า OpenAI API key ที่ใช้กับโมเดลแปลงเสียงเป็นข้อความบนคลาวด์",
               "ebfd0b32e5": "การถอดเสียงของ OpenAI",
+              "microphoneTitle": "ไมโครโฟน",
+              "microphoneDescription": "เลือกอุปกรณ์อินพุตที่การพิมพ์ด้วยเสียงใช้",
               "micInput": "อินพุต",
               "micDevice": "อุปกรณ์",
               "micAirpods": "airpods",
@@ -12076,6 +12080,19 @@
           "devChannelUnsupported": "build {{value0}} มีเฉพาะสำหรับ {{value1}} เท่านั้น Linux ใช้ได้เฉพาะ Stable หรือ RC",
           "downloadInstaller": "ดาวน์โหลดตัวติดตั้ง",
           "manualInstallHint": "build {{value0}} ไม่ได้ลงนามบน Windows ตัวอัปเดตในแอปจึงติดตั้งทับ build ที่ลงนามแล้วไม่ได้ ให้เรียกใช้ตัวติดตั้งที่ดาวน์โหลดมาหนึ่งครั้ง (Windows จะเตือนว่าไม่รู้จักผู้เผยแพร่) หลังจากนั้นการสลับทุกครั้ง รวมถึงการกลับไปใช้ Stable จะทำได้จากที่นี่"
+        },
+        "VoiceMicrophoneSetting": {
+          "systemDefault": "ค่าเริ่มต้นของระบบ",
+          "unavailable": "ไม่พร้อมใช้งาน",
+          "label": "ไมโครโฟน",
+          "description": "อุปกรณ์อินพุตที่ใช้สำหรับการพิมพ์ด้วยเสียง ค่าเริ่มต้นของระบบจะใช้ตามการตั้งค่าไมโครโฟนของระบบปฏิบัติการ",
+          "accessHint": "อนุญาตการเข้าถึงไมโครโฟนเพื่อแสดงรายการอุปกรณ์อินพุต",
+          "allowAccess": "อนุญาตการเข้าถึง",
+          "noMicrophoneFound": "ไม่พบไมโครโฟน เชื่อมต่อไมโครโฟนแล้วลองอีกครั้ง",
+          "openFailedDetail": "เปิดไมโครโฟนไม่ได้ {{value0}}",
+          "openFailed": "เปิดไมโครโฟนไม่ได้",
+          "openedSystemSettings": "เปิด Privacy & Security ของ macOS แล้ว อนุญาตการเข้าถึงไมโครโฟนแล้วลองอีกครั้ง",
+          "permissionDenied": "การเข้าถึงไมโครโฟนถูกบล็อก อนุญาตในการตั้งค่าระบบแล้วลองอีกครั้ง"
         },
         "TerminalTccAttributionNotice": {
           "body": "terminal daemon ถูกเริ่มโดย Orca ที่ติดตั้งไว้ซึ่งไม่มีอยู่แล้ว macOS จึงระบุไม่ได้ว่าคำสั่งเหล่านั้นมาจาก Orca สิทธิ์ Accessibility และ Automation จะถูกเพิกเฉยโดยไม่แจ้งเตือน (osascript ล้มเหลวพร้อมข้อผิดพลาด -25211) การรีสตาร์ท daemon จะแก้ปัญหานี้ได้ แต่ terminal session ที่กำลังทำงานอยู่จะถูกปิด",
@@ -16637,6 +16654,26 @@
           }
         }
       },
+      "dictation": {
+        "DictationController": {
+          "de136f1199": "ข้อผิดพลาดเกี่ยวกับเสียงพูด: {{value0}}",
+          "7afff43472": "การพิมพ์ด้วยเสียงเสร็จสิ้น แต่ไม่มีช่องข้อความที่โฟกัสอยู่",
+          "55127a3706": "การพิมพ์ด้วยเสียงล้มเหลว: {{value0}}",
+          "bb7f599ee7": "เปิดการตั้งค่า",
+          "2d5b9fabf9": "ไม่อนุญาตให้เข้าถึงไมโครโฟน ให้สิทธิ์ในการตั้งค่าระบบ แล้วรีสตาร์ท Orca",
+          "5d2c3e7ae3": "ไม่พบเสียงพูด",
+          "micFallback": "ไมโครโฟนที่เลือกไม่พร้อมใช้งาน ใช้ค่าเริ่มต้นของระบบแทน",
+          "micDisconnected": "ไมโครโฟนถูกถอดออก การพิมพ์ด้วยเสียงหยุดทำงาน"
+        },
+        "DictationIndicator": {
+          "335e1bc6cb": "หยุดพิมพ์ด้วยเสียง",
+          "7f3660a7ba": "กำลังเปิดไมโครโฟน…",
+          "f082d0cb9d": "กำลังประมวลผล…",
+          "3de5a129e7": "กำลังฟัง",
+          "4977162383": "เสียงดังเกินไป",
+          "25f2b7a6a5": "กำลังพูด"
+        }
+      },
       "dashboard": {
         "DashboardAgentChildDisclosure": {
           "hideChildAgents_other": "ซ่อน child agent {{count}} ตัว",
@@ -19001,6 +19038,8 @@
         "noFiles": "ไม่มีไฟล์ที่ตรงกัน",
         "filesLoadFailed": "โหลดไฟล์ไม่ได้",
         "attach": "แนบไฟล์",
+        "startDictation": "เริ่มพิมพ์ด้วยเสียง",
+        "stopDictation": "หยุดพิมพ์ด้วยเสียง",
         "noSkills": "ไม่พบ skill ที่ตรงกัน",
         "noCommandsOrSkills": "ไม่พบคำสั่งหรือ skill ที่ตรงกัน",
         "noCommands": "ไม่พบคำสั่งที่ตรงกัน",
@@ -20266,6 +20305,7 @@
     },
     "voice": {
       "demoPrompt": "รีวิว diff นี้เพื่อหา edge case และเพิ่มการทดสอบสำหรับสิ่งที่พบ",
+      "startDictation": "เริ่มพิมพ์ด้วยเสียง",
       "agentPromptTitle": "Prompt ของ agent",
       "listening": "กำลังฟัง...",
       "unassignedInstruction": "กำหนดปุ่มลัดการพิมพ์ด้วยเสียงก่อนเริ่มพิมพ์ด้วยเสียงใน pane ที่โฟกัสอยู่",
@@ -21911,6 +21951,7 @@
       "workspaceOpenBoard": "สลับ Workspace Board",
       "dashboardToggle": "สลับ Agent Dashboard",
       "workspaceSelectByIndex": "เลือก Workspace 1–9",
+      "voiceDictation": "การพิมพ์ด้วยเสียง",
       "viewTasks": "เปิด Tasks",
       "sidebarLeftToggle": "สลับแถบด้านข้าง",
       "sidebarRightToggle": "สลับแถบด้านข้างขวา",

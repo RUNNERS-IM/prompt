@@ -1142,6 +1142,7 @@
   "featureTips": {
     "voice": {
       "demoPrompt": "Revise este diff em busca de casos extremos e adicione testes para tudo o que encontrar.",
+      "startDictation": "Iniciar ditado",
       "agentPromptTitle": "Prompt do agente",
       "listening": "Ouvindo...",
       "unassignedInstruction": "Atribua um atalho de ditado antes de iniciar o ditado por voz em um painel em foco.",
@@ -6991,7 +6992,9 @@
           "f9a9cf6928": "A permissão do microfone é necessária antes de ativar o ditado por voz.",
           "1eac933202": "Privacidade e Segurança do macOS aberta. Ative o ditado novamente após conceder o acesso.",
           "cd9fe37556": "Permissão do microfone concedida",
-          "openAiKeyName": "Sua chave de transcrição da OpenAI"
+          "openAiKeyName": "Sua chave de transcrição da OpenAI",
+          "dictationShortcutDescription": "Pressione {{shortcut}} para ditar texto em qualquer painel com foco.",
+          "dictationModesDescription": "Alternar: pressione {{shortcut}} uma vez para iniciar e novamente para parar. Manter pressionado: dite enquanto mantém {{shortcut}} pressionado."
         },
         "NotificationsPane": {
           "906b4afebf": "Enviar Notificação de Teste",
@@ -7086,6 +7089,8 @@
               "322d457a0d": "transcrição",
               "dcc7846641": "Configure a chave de API da OpenAI usada para modelos de voz para texto na nuvem.",
               "ebfd0b32e5": "Transcrição da OpenAI",
+              "microphoneTitle": "Microfone",
+              "microphoneDescription": "Escolha qual dispositivo de entrada o ditado por voz usa.",
               "micInput": "entrada",
               "micDevice": "dispositivo",
               "micAirpods": "airpods",
@@ -8533,6 +8538,19 @@
               }
             }
           }
+        },
+        "VoiceMicrophoneSetting": {
+          "systemDefault": "Padrão do sistema",
+          "unavailable": "indisponível",
+          "label": "Microfone",
+          "description": "Dispositivo de entrada usado para ditado por voz. O padrão do sistema segue a configuração de microfone do SO.",
+          "accessHint": "Permita o acesso ao microfone para listar dispositivos de entrada.",
+          "allowAccess": "Permitir acesso",
+          "noMicrophoneFound": "Nenhum microfone foi encontrado. Conecte um e tente novamente.",
+          "openFailedDetail": "Não foi possível abrir o microfone. {{value0}}",
+          "openFailed": "Não foi possível abrir o microfone.",
+          "openedSystemSettings": "Privacidade e Segurança do macOS aberta. Conceda acesso ao microfone e tente novamente.",
+          "permissionDenied": "O acesso ao microfone está bloqueado. Conceda-o nas configurações do sistema e tente novamente."
         },
         "AdvancedPane": {
           "40b29e0bf3": "Reiniciar",
@@ -19654,6 +19672,26 @@
         "157bb5ecbb": "Abrir GitHub",
         "8c967b4d15": "Mais tarde"
       },
+      "dictation": {
+        "DictationController": {
+          "de136f1199": "Erro de fala: {{value0}}",
+          "7afff43472": "O ditado terminou, mas nenhum campo de texto estava em foco.",
+          "55127a3706": "Falha no ditado: {{value0}}",
+          "bb7f599ee7": "Abrir Configurações",
+          "2d5b9fabf9": "Acesso ao microfone negado. Conceda acesso nas configurações do sistema e reinicie o Orca.",
+          "5d2c3e7ae3": "Nenhuma fala detectada.",
+          "micFallback": "O microfone selecionado não está disponível. Usando o padrão do sistema.",
+          "micDisconnected": "Microfone desconectado. O ditado foi interrompido."
+        },
+        "DictationIndicator": {
+          "335e1bc6cb": "Parar ditado",
+          "7f3660a7ba": "Iniciando microfone…",
+          "f082d0cb9d": "Processando…",
+          "3de5a129e7": "Ouvindo",
+          "4977162383": "Muito alto",
+          "25f2b7a6a5": "Falando"
+        }
+      },
       "link": {
         "routing": {
           "preference": {
@@ -20523,6 +20561,8 @@
         "locked": "A entrada está retida por outro dispositivo.",
         "placeholder": "Enviar uma mensagem…",
         "attach": "Anexar arquivo",
+        "startDictation": "Iniciar ditado",
+        "stopDictation": "Parar ditado",
         "noSkills": "Nenhuma skill correspondente",
         "noCommandsOrSkills": "Nenhum comando ou skill correspondente",
         "noCommands": "Nenhum comando correspondente",
@@ -22972,6 +23012,7 @@
       "workspaceOpenBoard": "Alternar Quadro do Espaço de Trabalho",
       "dashboardToggle": "Alternar Painel de Agentes",
       "workspaceSelectByIndex": "Selecionar Espaço de Trabalho 1–9",
+      "voiceDictation": "Ditado",
       "viewTasks": "Abrir Tarefas",
       "sidebarLeftToggle": "Alternar Barra Lateral",
       "sidebarRightToggle": "Alternar Barra Lateral Direita",

@@ -573,6 +573,23 @@ describe('partition permission policy', () => {
     expect(mocks.handleGuestWillDownload).not.toHaveBeenCalled()
   })
 
+  it('denies microphone and camera on a browser profile', async () => {
+    const install = await loadInstaller()
+    install(profileFor('persist:browsing-1'))
+    const session = sessionsByPartition.get('persist:browsing-1')
+    const request = session?.setPermissionRequestHandler.mock.calls[0]?.[0]
+    const check = session?.setPermissionCheckHandler.mock.calls[0]?.[0]
+    const url = 'https://example.test'
+    const guest = { id: 42, getURL: () => url }
+    const callback = vi.fn()
+
+    for (const mediaType of ['audio', 'video']) {
+      request(guest, 'media', callback, { requestingUrl: url, mediaTypes: [mediaType] })
+      expect(check(guest, 'media', url, { mediaType })).toBe(false)
+    }
+    expect(callback.mock.calls).toEqual([[false], [false]])
+  })
+
   it('denies every request and check on a strict partition without WebAuthn handlers', async () => {
     const install = await loadInstaller()
     install(profileFor('orca-doc-preview'), { permissions: 'deny' })

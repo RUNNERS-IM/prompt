@@ -208,13 +208,13 @@ const windowsRuntimeResources = existsSync(
   : []
 
 // Shared with the terminal host helper so its purpose strings cannot drift from the app's.
-// 폴더 · 로컬 네트워크 · AppleEvents 만 둔다. 위치 · 연락처 · 캘린더 · 미리 알림 · 마이크 · 카메라 · 블루투스 · 소리 녹음은
-// 쓰는 기능이 없어 뺐다(2026-11-27 사용자: 「필요없는 기능, 권한 싹다 제거해줘」). 다시 넣으면 entitlements.mac.plist 도 같이 본다.
+// 받아쓰기용 마이크 문구는 entitlements.mac.plist의 audio-input 권한과 함께 둔다.
 const macUsageDescriptions = {
   NSAppleEventsUsageDescription:
     'Prompt allows terminal-launched developer tools to automate local apps when you request it.',
   NSLocalNetworkUsageDescription:
     'Prompt allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
+  NSMicrophoneUsageDescription: 'Prompt uses the microphone for voice dictation.',
   NSBonjourServices: ['_http._tcp', '_https._tcp'],
   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
 }

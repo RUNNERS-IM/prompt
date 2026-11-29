@@ -12,6 +12,7 @@ import type {
 } from '../../shared/developer-permissions-types'
 
 const PRIVACY_PANE_URLS: Partial<Record<DeveloperPermissionId, string>> = {
+  microphone: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone',
   screen: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
   accessibility: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',
   'full-disk-access': 'x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles',
@@ -35,13 +36,13 @@ function unsupportedOffMac(): DeveloperPermissionStatus | null {
   return process.platform === 'darwin' ? null : 'unsupported'
 }
 
-function getScreenStatus(): DeveloperPermissionStatus {
+function getMediaStatus(mediaType: 'microphone' | 'screen'): DeveloperPermissionStatus {
   const unsupported = unsupportedOffMac()
   if (unsupported) {
     return unsupported
   }
   try {
-    return systemPreferences.getMediaAccessStatus('screen')
+    return systemPreferences.getMediaAccessStatus(mediaType)
   } catch {
     return 'unknown'
   }
@@ -139,8 +140,9 @@ function triggerLocalNetworkPrompt(): Promise<void> {
 
 async function getPermissionState(id: DeveloperPermissionId): Promise<DeveloperPermissionState> {
   switch (id) {
+    case 'microphone':
     case 'screen':
-      return { id, status: getScreenStatus() }
+      return { id, status: getMediaStatus(id) }
     case 'accessibility':
       return { id, status: getAccessibilityStatus() }
     case 'full-disk-access':
@@ -164,6 +166,19 @@ async function requestPermission(
 ): Promise<DeveloperPermissionRequestResult> {
   if (process.platform !== 'darwin') {
     return { id, status: 'unsupported', openedSystemSettings: false }
+  }
+
+  if (id === 'microphone') {
+    const granted = await systemPreferences.askForMediaAccess(id)
+    if (granted) {
+      return { id, status: 'granted', openedSystemSettings: false }
+    }
+    const status = getMediaStatus(id)
+    if (status === 'denied' || status === 'restricted' || status === 'unknown') {
+      await openPrivacyPane(id)
+      return { id, status, openedSystemSettings: true }
+    }
+    return { id, status, openedSystemSettings: false }
   }
 
   if (id === 'accessibility') {
@@ -204,7 +219,7 @@ export function registerDeveloperPermissionHandlers(): void {
       _event,
       args: { id: DeveloperPermissionId }
     ): Promise<DeveloperPermissionRequestResult> => {
-      if (!DEVELOPER_PERMISSION_IDS.includes(args.id)) {
+      if (args.id !== 'microphone' && !DEVELOPER_PERMISSION_IDS.includes(args.id)) {
         return { id: args.id, status: 'unsupported', openedSystemSettings: false }
       }
       return requestPermission(args.id)

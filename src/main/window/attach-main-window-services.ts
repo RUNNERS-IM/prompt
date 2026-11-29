@@ -1,5 +1,6 @@
-import { ipcMain, nativeTheme } from 'electron'
-import type { BrowserWindow, IpcMainInvokeEvent } from 'electron'
+import { isRendererDocumentNavigation } from './renderer-document-navigation'
+import { ipcMain, nativeTheme, systemPreferences } from 'electron'
+import type { BrowserWindow, IpcMainInvokeEvent, WebContents } from 'electron'
 import type { Store } from '../persistence'
 import {
   acknowledgePendingTccPromptNotice,
@@ -137,15 +138,45 @@ export function attachMainWindowServices(
   scheduleMainWindowAutoUpdaterSetup(mainWindow, store, options)
   registerRuntimeWindowLifecycle(mainWindow, runtime)
 
-  // media(카메라 · 마이크)는 허용하지 않는다. 앱에 그 권한이 없어 macOS 에 물으면 앱이 꺼진다.
   const allowedPermissions = new Set(['fullscreen', 'pointerLock'])
+  const isDictationFrame = (
+    contents: WebContents | null,
+    details: { isMainFrame: boolean; requestingUrl?: string }
+  ): boolean =>
+    contents === mainWindow.webContents &&
+    details.isMainFrame &&
+    isRendererDocumentNavigation(contents.getURL(), details.requestingUrl ?? '')
+
   mainWindow.webContents.session.setPermissionRequestHandler(
-    (_webContents, permission, callback) => {
-      callback(allowedPermissions.has(permission))
+    (contents, permission, callback, details) => {
+      if (permission !== 'media') {
+        callback(allowedPermissions.has(permission))
+        return
+      }
+      if (
+        !isDictationFrame(contents, details) ||
+        !('mediaTypes' in details) ||
+        details.mediaTypes?.length !== 1 ||
+        details.mediaTypes[0] !== 'audio'
+      ) {
+        callback(false)
+        return
+      }
+      if (process.platform !== 'darwin') {
+        callback(true)
+        return
+      }
+      void systemPreferences.askForMediaAccess('microphone').then(callback, () => callback(false))
     }
   )
-  mainWindow.webContents.session.setPermissionCheckHandler((_webContents, permission) =>
-    allowedPermissions.has(permission)
+  mainWindow.webContents.session.setPermissionCheckHandler(
+    (contents, permission, _origin, details) =>
+      permission === 'media'
+        ? isDictationFrame(contents, details) &&
+          details.mediaType === 'audio' &&
+          (process.platform !== 'darwin' ||
+            systemPreferences.getMediaAccessStatus('microphone') === 'granted')
+        : allowedPermissions.has(permission)
   )
 
   mainWindow.on('closed', () => {

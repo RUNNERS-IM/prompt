@@ -9329,7 +9329,9 @@
           "1eac933202": "macOS のプライバシーとセキュリティを開きました。アクセスを許可した後、ディクテーションを再度有効にします。",
           "cd9fe37556": "マイクの許可が与えられました",
           "6fa734ed95": "{{value0}} を削除",
-          "openAiKeyName": "OpenAI 転写キー"
+          "openAiKeyName": "OpenAI 転写キー",
+          "dictationShortcutDescription": "{{shortcut}} を押すと、フォーカスされているペインにテキストを音声入力できます。",
+          "dictationModesDescription": "トグル: {{shortcut}} を1回押すと開始し、もう一度押すと停止します。ホールド: {{shortcut}} を押している間、音声入力します。"
         },
         "WorktreeSymlinksSection": {
           "1c1e35b219": "{{value0}} を削除",
@@ -11164,6 +11166,8 @@
               "322d457a0d": "転写",
               "dcc7846641": "クラウド音声テキスト変換モデルに使用される OpenAI API キーを構成します。",
               "ebfd0b32e5": "OpenAI 文字起こし",
+              "microphoneTitle": "マイクロフォン",
+              "microphoneDescription": "音声ディクテーションが使用する入力デバイスを選択します。",
               "micInput": "入力",
               "micDevice": "デバイス",
               "micAirpods": "エアポッド",
@@ -12230,6 +12234,19 @@
           "devChannelUnsupported": "{{value0}} のバージョンは {{value1}} 向けにのみ提供されます。Linux では Stable または RC を利用してください。",
           "downloadInstaller": "インストーラーをダウンロードする",
           "manualInstallHint": "{{value0}} の Windows 版は署名されていないため、アプリ内の更新機能では署名済みのバージョンに上書きインストールできません。ダウンロードしたインストーラーを一度実行してください。Windows に発行元不明の警告が表示されます。その後は、Stable に戻す場合も含め、ここからバージョンを切り替えられます。"
+        },
+        "VoiceMicrophoneSetting": {
+          "systemDefault": "システムのデフォルト",
+          "unavailable": "利用不可",
+          "label": "マイクロフォン",
+          "description": "音声ディクテーションに使用される入力デバイス。システムのデフォルトは OS のマイク設定に従います。",
+          "accessHint": "入力デバイスの一覧を表示するには、マイクへのアクセスを許可してください。",
+          "allowAccess": "アクセスを許可する",
+          "noMicrophoneFound": "マイクが見つかりませんでした。 1 つ接続してから、再試行してください。",
+          "openFailedDetail": "マイクを開けませんでした。 {{value0}}",
+          "openFailed": "マイクを開けませんでした。",
+          "openedSystemSettings": "macOS のプライバシーとセキュリティを開きました。マイクへのアクセスを許可してから、再試行してください。",
+          "permissionDenied": "マイクへのアクセスがブロックされています。システム設定で許可してから、もう一度試してください。"
         },
         "TerminalTccAttributionNotice": {
           "body": "ターミナルデーモンは、もう存在しない Orca インストールによって起動されたため、macOS はそのコマンドを Orca に起因させることができません。アクセシビリティと自動化の許可は暗黙的に無視されます (osascript はエラー -25211 で失敗します)。デーモンを再起動するとこの問題は解決します。実行中のターミナルセッションが終了します。",
@@ -16711,6 +16728,26 @@
           }
         }
       },
+      "dictation": {
+        "DictationController": {
+          "de136f1199": "音声エラー: {{value0}}",
+          "7afff43472": "ディクテーションは終了しましたが、テキストフィールドにフォーカスがありませんでした。",
+          "55127a3706": "ディクテーションが失敗しました: {{value0}}",
+          "bb7f599ee7": "設定を開く",
+          "2d5b9fabf9": "マイクへのアクセスが拒否されました。システム設定でアクセスを許可し、Orca を再起動。",
+          "5d2c3e7ae3": "音声が検出されませんでした。",
+          "micFallback": "選択したマイクが使用できません。システムのデフォルトを使用します。",
+          "micDisconnected": "マイクが接続されていません。ディクテーションが停止しました。"
+        },
+        "DictationIndicator": {
+          "335e1bc6cb": "ディクテーションを停止する",
+          "7f3660a7ba": "マイクを起動中…",
+          "f082d0cb9d": "処理中…",
+          "3de5a129e7": "聞き取り中",
+          "4977162383": "音量が大きすぎます",
+          "25f2b7a6a5": "発話中"
+        }
+      },
       "dashboard": {
         "DashboardAgentChildDisclosure": {
           "hideChildAgents_other": "{{count}} 件の子 Agent を非表示",
@@ -19073,6 +19110,8 @@
         "noFiles": "一致するファイルがありません",
         "filesLoadFailed": "ファイルを読み込めませんでした",
         "attach": "ファイルを添付する",
+        "startDictation": "ディクテーションを開始する",
+        "stopDictation": "ディクテーションを停止する",
         "noSkills": "一致するスキルがありません",
         "localAttachmentUnsupported": "ローカル添付ファイルはリモートセッションでは使用できません。",
         "attachFailed": "{{files}} を添付できませんでした。",
@@ -20814,6 +20853,7 @@
     },
     "voice": {
       "demoPrompt": "特殊なケースについてはこの差分を確認し、見つかったものについてはテストを追加してください。",
+      "startDictation": "ディクテーションを開始する",
       "agentPromptTitle": "Agent プロンプト",
       "listening": "リスニング…",
       "unassignedInstruction": "フォーカスされたペインで音声ディクテーションを開始する前に、ディクテーションショートカットを割り当てます。",
@@ -22276,6 +22316,7 @@
       "workspaceOpenBoard": "ワークスペースボードの切り替え",
       "dashboardToggle": "Agent ダッシュボードの切り替え",
       "workspaceSelectByIndex": "ワークスペース 1–9 を選択",
+      "voiceDictation": "ディクテーション",
       "viewTasks": "タスクを開く",
       "sidebarLeftToggle": "サイドバーの切り替え",
       "sidebarRightToggle": "右サイドバーの切り替え",

@@ -10,7 +10,7 @@ export type MainWindowStub = {
   once: MockFn
   webContents: {
     id?: number
-    getURL: MockFn
+    getURL: ReturnType<typeof vi.fn<() => string>>
     isDestroyed?: MockFn
     isLoadingMainFrame: MockFn
     on: MockFn

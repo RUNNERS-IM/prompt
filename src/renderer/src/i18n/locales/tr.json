@@ -10000,7 +10000,9 @@
           "f9a9cf6928": "Sesli dikteyi etkinleştirmeden önce mikrofon izni gereklidir.",
           "1eac933202": "macOS Gizlilik ve Güvenlik açıldı. Erişimi verdikten sonra dikteyi tekrar etkinleştirin.",
           "cd9fe37556": "Mikrofon izni verildi",
-          "openAiKeyName": "OpenAI transkripsiyon anahtarınız"
+          "openAiKeyName": "OpenAI transkripsiyon anahtarınız",
+          "dictationShortcutDescription": "Odaktaki herhangi bir bölmeye metin dikte etmek için {{shortcut}} tuşlarına basın.",
+          "dictationModesDescription": "Aç/kapat: başlatmak için {{shortcut}} tuşlarına bir kez, durdurmak için tekrar basın. Basılı tut: {{shortcut}} basılıyken dikte edin."
         },
         "WorktreeSymlinksSection": {
           "1c1e35b219": "{{value0}} kaldırılsın mı",
@@ -11831,6 +11833,8 @@
               "322d457a0d": "yazıya dökme",
               "dcc7846641": "Bulut konuşmadan metne modelleri için kullanılan OpenAI API anahtarını yapılandırın.",
               "ebfd0b32e5": "OpenAI Yazıya Dökme",
+              "microphoneTitle": "Mikrofon",
+              "microphoneDescription": "Sesli diktenin hangi giriş cihazını kullanacağını seçin.",
               "micInput": "giriş",
               "micDevice": "cihaz",
               "micAirpods": "airpods",
@@ -12774,6 +12778,19 @@
           "devChannelUnsupported": "{{value0}} sürümleri yalnızca {{value1}} için üretilir. Linux, Kararlı veya RC'de kalır.",
           "downloadInstaller": "Yükleyiciyi indir",
           "manualInstallHint": "{{value0}} sürümleri Windows'ta imzasızdır, bu yüzden uygulama içi güncelleyici bunu imzalı bir sürümün üzerine yükleyemez. İndirilen yükleyiciyi bir kez çalıştırın; Windows bilinmeyen bir yayımcı konusunda uyaracaktır ve Kararlı'ya dönüş dahil sonraki her geçiş buradan çalışır."
+        },
+        "VoiceMicrophoneSetting": {
+          "systemDefault": "Sistem varsayılanı",
+          "unavailable": "kullanılamıyor",
+          "label": "Mikrofon",
+          "description": "Sesli dikte için kullanılan giriş cihazı. Sistem varsayılanı, işletim sistemi mikrofon ayarını izler.",
+          "accessHint": "Giriş cihazlarını listelemek için mikrofon erişimine izin verin.",
+          "allowAccess": "Erişime izin ver",
+          "noMicrophoneFound": "Mikrofon bulunamadı. Bir tane bağlayıp tekrar deneyin.",
+          "openFailedDetail": "Mikrofon açılamadı. {{value0}}",
+          "openFailed": "Mikrofon açılamadı.",
+          "openedSystemSettings": "macOS Gizlilik ve Güvenlik açıldı. Mikrofon erişimi verip tekrar deneyin.",
+          "permissionDenied": "Mikrofon erişimi engellendi. Sistem ayarlarınızdan izin verip tekrar deneyin."
         },
         "TerminalTccAttributionNotice": {
           "body": "Terminal daemon'u artık var olmayan bir Orca kurulumu tarafından başlatıldı, bu yüzden macOS komutlarını Orca'ya atfedemiyor; Erişilebilirlik ve Otomasyon izinleri sessizce yok sayılıyor (osascript -25211 hatasıyla başarısız oluyor). Daemon'u yeniden başlatmak bunu düzeltir; çalışan terminal oturumları kapanacaktır.",
@@ -17407,6 +17424,26 @@
           }
         }
       },
+      "dictation": {
+        "DictationController": {
+          "de136f1199": "Konuşma hatası: {{value0}}",
+          "7afff43472": "Dikte tamamlandı, ancak odaklanılmış bir metin alanı yoktu.",
+          "55127a3706": "Dikte tamamlanamadı: {{value0}}",
+          "bb7f599ee7": "Ayarları Aç",
+          "2d5b9fabf9": "Mikrofon erişimi reddedildi. Sistem ayarlarından erişim verin, ardından Orca'yı yeniden başlatın.",
+          "5d2c3e7ae3": "Konuşma algılanmadı.",
+          "micFallback": "Seçili mikrofon kullanılamıyor. Sistem varsayılanı kullanılıyor.",
+          "micDisconnected": "Mikrofon bağlantısı kesildi. Dikte durduruldu."
+        },
+        "DictationIndicator": {
+          "335e1bc6cb": "Dikteyi durdur",
+          "7f3660a7ba": "Mikrofon başlatılıyor…",
+          "f082d0cb9d": "İşleniyor…",
+          "3de5a129e7": "Dinliyor",
+          "4977162383": "Çok yüksek sesli",
+          "25f2b7a6a5": "Konuşuyor"
+        }
+      },
       "dashboard": {
         "DashboardAgentChildDisclosure": {
           "hideChildAgents_other": "{{count}} alt ajanı gizle",
@@ -19810,6 +19847,8 @@
         "noFiles": "Eşleşen dosya yok",
         "filesLoadFailed": "Dosyalar yüklenemedi",
         "attach": "Dosya ekle",
+        "startDictation": "Sesli yazmayı başlat",
+        "stopDictation": "Sesli yazmayı durdur",
         "noSkills": "Eşleşen beceri yok",
         "noCommandsOrSkills": "Eşleşen komut veya beceri yok",
         "noCommands": "Eşleşen komut yok",
@@ -21132,6 +21171,7 @@
     },
     "voice": {
       "demoPrompt": "Bu diff'i uç durumlar için inceleyin ve bulduğunuz her şey için test ekleyin.",
+      "startDictation": "Sesli yazmayı başlat",
       "agentPromptTitle": "Ajan istemi",
       "listening": "Dinleniyor...",
       "unassignedInstruction": "Odaklanmış bir bölmede sesli yazmayı başlatmadan önce bir sesli yazma kısayolu atayın.",
@@ -22644,6 +22684,7 @@
       "workspaceOpenBoard": "Çalışma alanı panosunu göster/gizle",
       "dashboardToggle": "Ajan panosunu göster/gizle",
       "workspaceSelectByIndex": "1–9 numaralı çalışma alanını seç",
+      "voiceDictation": "Dikte",
       "viewTasks": "Görevler bölümünü aç",
       "sidebarLeftToggle": "Kenar çubuğunu göster/gizle",
       "sidebarRightToggle": "Sağ kenar çubuğunu göster/gizle",

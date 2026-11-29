@@ -31,6 +31,7 @@ import {
   selectAppRootSurfacePetEnabled,
   selectAppRootSurfaceTelemetryOptedIn
 } from './app-root-surface-settings'
+import { DictationOverlay } from './DictationOverlay'
 import type { FloatingWorkspacePanelState } from './use-floating-workspace-panel'
 import type { OnboardingGate } from './use-onboarding-and-feature-tips'
 import { PromptSkillsModal } from '../components/skills/PromptSkillsModal'
@@ -381,6 +382,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
             document.body
           )
         : null}
+      <DictationOverlay resetKey={activeView} />
       <OverlayBoundary boundaryId="overlay.recent-tab-switcher" resetKey={activeView}>
         <RecentTabSwitcher />
       </OverlayBoundary>

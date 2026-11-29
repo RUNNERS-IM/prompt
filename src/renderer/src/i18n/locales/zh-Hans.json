@@ -9292,7 +9292,9 @@
           "1eac933202": "打开 macOS 隐私和安全。授予访问权限后再次启用听写。",
           "cd9fe37556": "已授予麦克风权限",
           "6fa734ed95": "删除 {{value0}}",
-          "openAiKeyName": "您的 OpenAI 转录密钥"
+          "openAiKeyName": "您的 OpenAI 转录密钥",
+          "dictationShortcutDescription": "按 {{shortcut}} 可将文本听写到当前聚焦的任意窗格中。",
+          "dictationModesDescription": "切换：按一次 {{shortcut}} 开始，再按一次停止。按住：按住 {{shortcut}} 期间进行听写。"
         },
         "WorktreeSymlinksSection": {
           "1c1e35b219": "删除 {{value0}}",
@@ -11127,6 +11129,8 @@
               "322d457a0d": "转录",
               "dcc7846641": "配置用于云语音转文本模型的 OpenAI API 密钥。",
               "ebfd0b32e5": "OpenAI 转录",
+              "microphoneTitle": "麦克风",
+              "microphoneDescription": "选择语音听写使用的输入设备。",
               "micInput": "输入",
               "micDevice": "设备",
               "micAirpods": "耳机",
@@ -12180,6 +12184,19 @@
           "cardTitle": "Cloud VM",
           "cardDescription": "根据环境配方为每个工作区创建。",
           "setUpRecipes": "设置配方"
+        },
+        "VoiceMicrophoneSetting": {
+          "systemDefault": "系统默认",
+          "unavailable": "不可用",
+          "label": "麦克风",
+          "description": "用于语音听写的输入设备，系统默认会跟随操作系统的麦克风设置。",
+          "accessHint": "允许麦克风访问以列出输入设备。",
+          "allowAccess": "允许访问",
+          "noMicrophoneFound": "没有找到麦克风。连接一个，然后重试。",
+          "openFailedDetail": "无法打开麦克风。 {{value0}}",
+          "openFailed": "无法打开麦克风。",
+          "openedSystemSettings": "打开 macOS 隐私和安全。授予麦克风访问权限，然后重试。",
+          "permissionDenied": "麦克风访问被阻止。在您的系统设置中授予它，然后重试。"
         },
         "GlobalWorktreeVisibilitySourcesSetting": {
           "saveFailed": "无法保存可见性默认设置。",
@@ -16711,6 +16728,26 @@
           }
         }
       },
+      "dictation": {
+        "DictationController": {
+          "de136f1199": "语音错误：{{value0}}",
+          "7afff43472": "听写完成，但没有聚焦文本字段。",
+          "55127a3706": "听写失败：{{value0}}",
+          "bb7f599ee7": "打开设置",
+          "2d5b9fabf9": "麦克风访问被拒绝。在系统设置中授予访问权限，然后重新启动 Orca。",
+          "5d2c3e7ae3": "未检测到语音。",
+          "micFallback": "所选麦克风不可用。使用系统默认值。",
+          "micDisconnected": "麦克风已断开。听写停止了。"
+        },
+        "DictationIndicator": {
+          "335e1bc6cb": "停止听写",
+          "7f3660a7ba": "正在启动麦克风…",
+          "f082d0cb9d": "正在处理…",
+          "3de5a129e7": "正在聆听",
+          "4977162383": "音量过大",
+          "25f2b7a6a5": "正在说话"
+        }
+      },
       "dashboard": {
         "DashboardAgentChildDisclosure": {
           "hideChildAgents_other": "隐藏 {{count}} 个子智能体",
@@ -19038,6 +19075,8 @@
         "noFiles": "没有匹配的文件",
         "filesLoadFailed": "无法加载文件",
         "attach": "附加文件",
+        "startDictation": "开始听写",
+        "stopDictation": "停止听写",
         "noSkills": "没有匹配的技能",
         "localAttachmentUnsupported": "远程会话不支持本地附件。",
         "attachFailed": "无法附加 {{files}}。",
@@ -20814,6 +20853,7 @@
     },
     "voice": {
       "demoPrompt": "查看此差异以了解边缘情况，并为您发现的任何内容添加测试。",
+      "startDictation": "开始听写",
       "agentPromptTitle": "智能体提示",
       "listening": "听...",
       "unassignedInstruction": "在焦点窗格中开始语音听写之前指定听写快捷方式。",
@@ -22329,6 +22369,7 @@
       "workspaceOpenBoard": "切换工作区看板",
       "dashboardToggle": "切换智能体仪表盘",
       "workspaceSelectByIndex": "选择工作区 1–9",
+      "voiceDictation": "听写",
       "viewTasks": "打开任务",
       "sidebarLeftToggle": "切换侧边栏",
       "sidebarRightToggle": "切换右侧边栏",

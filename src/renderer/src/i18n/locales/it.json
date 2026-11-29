@@ -9677,7 +9677,9 @@
           "f9a9cf6928": "L'autorizzazione al microfono è necessaria prima di abilitare la dettatura vocale.",
           "1eac933202": "Aperto Privacy e sicurezza di macOS. Abilita di nuovo la dettatura dopo aver concesso l'accesso.",
           "cd9fe37556": "Autorizzazione al microfono concessa",
-          "openAiKeyName": "La tua chiave di trascrizione OpenAI"
+          "openAiKeyName": "La tua chiave di trascrizione OpenAI",
+          "dictationShortcutDescription": "Premi {{shortcut}} per dettare testo in qualsiasi riquadro attivo",
+          "dictationModesDescription": "Alterna: premi {{shortcut}} una volta per iniziare, di nuovo per fermare. Tieni premuto: detta finché {{shortcut}} è premuto."
         },
         "WorktreeSymlinksSection": {
           "1c1e35b219": "Rimuovi {{value0}}",
@@ -11508,6 +11510,8 @@
               "322d457a0d": "trascrizione",
               "dcc7846641": "Configura la chiave API di OpenAI usata per i modelli di riconoscimento vocale cloud.",
               "ebfd0b32e5": "Trascrizione OpenAI",
+              "microphoneTitle": "Microfono",
+              "microphoneDescription": "Scegli quale dispositivo di input usa la dettatura vocale.",
               "micInput": "input",
               "micDevice": "dispositivo",
               "micAirpods": "airpods",
@@ -12452,6 +12456,19 @@
           "devChannelUnsupported": "Le build {{value0}} vengono create solo per {{value1}}. Linux resta su Stable o RC.",
           "downloadInstaller": "Scarica il programma di installazione",
           "manualInstallHint": "Le build {{value0}} non sono firmate su Windows, quindi l'updater integrato non può installarne una sopra una build firmata. Esegui una volta il programma di installazione scaricato (Windows avviserà di un editore sconosciuto) e da lì in poi ogni cambio successivo, anche il ritorno a Stable, funzionerà da qui."
+        },
+        "VoiceMicrophoneSetting": {
+          "systemDefault": "Predefinito di sistema",
+          "unavailable": "non disponibile",
+          "label": "Microfono",
+          "description": "Dispositivo di input usato per la dettatura vocale. Con Predefinito del sistema si segue l'impostazione del microfono del sistema operativo.",
+          "accessHint": "Consenti l'accesso al microfono per elencare i dispositivi di input.",
+          "allowAccess": "Consenti l'accesso",
+          "noMicrophoneFound": "Nessun microfono trovato. Collegane uno e riprova.",
+          "openFailedDetail": "Impossibile aprire il microfono. {{value0}}",
+          "openFailed": "Impossibile aprire il microfono.",
+          "openedSystemSettings": "Hai aperto Privacy e sicurezza di macOS. Concedi l'accesso al microfono e riprova.",
+          "permissionDenied": "L'accesso al microfono è bloccato. Concedilo nelle impostazioni di sistema e riprova."
         },
         "TerminalTccAttributionNotice": {
           "body": "Il daemon del terminale è stato avviato da un'installazione di Orca che non esiste più, quindi macOS non può attribuire i suoi comandi a Orca: le autorizzazioni di Accessibilità e Automazione vengono ignorate senza avvisi (osascript fallisce con l'errore -25211). Riavviando il daemon il problema si risolve, ma le sessioni di terminale in esecuzione verranno chiuse.",
@@ -17157,6 +17174,26 @@
           }
         }
       },
+      "dictation": {
+        "DictationController": {
+          "de136f1199": "Errore vocale: {{value0}}",
+          "7afff43472": "Dettatura terminata, ma nessun campo di testo era attivo.",
+          "55127a3706": "Dettatura non riuscita: {{value0}}",
+          "bb7f599ee7": "Apri impostazioni",
+          "2d5b9fabf9": "Accesso al microfono negato. Concedi l'accesso nelle impostazioni di sistema, poi riavvia Orca.",
+          "5d2c3e7ae3": "Nessun parlato rilevato.",
+          "micFallback": "Il microfono selezionato non è disponibile. Viene usato quello predefinito del sistema.",
+          "micDisconnected": "Microfono scollegato. Dettatura interrotta."
+        },
+        "DictationIndicator": {
+          "335e1bc6cb": "Interrompi dettatura",
+          "7f3660a7ba": "Avvio del microfono…",
+          "f082d0cb9d": "Elaborazione…",
+          "3de5a129e7": "In ascolto",
+          "4977162383": "Troppo forte",
+          "25f2b7a6a5": "Sta parlando"
+        }
+      },
       "dashboard": {
         "DashboardAgentChildDisclosure": {
           "hideChildAgents_one": "Nascondi {{count}} agente figlio",
@@ -19599,6 +19636,8 @@
         "noFiles": "Nessun file corrispondente",
         "filesLoadFailed": "Impossibile caricare i file",
         "attach": "Allega file",
+        "startDictation": "Avvia dettatura",
+        "stopDictation": "Interrompi dettatura",
         "noSkills": "Nessuna skill corrispondente",
         "noCommandsOrSkills": "Nessun comando o skill corrispondente",
         "noCommands": "Nessun comando corrispondente",
@@ -20978,6 +21017,7 @@
     },
     "voice": {
       "demoPrompt": "Controlla questo diff per i casi limite e aggiungi test per tutto ciò che trovi.",
+      "startDictation": "Avvia dettatura",
       "agentPromptTitle": "Prompt dell'agente",
       "listening": "In ascolto…",
       "unassignedInstruction": "Assegna una scorciatoia di dettatura prima di avviare la dettatura vocale in un riquadro attivo.",
@@ -22669,6 +22709,7 @@
       "workspaceOpenBoard": "Mostra/nascondi la bacheca dei workspace",
       "dashboardToggle": "Attiva/disattiva la dashboard degli agenti",
       "workspaceSelectByIndex": "Seleziona workspace 1–9",
+      "voiceDictation": "Dettatura",
       "viewTasks": "Apri attività",
       "sidebarLeftToggle": "Mostra/nascondi la barra laterale",
       "sidebarRightToggle": "Mostra/nascondi barra laterale destra",
