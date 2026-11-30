@@ -47,6 +47,7 @@ const FABLE_5_PRICING: ClaudeModelPricing = {
 
 // Unknown model versions stay unpriced until explicitly added.
 export const MODEL_PRICING: Record<string, ClaudeModelPricing> = {
+  'claude-fable-5-2': { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10, cacheWrite1h: 16 },
   'claude-fable-5-1': FABLE_5_1_PRICING,
   'claude-mythos-5-1': FABLE_5_1_PRICING,
   'claude-fable-5': FABLE_5_PRICING,

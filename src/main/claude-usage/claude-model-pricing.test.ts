@@ -52,7 +52,7 @@ describe('model pricing name matching', () => {
   it.each([
     'claude-opus-5-6',
     'claude-sonnet-5-6',
-    'claude-fable-5-2',
+    'claude-fable-5-20',
     'claude-opus-6',
     'claude-opus-4.9',
     'claude-opus-5-50',
@@ -78,6 +78,9 @@ describe('point-release rates that differ from their major', () => {
   })
 
   it('bills Fable 5.1 cache reads at a quarter of Fable 5', () => {
+    expect(estimate('claude-fable-5-2', 1_000_000, 1_000_000, 1_000_000, 0)).toBeCloseTo(48.2)
+    expect(estimate('claude-fable-5-2', 0, 0, 0, 1_000_000)).toBeCloseTo(10)
+    expect(estimate('claude-fable-5-2', 0, 0, 0, 1_000_000, 1_000_000)).toBeCloseTo(16)
     expect(estimate('claude-fable-5-1', 0, 0, 1_000_000, 0)).toBeCloseTo(0.25)
     expect(estimate('claude-fable-5', 0, 0, 1_000_000, 0)).toBeCloseTo(1)
     expect(estimate('claude-fable-5-1m', 0, 0, 1_000_000, 0)).toBeCloseTo(1)
