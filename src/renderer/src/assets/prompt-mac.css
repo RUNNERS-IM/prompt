@@ -9,10 +9,10 @@ html:root {
 html.prompt-mac-vibrancy:root:not(.dark) {
   --background: #ececec;
   --card: rgb(255 255 255 / 0.85);
-  --border: rgb(0 0 0 / 0.1);
+  --border: var(--prompt-border-medium);
   --prompt-window: #ececec;
   --prompt-card: #ffffff;
-  --prompt-hairline: rgb(0 0 0 / 0.1);
+  --prompt-hairline: var(--prompt-border-medium);
   --worktree-sidebar: var(--prompt-window);
   --sidebar: var(--prompt-window);
   --sidebar-border: var(--prompt-hairline);
@@ -22,10 +22,10 @@ html.prompt-mac-vibrancy:root:not(.dark) {
 html.prompt-mac-vibrancy.dark {
   --background: #1e1e1e;
   --card: rgb(255 255 255 / 0.05);
-  --border: rgb(255 255 255 / 0.08);
+  --border: var(--prompt-border-medium);
   --prompt-window: #1e1e1e;
   --prompt-card: #292929;
-  --prompt-hairline: rgb(255 255 255 / 0.08);
+  --prompt-hairline: var(--prompt-border-medium);
   --worktree-sidebar: var(--prompt-window);
   --sidebar: var(--prompt-window);
   --sidebar-border: var(--prompt-hairline);
@@ -74,6 +74,10 @@ html.prompt-mac-vibrancy
 }
 
 /* Tabs keep their side separators but drop the top line against the card edge. */
+html.prompt-mac-vibrancy .prompt-main-column [data-tab-group-strip-id] {
+  --border: var(--prompt-border-subtle);
+}
+
 html.prompt-mac-vibrancy .prompt-main-column [data-tab-group-strip-id] .border-t {
   border-top-color: transparent;
 }
