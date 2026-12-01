@@ -58,6 +58,11 @@ html.prompt-mac-vibrancy .prompt-right-panel {
   background: var(--prompt-card);
 }
 
+html.prompt-mac-vibrancy:root:not(.dark) .prompt-main-frame {
+  --background: #fff;
+  border-color: var(--prompt-border-subtle);
+}
+
 html.native-shell .prompt-sidebar-column,
 html.native-shell .prompt-shell-row > .prompt-sidebar,
 html.native-shell .prompt-sidebar-column .prompt-sidebar {
@@ -367,11 +372,18 @@ html.prompt-mac-vibrancy [data-prompt-settings-body] {
   padding: 28px;
 }
 
-/* Settings layout like the workspace: the list is its own card beside the page, which sits on
-   the window background as in System Settings, 8 apart. */
-html.prompt-mac-vibrancy .prompt-main-column:has(.settings-view-shell) {
+/* 설정에서도 왼쪽 목록은 창 바탕에 붙이고 본문에만 판을 둔다. */
+html.prompt-mac-vibrancy [data-prompt-settings-chrome] > .titlebar {
+  position: absolute;
+  inset: 8px 9px auto;
+  z-index: 10;
   background: transparent;
-  outline: 0;
+}
+
+html.prompt-mac-vibrancy [data-prompt-settings-chrome] .prompt-main-frame {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
 }
 
 html.prompt-mac-vibrancy .settings-view-shell {
@@ -380,10 +392,20 @@ html.prompt-mac-vibrancy .settings-view-shell {
 }
 
 html.prompt-mac-vibrancy [data-prompt-settings-sidebar] {
-  border-radius: var(--radius);
+  padding-top: 36px;
+  background: transparent;
+}
+
+html.prompt-mac-vibrancy [data-prompt-settings-panel] {
+  padding-top: 36px;
+  border: 1px solid var(--prompt-border-subtle);
+  border-radius: 12px;
+  background: #fff;
   overflow: hidden;
-  outline: 0.5px solid var(--prompt-hairline);
-  outline-offset: -0.5px;
+}
+
+html.prompt-mac-vibrancy.dark [data-prompt-settings-panel] {
+  background: #181818;
 }
 
 html.prompt-mac-vibrancy [data-prompt-section-header] {
@@ -521,11 +543,10 @@ html.prompt-mac-vibrancy
   margin-top: 13px;
 }
 
-/* Design system 4: the settings page sits on the plain window colour, boxes on the box colour. */
+/* 설정 안의 카드 색은 공용 부품 기준을 따른다. */
 html.prompt-mac-vibrancy:root:not(.dark):has(.settings-view-shell),
 html.prompt-mac-vibrancy.dark:has(.settings-view-shell) {
   --background: var(--rw-window-bg);
-  --prompt-window: var(--rw-window-bg);
   --prompt-card: var(--rw-box-bg);
   --card: var(--rw-box-bg);
 }

@@ -103,7 +103,7 @@ export function renderSettingsPage(context: SettingsRenderContext): React.JSX.El
           onSelectSection={actions.scrollToSection}
         />
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div data-prompt-settings-panel="" className="flex min-h-0 min-w-0 flex-1 flex-col">
           {!model.isWebClient &&
           promptSettingsSectionUsesHostScope(model.activeSectionId) &&
           shouldShowSettingsHostScopePicker(model.settingsHostScope, model.runtimeEnvironments) ? (

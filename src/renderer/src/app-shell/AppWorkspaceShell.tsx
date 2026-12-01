@@ -141,7 +141,10 @@ export function AppWorkspaceShell(props: {
       >
         {mirroredFloatingHeader}
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
-        <div className="flex flex-col flex-1 min-w-0 min-h-0">
+        <div
+          className="relative flex flex-col flex-1 min-w-0 min-h-0"
+          data-prompt-settings-chrome={layout.activeView === 'settings' ? '' : undefined}
+        >
           {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
           {!layout.leftTitlebarChromeLayout.shouldMount ? (
             <div className="titlebar">
