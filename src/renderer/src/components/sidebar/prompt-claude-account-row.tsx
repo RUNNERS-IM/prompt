@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Check, ChevronDown, Sparkles } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/utils'
@@ -36,7 +36,7 @@ const EMPTY: ClaudeRateLimitAccountsState = {
 
 /**
  * Prompt: this Mac's Claude account right under the computer name. The menu lists each account's
- * 5-hour and weekly usage, switches by hand, and turns automatic picking on or off.
+ * 5-hour and weekly usage and switches accounts by hand.
  */
 export function PromptClaudeAccountRow(): React.JSX.Element | null {
   const [accounts, setAccounts] = useState<ClaudeRateLimitAccountsState>(EMPTY)
@@ -45,7 +45,6 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
   // Why: Radix hands focus back to the trigger on close, so the next Enter or Space reopened the menu.
   const { skipReturnFocus } = useModalReturnFocus(menuOpen)
   const syncKey = useAppStore((s) => getClaudeAccountSyncKey(s.settings))
-  const autoPick = useAppStore((s) => s.settings?.claudeAccountAutoPick === true)
   const activeUsage = useAppStore((s) =>
     s.rateLimits.claudeTarget.runtime === 'host' ? s.rateLimits.claude : null
   )
@@ -86,10 +85,6 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
     const store = useAppStore.getState()
     setSwitching(true)
     try {
-      // Picking by hand means this account on purpose; automatic picking would move it right back.
-      if (autoPick) {
-        await store.updateSettings({ claudeAccountAutoPick: false })
-      }
       const next = await api.select({ accountId, runtime: 'host', wslDistro: null })
       setAccounts(next)
       await store.fetchSettings()
@@ -266,32 +261,6 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
           })}
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="items-start"
-          data-prompt-claude-account-action="auto-pick"
-          onSelect={(event) => {
-            event.preventDefault()
-            void useAppStore.getState().updateSettings({ claudeAccountAutoPick: !autoPick })
-          }}
-        >
-          <Sparkles className="mt-0.5" strokeWidth={1.5} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate">
-              {translate('prompt.claudeAccount.autoPick', 'Pick automatically')}
-            </span>
-            <span className="text-[11px] leading-4 text-muted-foreground">
-              {translate(
-                'prompt.claudeAccount.autoPickHint',
-                'Uses the account with quota left whose weekly limit resets soonest'
-              )}
-            </span>
-          </div>
-          {autoPick ? (
-            <Check className="mt-0.5 size-3.5 text-foreground" strokeWidth={1.5} />
-          ) : (
-            <span aria-hidden className="size-3.5" />
-          )}
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={openManage} data-prompt-claude-account-action="manage">
           {translate('prompt.claudeAccount.manage', 'Add or manage accounts…')}
         </DropdownMenuItem>

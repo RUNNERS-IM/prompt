@@ -48,14 +48,7 @@ export type ClaudeAutoPickDeps = {
   onAllFull?: (resumeAt: number | null) => void
 }
 
-/**
- * `soonest`: the auto-pick setting is on, so move to whichever account's weekly limit resets first.
- * `rescue`: the setting is off, so move only when the current account is full and another has room.
- */
-export type ClaudeAutoPickMode = 'soonest' | 'rescue'
-
 export type ClaudeAutoPickOptions = {
-  mode: ClaudeAutoPickMode
   /** A session just stopped at its usage limit; the usage reading may not show 100% yet. */
   currentReportedFull?: boolean
 }
@@ -65,7 +58,7 @@ export type ClaudeAutoPickResult = { accountId: string; rescued: boolean }
 /** One check: switch this Mac's host Claude account when another one should be used first. */
 export async function runClaudeAutoPick(
   deps: ClaudeAutoPickDeps,
-  options: ClaudeAutoPickOptions = { mode: 'soonest' }
+  options: ClaudeAutoPickOptions = {}
 ): Promise<ClaudeAutoPickResult | null> {
   const before = await deps.listAccounts()
   const current = getProviderAccountActiveIdForView(before, HOST_VIEW)
@@ -73,7 +66,7 @@ export async function runClaudeAutoPick(
   const now = deps.now()
   // System default counts too: a session stopped on it is just as stuck, and a saved account can take over.
   const currentFull = options.currentReportedFull === true || isClaudeLimitsFull(usage.active, now)
-  if (options.mode === 'rescue' && !currentFull) {
+  if (!currentFull) {
     return null
   }
   const candidates = before.accounts
@@ -97,9 +90,7 @@ export async function runClaudeAutoPick(
   )
   const picked = pickClaudeAccountBySoonestReset(candidates, current, now)
   if (picked === null || picked === current) {
-    if (currentFull) {
-      deps.onAllFull?.(firstFreeAt(usage, distinctCandidates, now))
-    }
+    deps.onAllFull?.(firstFreeAt(usage, distinctCandidates, now))
     return null
   }
   const after = await deps.select(picked)
@@ -185,14 +176,7 @@ export function startPromptClaudeAutoPick(): () => void {
       limitPending ||= limitReported
       return
     }
-    const mode: ClaudeAutoPickMode = settings.claudeAccountAutoPick === true ? 'soonest' : 'rescue'
-    // Why: with the setting off, other accounts' usage is only fetched once this one is full.
-    if (
-      mode === 'rescue' &&
-      !limitReported &&
-      !resume &&
-      !isClaudeLimitsFull(readUsage().active, Date.now())
-    ) {
+    if (!limitReported && !resume && !isClaudeLimitsFull(readUsage().active, Date.now())) {
       return
     }
     let allFull = false
@@ -206,14 +190,14 @@ export function startPromptClaudeAutoPick(): () => void {
           select: (accountId) =>
             window.api.claudeAccounts.select({ accountId, runtime: 'host', wslDistro: null }),
           readUsage,
-          onSwitched: (before, after, rescued) => announceAutoPick(before, after, rescued),
+          onSwitched: announceAutoPick,
           now: () => Date.now(),
           onAllFull: (at) => {
             allFull = true
             scheduleResume(at)
           }
         },
-        { mode, currentReportedFull: limitReported }
+        { currentReportedFull: limitReported }
       )
         .then((picked) => {
           // The login it is on freed up, so no switch: the sessions it stopped carry on where they are.
@@ -237,13 +221,6 @@ export function startPromptClaudeAutoPick(): () => void {
   const interval = window.setInterval(() => check(), CHECK_INTERVAL_MS)
   let limitedPanes = usageLimitedPaneKeys(useAppStore.getState().agentStatusByPaneKey)
   const stopStore = useAppStore.subscribe((state, previous) => {
-    // Turning the setting on checks right away instead of waiting for the next round.
-    if (
-      state.settings?.claudeAccountAutoPick === true &&
-      previous.settings?.claudeAccountAutoPick !== true
-    ) {
-      check()
-    }
     if (state.agentStatusByPaneKey !== previous.agentStatusByPaneKey) {
       const next = usageLimitedPaneKeys(state.agentStatusByPaneKey)
       const newlyLimited = [...next].some((paneKey) => !limitedPanes.has(paneKey))
@@ -329,8 +306,7 @@ function announceAllFull(resumeAt: number): void {
 
 function announceAutoPick(
   before: ClaudeRateLimitAccountsState,
-  after: ClaudeRateLimitAccountsState,
-  rescued: boolean
+  after: ClaudeRateLimitAccountsState
 ): void {
   const previousId = getProviderAccountActiveIdForView(before, HOST_VIEW)
   const nextId = getProviderAccountActiveIdForView(after, HOST_VIEW)
@@ -340,17 +316,11 @@ function announceAutoPick(
   toast.info(
     translate('prompt.claudeAccount.autoPickSwitched', 'Switched Claude to {{next}}', { next }),
     {
-      description: rescued
-        ? translate(
-            'prompt.claudeAccount.limitRescuedReason',
-            '{{previous}} reached its usage limit. Sessions stopped at the limit continue on {{next}}.',
-            { previous, next }
-          )
-        : translate(
-            'prompt.claudeAccount.autoPickSwitchedReason',
-            '{{previous}} → {{next}}. Its weekly limit resets sooner.',
-            { previous, next }
-          )
+      description: translate(
+        'prompt.claudeAccount.limitRescuedReason',
+        '{{previous}} reached its usage limit. Sessions stopped at the limit continue on {{next}}.',
+        { previous, next }
+      )
     }
   )
   void handleRunningClaudeSessionsAfterSwitch({

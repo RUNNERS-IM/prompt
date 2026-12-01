@@ -47,37 +47,13 @@ function limits(weekly: number, weeklyResetIn: number): ProviderRateLimits {
 }
 
 describe('runClaudeAutoPick', () => {
-  it('switches to the account whose weekly limit resets soonest and reports it', async () => {
-    const before = roster('a', account('a'), account('b'))
-    const after = roster('b', account('a'), account('b'))
-    const select = vi.fn(async () => after)
-    const onSwitched = vi.fn()
-
-    const picked = await runClaudeAutoPick({
-      listAccounts: async () => before,
-      select,
-      readUsage: () => ({
-        active: limits(30, 6 * 24 * HOUR),
-        inactive: [
-          { accountId: 'b', rateLimits: limits(70, 3 * HOUR), updatedAt: NOW, isFetching: false }
-        ]
-      }),
-      onSwitched,
-      now: () => NOW
-    })
-
-    expect(picked).toEqual({ accountId: 'b', rescued: false })
-    expect(select).toHaveBeenCalledWith('b')
-    expect(onSwitched).toHaveBeenCalledWith(before, after, false)
-  })
-
   it('does not switch to an account that needs a sign-in', async () => {
     const select = vi.fn()
     const picked = await runClaudeAutoPick({
       listAccounts: async () => roster('a', account('a'), account('b', { needsSignIn: true })),
       select,
       readUsage: () => ({
-        active: limits(30, 6 * 24 * HOUR),
+        active: limits(100, 6 * 24 * HOUR),
         inactive: [
           { accountId: 'b', rateLimits: limits(70, 3 * HOUR), updatedAt: NOW, isFetching: false }
         ]
@@ -90,7 +66,7 @@ describe('runClaudeAutoPick', () => {
     expect(select).not.toHaveBeenCalled()
   })
 
-  describe('rescue mode (auto-pick off)', () => {
+  describe('rescue when the current account is full', () => {
     const usage = (activeWeekly: number) => () => ({
       active: limits(activeWeekly, 6 * 24 * HOUR),
       inactive: [
@@ -100,16 +76,13 @@ describe('runClaudeAutoPick', () => {
 
     it('stays on an account that still has room, even when another resets sooner', async () => {
       const select = vi.fn()
-      const picked = await runClaudeAutoPick(
-        {
-          listAccounts: async () => roster('a', account('a'), account('b')),
-          select,
-          readUsage: usage(60),
-          onSwitched: vi.fn(),
-          now: () => NOW
-        },
-        { mode: 'rescue' }
-      )
+      const picked = await runClaudeAutoPick({
+        listAccounts: async () => roster('a', account('a'), account('b')),
+        select,
+        readUsage: usage(60),
+        onSwitched: vi.fn(),
+        now: () => NOW
+      })
 
       expect(picked).toBeNull()
       expect(select).not.toHaveBeenCalled()
@@ -119,16 +92,13 @@ describe('runClaudeAutoPick', () => {
       const before = roster('a', account('a'), account('b'))
       const after = roster('b', account('a'), account('b'))
       const onSwitched = vi.fn()
-      const picked = await runClaudeAutoPick(
-        {
-          listAccounts: async () => before,
-          select: vi.fn(async () => after),
-          readUsage: usage(100),
-          onSwitched,
-          now: () => NOW
-        },
-        { mode: 'rescue' }
-      )
+      const picked = await runClaudeAutoPick({
+        listAccounts: async () => before,
+        select: vi.fn(async () => after),
+        readUsage: usage(100),
+        onSwitched,
+        now: () => NOW
+      })
 
       expect(picked).toEqual({ accountId: 'b', rescued: true })
       expect(onSwitched).toHaveBeenCalledWith(before, after, true)
@@ -144,7 +114,7 @@ describe('runClaudeAutoPick', () => {
           onSwitched: vi.fn(),
           now: () => NOW
         },
-        { mode: 'rescue', currentReportedFull: true }
+        { currentReportedFull: true }
       )
 
       expect(picked).toEqual({ accountId: 'b', rescued: true })
@@ -170,7 +140,7 @@ describe('runClaudeAutoPick', () => {
           onSwitched: vi.fn(),
           now: () => NOW
         },
-        { mode: 'rescue', currentReportedFull: true }
+        { currentReportedFull: true }
       )
 
       expect(picked).toBeNull()
@@ -178,7 +148,7 @@ describe('runClaudeAutoPick', () => {
     })
   })
 
-  it('in soonest mode a full current account loses even when it resets first', async () => {
+  it('moves to an available account even if the full account resets first', async () => {
     const after = roster('b', account('a'), account('b'))
     const picked = await runClaudeAutoPick(
       {
@@ -198,7 +168,7 @@ describe('runClaudeAutoPick', () => {
         onSwitched: vi.fn(),
         now: () => NOW
       },
-      { mode: 'soonest', currentReportedFull: true }
+      { currentReportedFull: true }
     )
 
     expect(picked).toEqual({ accountId: 'b', rescued: true })
@@ -227,7 +197,7 @@ describe('runClaudeAutoPick', () => {
           now: () => NOW,
           onAllFull
         },
-        { mode: 'rescue', currentReportedFull: true }
+        { currentReportedFull: true }
       )
 
       expect(picked).toBeNull()
@@ -237,27 +207,24 @@ describe('runClaudeAutoPick', () => {
 
     it('says nothing when another account still has room', async () => {
       const onAllFull = vi.fn()
-      await runClaudeAutoPick(
-        {
-          listAccounts: async () => roster('a', account('a'), account('b')),
-          select: vi.fn(async () => roster('b', account('a'), account('b'))),
-          readUsage: () => ({
-            active: limits(100, 6 * HOUR),
-            inactive: [
-              {
-                accountId: 'b',
-                rateLimits: limits(40, 2 * HOUR),
-                updatedAt: NOW,
-                isFetching: false
-              }
-            ]
-          }),
-          onSwitched: vi.fn(),
-          now: () => NOW,
-          onAllFull
-        },
-        { mode: 'rescue' }
-      )
+      await runClaudeAutoPick({
+        listAccounts: async () => roster('a', account('a'), account('b')),
+        select: vi.fn(async () => roster('b', account('a'), account('b'))),
+        readUsage: () => ({
+          active: limits(100, 6 * HOUR),
+          inactive: [
+            {
+              accountId: 'b',
+              rateLimits: limits(40, 2 * HOUR),
+              updatedAt: NOW,
+              isFetching: false
+            }
+          ]
+        }),
+        onSwitched: vi.fn(),
+        now: () => NOW,
+        onAllFull
+      })
 
       expect(onAllFull).not.toHaveBeenCalled()
     })
@@ -287,7 +254,7 @@ describe('runClaudeAutoPick', () => {
           onSwitched: vi.fn(),
           now: () => NOW
         },
-        { mode: 'rescue', currentReportedFull: true }
+        { currentReportedFull: true }
       )
 
       expect(picked).toEqual({ accountId: 'a', rescued: true })
