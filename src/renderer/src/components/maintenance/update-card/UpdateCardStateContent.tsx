@@ -103,7 +103,7 @@ export function UpdateCardStateContent({
           <p className="text-sm text-muted-foreground">
             {translate(
               'updates.installBlock.preparingSummary',
-              'Checking running Orca instances before restarting.'
+              'Checking running Prompt instances before restarting.'
             )}
           </p>
         </div>

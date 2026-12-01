@@ -234,7 +234,7 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
             <span className="text-[11px] leading-4 text-muted-foreground">
               {translate(
                 'prompt.claudeAccount.autoPickHint',
-                'Uses the account whose weekly limit resets soonest'
+                'Uses the account with quota left whose weekly limit resets soonest'
               )}
             </span>
           </div>

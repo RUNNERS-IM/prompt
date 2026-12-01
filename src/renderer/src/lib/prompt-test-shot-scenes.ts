@@ -52,6 +52,16 @@ function usage(session: number, weekly: number, resetsInHours: number): Provider
 }
 
 const scenes = {
+  updateAvailable(): void {
+    useAppStore.getState().setUpdateStatus({
+      state: 'available',
+      version: '99.0.0',
+      changelog: null
+    })
+  },
+  clearUpdate(): void {
+    useAppStore.getState().setUpdateStatus({ state: 'idle' })
+  },
   /** 계정 고르기 메뉴의 사용량 칸. 가짜 계정은 토큰이 없어 받아오기가 실패하므로 숫자를 지어 넣는다. */
   accountUsage(): void {
     const store = useAppStore.getState()
@@ -91,18 +101,12 @@ const scenes = {
   /** 다시 켜는 중 알림(옮기지 못한 세션 줄 포함). */
   restartToast(): void {
     const name = translate('accounts.claude.switchSessions.session', 'Claude session')
-    announceRestart(
-      [session('sample-web', 1), session('sample-web', 2)],
-      NEXT,
-      2,
-      () => {},
-      {
-        lines: [
-          `${name} (${cantMoveReasonLabel('own-folder')})`,
-          `${name} (${cantMoveReasonLabel('unknown-account')})`
-        ]
-      }
-    )
+    announceRestart([session('sample-web', 1), session('sample-web', 2)], NEXT, 2, () => {}, {
+      lines: [
+        `${name} (${cantMoveReasonLabel('own-folder')})`,
+        `${name} (${cantMoveReasonLabel('unknown-account')})`
+      ]
+    })
   },
   clear(): void {
     showClaudeAccountSwitchPromptForTestShots(null)

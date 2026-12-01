@@ -74,16 +74,15 @@ async function centerOf(
   })()`)
 }
 
-/** 「나중에」 단추가 든 새 판 알림 카드를 숨기거나 다시 보인다. 카드가 없으면 false. */
-function setUpdateCardHidden(window: BrowserWindow, hidden: boolean): Promise<boolean> {
+/** 시험 장면에서 넣은 새 판 카드가 창 안에 실제로 보이는지 확인한다. */
+function isTestUpdateCardVisible(window: BrowserWindow): Promise<boolean> {
   return window.webContents.executeJavaScript(`(() => {
-    const later = [...document.querySelectorAll('button')].find((el) =>
-      ['나중에', 'Later'].includes(el.textContent.trim())
-    )
-    const card = later?.closest('[data-slot="card"]')
+    const card = document.querySelector('[data-prompt-update-version="99.0.0"]')
     if (!card) return false
-    card.style.visibility = ${hidden ? "'hidden'" : "''"}
-    return true
+    const bounds = card.getBoundingClientRect()
+    return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 &&
+      bounds.top < innerHeight && bounds.right > 0 && bounds.left < innerWidth &&
+      getComputedStyle(card).visibility === 'visible' && getComputedStyle(card).opacity !== '0'
   })()`)
 }
 
@@ -135,21 +134,18 @@ async function closeSettings(window: BrowserWindow): Promise<void> {
 }
 
 async function promptScenes(window: BrowserWindow, pass: TestShotPass): Promise<void> {
-  // 새 판 알림 카드는 따로 찍는 사진에만 나오게, 작업 창은 네 장 모두 카드 없이 찍는다.
-  if (await setUpdateCardHidden(window, true)) {
-    await pause(SETTLE_MS)
-  }
+  await scene(window, 'clearUpdate')
   await pass.shot(window, 'main', '작업 창')
 
-  // 새 판 알림 카드: 시험판은 운영 판보다 낮아 늘 뜬다. 「나중에」로 닫으면 다음 언어 · 테마에서는 다시 안 떠서,
-  // 찍은 뒤 숨겨 다른 사진을 가리지 않게만 하고 다음 차례에 다시 보이게 해 찍는다.
-  if (!(await setUpdateCardHidden(window, false))) {
-    pass.note('새 판 알림 카드가 없음(새 판이 없음)')
+  if (pass.wants('popups')) {
+    await scene(window, 'updateAvailable')
+    if (await isTestUpdateCardVisible(window)) {
+      await pass.shot(window, 'popups', '새-판-알림')
+    } else {
+      pass.fail('popups', '새-판-알림', '시험용 새 판 알림 카드가 보이지 않음')
+    }
+    await scene(window, 'clearUpdate')
   }
-  // 다시 보이게 한 카드가 그려지기 전에 찍으면 빈 자리만 찍힌다(어두운 차례에서 실제로 빠졌다).
-  await pause(SETTLE_MS)
-  await pass.shot(window, 'popups', '새-판-알림')
-  await setUpdateCardHidden(window, true)
 
   // 계정: 사이드바의 Claude 계정 고르기 메뉴. 글이 언어마다 달라 단추 표시로 찾는다.
   if (await press(window, '[data-prompt-claude-account-trigger]')) {

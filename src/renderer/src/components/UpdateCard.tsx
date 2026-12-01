@@ -273,6 +273,7 @@ export function UpdateCard(): React.JSX.Element | null {
         </Card>
       )}
       <Card
+        data-prompt-update-version={status.state === 'available' ? status.version : undefined}
         role="complementary"
         aria-label={getUpdateCardAriaLabel(status)}
         aria-live="polite"

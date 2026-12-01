@@ -10,7 +10,14 @@ import { formatNotices } from './prompt-notices-format'
 export function PromptNoticesPage(): React.JSX.Element {
   const api = window.api.promptThirdPartyNotices
   const [text, setText] = useState<string | null | undefined>(undefined)
-  const blocks = useMemo(() => (text ? formatNotices(text) : []), [text])
+  const blocks = useMemo(() => {
+    if (!text) {
+      return []
+    }
+    // The document starts with Prompt's title and introduction before the component notices.
+    const firstNotice = text.search(/^## /m)
+    return formatNotices(firstNotice < 0 ? text : text.slice(firstNotice))
+  }, [text])
 
   useEffect(() => {
     let cancelled = false
@@ -53,25 +60,33 @@ export function PromptNoticesPage(): React.JSX.Element {
         <h1 className="prompt-notices-title">
           {translate('prompt.about.notices', 'Open Source Notices')}
         </h1>
-        <div className="prompt-notices-text" dir={text === null ? undefined : 'ltr'}>
+        <div className="prompt-notices-text">
+          <p>
+            {translate(
+              'prompt.about.noticesIntro',
+              'Prompt is made by Runners Co., Ltd. The components below each have their own license. Bundled npm packages keep their license files next to their code.'
+            )}
+          </p>
           {text === null ? (
             <p>{translate('prompt.about.noticesMissing', 'The notices file could not be read.')}</p>
           ) : (
-            blocks.map((block, index) =>
-              block.kind === 'heading' ? (
-                <h2 key={index} className="prompt-notices-heading">
-                  {block.text}
-                </h2>
-              ) : (
-                <p key={index}>
-                  {block.lines.map((line, lineIndex) => (
-                    <span key={lineIndex} className="prompt-notices-line">
-                      {line}
-                    </span>
-                  ))}
-                </p>
-              )
-            )
+            <div dir="ltr">
+              {blocks.map((block, index) =>
+                block.kind === 'heading' ? (
+                  <h2 key={index} className="prompt-notices-heading">
+                    {block.text}
+                  </h2>
+                ) : (
+                  <p key={index}>
+                    {block.lines.map((line, lineIndex) => (
+                      <span key={lineIndex} className="prompt-notices-line">
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                )
+              )}
+            </div>
           )}
         </div>
         <footer className="prompt-notices-footer">
