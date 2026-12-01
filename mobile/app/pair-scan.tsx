@@ -202,9 +202,7 @@ export default function PairScanScreen() {
               "Couldn't connect within {{seconds}}s — see log below for where it stalled",
               { seconds: PAIRING_OVERALL_TIMEOUT_MS / 1000 }
             )
-          : t('app.pairScan.pairingFailed', 'Pairing failed: {{error}}', {
-              error: err instanceof Error ? err.message : String(err)
-            })
+          : t('app.pairingConnectFailed', 'Could not connect to the computer. Please try again.')
       )
       processingRef.current = false
     }
