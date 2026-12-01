@@ -171,6 +171,11 @@ html.prompt-mac-vibrancy .titlebar {
   border-bottom-color: transparent;
 }
 
+html.prompt-mac-vibrancy:root:not(.dark) .prompt-main-column > .titlebar {
+  background: #fff;
+  border-bottom-color: var(--prompt-border-subtle);
+}
+
 /* ===== Prompt UI pass: status bar text (P7), settings sidebar (P8), one selection style (P9).
    Only this block belongs to that pass; config/scripts/prompt-check-css-hooks.mjs checks every hook in this file. ===== */
 
