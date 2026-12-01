@@ -31,10 +31,6 @@ html.prompt-mac-vibrancy.dark {
   --sidebar-border: var(--prompt-hairline);
 }
 
-html.prompt-mac-vibrancy body {
-  font-size: 13px;
-}
-
 html.prompt-mac-vibrancy body,
 html.prompt-mac-vibrancy .app-layout,
 html.prompt-mac-vibrancy .prompt-shell-row,
@@ -57,7 +53,8 @@ html.native-shell .prompt-main-frame {
   background: var(--card);
 }
 
-html.prompt-mac-vibrancy .prompt-main-frame {
+html.prompt-mac-vibrancy .prompt-main-frame,
+html.prompt-mac-vibrancy .prompt-right-panel {
   background: var(--prompt-card);
 }
 
