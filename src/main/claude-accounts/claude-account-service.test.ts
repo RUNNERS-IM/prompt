@@ -177,59 +177,66 @@ describe('ClaudeAccountService', () => {
     })
   })
 
-  it('marks the later sign-in and keeps its folder when it is removed from the list', async () => {
+  it('refuses a second account for the same login and deletes its folder', async () => {
     const f = fixture()
     f.signIn('b', 'b@example.test')
     const begun = await f.service.beginSignIn({ runtime: 'host' })
     f.signIn(begun.accountId, 'B@example.test')
-    const state = await f.service.finishSignIn(begun)
-    expect(state.accounts).toContainEqual(
-      expect.objectContaining({
-        id: begun.accountId,
-        duplicateOf: 'b'
-      })
-    )
-    await f.service.selectAccount(begun.accountId)
-    const next = await f.service.forgetDuplicate(begun.accountId)
-    expect(next.activeAccountId).toBe('b')
-    expect(next.accounts.map((entry) => entry.id)).not.toContain(begun.accountId)
-    expect(existsSync(f.home(begun.accountId))).toBe(true)
-    expect(f.runtimeAuth.removeAccountFolder).not.toHaveBeenCalled()
-    await expect(f.service.forgetDuplicate('b')).rejects.toThrow('no longer a duplicate')
+    await expect(f.service.finishSignIn(begun)).rejects.toThrow('already added')
+    expect(f.runtimeAuth.removeAccountFolder).toHaveBeenCalledWith(begun.accountId, {
+      runtime: 'host'
+    })
+    expect(f.settings().claudeManagedAccounts).toHaveLength(2)
   })
 
-  it('does not mark matching saved email when the old folder is signed out', async () => {
+  it('replaces a signed-out entry when the same email signs in again, keeping its folder', async () => {
     const f = fixture()
     const begun = await f.service.beginSignIn({ runtime: 'host' })
     f.signIn(begun.accountId, 'B@example.test')
     const state = await f.service.finishSignIn(begun)
-    expect(state.accounts).toHaveLength(3)
-    expect(
-      state.accounts.find((entry) => entry.id === begun.accountId)?.duplicateOf
-    ).toBeUndefined()
+    expect(state.accounts.map((row) => row.id).sort()).toEqual(['a', begun.accountId].sort())
+    expect(f.settings().claudeManagedAccounts.map((entry) => entry.id)).not.toContain('b')
+    expect(f.runtimeAuth.removeAccountFolder).not.toHaveBeenCalledWith('b', expect.anything())
   })
 
-  it('marks accounts by their current login after signing in inside a running session', () => {
+  it('still refuses when the signed-out entry is the selected account', async () => {
+    const f = fixture()
+    f.signIn('a', 'a@example.test')
+    const begun = await f.service.beginSignIn({ runtime: 'host' })
+    rmSync(join(f.home('a'), '.claude.json'))
+    f.signIn(begun.accountId, 'a@example.test')
+    await expect(f.service.finishSignIn(begun)).rejects.toThrow('already added')
+  })
+
+  it('marks only the unselected folders after the login inside a session changes', async () => {
     const f = fixture([
-      account('a'),
-      account('b', { createdAt: 2 }),
-      account('c', { createdAt: 3 })
+      account('a', { lastAuthenticatedAt: 1 }),
+      account('b', { lastAuthenticatedAt: 5 }),
+      account('c', { lastAuthenticatedAt: 9 })
     ])
-    f.signIn('a', 'first@example.test', 'org')
+    f.signIn('a', 'original@example.test', 'org')
     f.signIn('b', 'shared@example.test', 'org')
     f.signIn('c', 'Shared@example.test', 'org')
-    expect(f.service.listAccounts().accounts.find((row) => row.id === 'c')?.duplicateOf).toBe('b')
-    expect(f.settings().claudeManagedAccounts).toHaveLength(3)
-    expect(existsSync(f.home('c'))).toBe(true)
+    const rows = () => new Map(f.service.listAccounts().accounts.map((row) => [row.id, row]))
+    expect(rows().get('b')?.duplicateOf).toBe('c')
 
     f.signIn('a', 'shared@example.test', 'org')
-    expect(f.service.listAccounts().accounts.find((row) => row.id === 'b')?.duplicateOf).toBe('a')
+    expect(rows().get('a')?.duplicateOf).toBeUndefined()
+    expect(rows().get('b')?.duplicateOf).toBe('a')
+    expect(rows().get('c')?.duplicateOf).toBe('a')
+    await expect(f.service.forgetDuplicate('a')).rejects.toThrow('no longer a duplicate')
+
+    const state = await f.service.forgetDuplicate('c')
+    expect(state.activeAccountId).toBe('a')
+    expect(state.accounts.map((row) => row.id).sort()).toEqual(['a', 'b'])
+    expect(existsSync(f.home('c'))).toBe(true)
+    expect(f.runtimeAuth.removeAccountFolder).not.toHaveBeenCalled()
   })
 
   it.each([
     { email: 'new@example.test', organizationUuid: 'new-org', duplicate: false },
-    { email: 'imported@example.test', organizationUuid: 'saved-org', duplicate: false },
-    { email: 'current@example.test', organizationUuid: 'current-org', duplicate: true }
+    { email: 'imported@example.test', organizationUuid: 'saved-org', duplicate: 'replaced' },
+    { email: 'current@example.test', organizationUuid: 'current-org', duplicate: 'refused' }
   ])(
     'finishes sign-in for $email despite an invalid imported account ID',
     async ({ email, organizationUuid, duplicate }) => {
@@ -262,14 +269,25 @@ describe('ClaudeAccountService', () => {
 
       const begun = await f.service.beginSignIn({ runtime: 'host' })
       f.signIn(begun.accountId, email, organizationUuid)
-      const state = await f.service.finishSignIn(begun)
-      expect(state.accounts.find((entry) => entry.id === begun.accountId)).toMatchObject({
-        email,
-        organizationUuid,
-        ...(duplicate ? { duplicateOf: 'a' } : {})
-      })
-      expect(state.accounts).toHaveLength(3)
-      expect(existsSync(f.home(begun.accountId))).toBe(true)
+      if (duplicate === 'refused') {
+        await expect(f.service.finishSignIn(begun)).rejects.toThrow('already added')
+        expect(existsSync(f.home(begun.accountId))).toBe(false)
+        expect(f.settings().claudeManagedAccounts).toEqual([imported, account('a')])
+      } else if (duplicate === 'replaced') {
+        await f.service.finishSignIn(begun)
+        expect(f.settings().claudeManagedAccounts.map((entry) => entry.id)).toEqual([
+          'a',
+          begun.accountId
+        ])
+      } else {
+        await expect(f.service.finishSignIn(begun)).resolves.toMatchObject({
+          accounts: expect.arrayContaining([
+            expect.objectContaining({ id: begun.accountId, email, organizationUuid })
+          ])
+        })
+        expect(f.settings().claudeManagedAccounts).toHaveLength(3)
+        expect(existsSync(f.home(begun.accountId))).toBe(true)
+      }
     }
   )
 
@@ -307,12 +325,9 @@ describe('ClaudeAccountService', () => {
 
       const duplicate = await f.service.beginSignIn({ runtime: 'host' })
       f.signIn(duplicate.accountId, currentEmail, 'current-org')
-      const state = await f.service.finishSignIn(duplicate)
-      expect(state.accounts.find((entry) => entry.id === duplicate.accountId)?.duplicateOf).toBe(
-        'a'
-      )
-      expect(existsSync(join(f.root, duplicate.accountId))).toBe(true)
-      expect(state.accounts).toHaveLength(3)
+      await expect(f.service.finishSignIn(duplicate)).rejects.toThrow('already added')
+      expect(existsSync(join(f.root, duplicate.accountId))).toBe(false)
+      expect(f.service.listAccounts().accounts).toHaveLength(2)
       expect(existsSync(f.home('a'))).toBe(true)
     }
   )
@@ -489,17 +504,18 @@ describe('ClaudeAccountService', () => {
     expect(f.runtimeAuth.removeAccountFolder).toHaveBeenCalledTimes(2)
   })
 
-  it('marks a hidden login to an already added account while keeping its folder', async () => {
+  it('refuses a hidden login to an already added account and deletes its folder', async () => {
     const f = fixture()
     f.signIn('b', 'b@example.test')
     f.runLogin.mockImplementationOnce(async () => {
       f.signIn(newId(f), 'B@example.test')
       return ''
     })
-    const state = await f.service.addAccount({ runtime: 'host' })
-    expect(state.accounts.find((entry) => entry.id === newId(f))?.duplicateOf).toBe('b')
-    expect(f.settings().claudeManagedAccounts).toHaveLength(3)
-    expect(existsSync(join(f.root, newId(f)))).toBe(true)
+    await expect(f.service.addAccount({ runtime: 'host' })).rejects.toThrow(
+      'This Claude account is already added.'
+    )
+    expect(f.settings().claudeManagedAccounts).toHaveLength(2)
+    expect(existsSync(join(f.root, newId(f)))).toBe(false)
   })
 
   it('signs a saved account in again inside its own folder and keeps it on failure', async () => {

@@ -80,9 +80,14 @@ export class ClaudeAccountSelection {
         return { ...this.savedSummary(account), needsSignIn: true }
       }
     })
-    const accounts = markDuplicateClaudeAccounts(summaries).sort(
-      (a, b) => b.updatedAt - a.updatedAt
-    )
+    const accounts = markDuplicateClaudeAccounts(
+      summaries,
+      (account) =>
+        getSelectedClaudeAccountIdForTarget(
+          settings,
+          getClaudeSelectionTargetForAccount(account)
+        ) === account.id
+    ).sort((a, b) => b.updatedAt - a.updatedAt)
     const userConfigDir = this.runtimeAuth.router.userConfigDir()
     // Throttle parsing of the large, frequently rewritten personal state file.
     // Read with no saved account too: the window follows a login change made outside it (a plain
