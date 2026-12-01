@@ -3,6 +3,7 @@ import type { ProviderRateLimits, RateLimitWindow } from './rate-limit-types'
 export type ClaudeAutoPickCandidate = {
   accountId: string
   limits: ProviderRateLimits | null
+  duplicateOf?: string
 }
 
 /** A window that already reset counts as empty, whatever its last reading said. */
@@ -36,7 +37,12 @@ export function pickClaudeAccountBySoonestReset(
   now: number
 ): string | null {
   let best: { accountId: string; key: number } | null = null
-  for (const { accountId, limits } of candidates) {
+  const current = candidates.find((candidate) => candidate.accountId === currentAccountId)
+  const currentGroup = current?.duplicateOf ?? currentAccountId
+  for (const { accountId, limits, duplicateOf } of candidates) {
+    if (accountId !== currentAccountId && (duplicateOf || accountId === currentGroup)) {
+      continue
+    }
     if (!limits?.weekly || isFull(limits.session, now) || isFull(limits.weekly, now)) {
       continue
     }

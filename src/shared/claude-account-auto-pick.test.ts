@@ -43,6 +43,17 @@ describe('pickClaudeAccountBySoonestReset', () => {
     expect(picked).toBe('b')
   })
 
+  it('never switches between rows for the same real login', () => {
+    const candidates = [
+      { accountId: 'a', limits: limits(10, 40, HOUR) },
+      { accountId: 'twin', duplicateOf: 'a', limits: null },
+      { accountId: 'b', limits: limits(10, 40, 3 * HOUR) }
+    ]
+    expect(pickClaudeAccountBySoonestReset(candidates, 'twin', NOW)).toBe('b')
+    expect(pickClaudeAccountBySoonestReset(candidates.slice(0, 2), 'twin', NOW)).toBe('twin')
+    expect(pickClaudeAccountBySoonestReset(candidates, 'a', NOW)).toBe('a')
+  })
+
   it('skips an account whose 5-hour window is full until it frees up', () => {
     const candidates = [
       { accountId: 'a', limits: limits(30, 40, 5 * 24 * HOUR) },

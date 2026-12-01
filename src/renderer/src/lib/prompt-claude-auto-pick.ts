@@ -78,19 +78,27 @@ export async function runClaudeAutoPick(
   }
   const candidates = before.accounts
     .filter((account) => account.managedAuthRuntime !== 'wsl' && !account.needsSignIn)
-    // A full current account must not win a tie against itself.
-    .filter((account) => !(currentFull && account.id === current))
     .map((account) => ({
       accountId: account.id,
+      duplicateOf: account.duplicateOf,
       limits:
         account.id === current
-          ? usage.active
+          ? currentFull
+            ? null
+            : usage.active
           : (usage.inactive.find((entry) => entry.accountId === account.id)?.rateLimits ?? null)
     }))
+  const currentGroup = candidates.find((candidate) => candidate.accountId === current)?.duplicateOf
+  const distinctCandidates = candidates.filter(
+    (candidate) =>
+      candidate.accountId !== current &&
+      !candidate.duplicateOf &&
+      candidate.accountId !== currentGroup
+  )
   const picked = pickClaudeAccountBySoonestReset(candidates, current, now)
   if (picked === null || picked === current) {
     if (currentFull) {
-      deps.onAllFull?.(firstFreeAt(usage, candidates, now))
+      deps.onAllFull?.(firstFreeAt(usage, distinctCandidates, now))
     }
     return null
   }

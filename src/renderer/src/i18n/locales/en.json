@@ -23548,6 +23548,8 @@
       "noUsage": "Usage not read yet",
       "weeklyShort": "Weekly {{percent}}",
       "autoPick": "Pick automatically",
+      "duplicate": "This account is already listed",
+      "forgetDuplicate": "Remove from list",
       "autoPickHint": "Uses the account with quota left whose weekly limit resets soonest",
       "manage": "Add or manage accounts…",
       "signInAgain": "Sign in again to use it",

@@ -34,6 +34,9 @@ export function registerClaudeAccountHandlers(claudeAccounts: ClaudeAccountServi
       claudeAccounts.reauthenticateAccount(args.accountId, args.copyLink)
   )
   ipcMain.handle('claudeAccounts:waitForSignInLink', () => claudeAccounts.waitForSignInLink())
+  ipcMain.handle('claudeAccounts:forgetDuplicate', (_event, args: { accountId: string }) =>
+    claudeAccounts.forgetDuplicate(args.accountId)
+  )
   ipcMain.handle('claudeAccounts:remove', (_event, args: { accountId: string }) =>
     claudeAccounts.removeAccount(args.accountId)
   )

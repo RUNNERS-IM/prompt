@@ -112,6 +112,27 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
     }
   }
 
+  const forgetDuplicate = async (accountId: string): Promise<void> => {
+    if (!api.forgetDuplicate || switching) {
+      return
+    }
+    setSwitching(true)
+    try {
+      setAccounts(await api.forgetDuplicate({ accountId }))
+      await useAppStore.getState().fetchSettings()
+    } catch (error) {
+      toast.error(
+        translate(
+          'auto.components.settings.AccountsPane.2743cdc0af',
+          'Claude account update failed.'
+        ),
+        { description: getClaudeAccountErrorDescription(error) }
+      )
+    } finally {
+      setSwitching(false)
+    }
+  }
+
   const openManage = (): void => {
     // Settings takes focus itself; handing it back to the terminal would pull it away again.
     skipReturnFocus()
@@ -173,6 +194,33 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
         <div className="max-h-96 overflow-y-auto scrollbar-sleek">
           {hostAccounts.map((account) => {
             const active = account.id === activeId
+            if (account.duplicateOf) {
+              return (
+                <DropdownMenuItem
+                  key={account.id}
+                  disabled={switching || !api.forgetDuplicate}
+                  data-prompt-claude-account-row={account.id}
+                  className="items-center"
+                  onSelect={(event) => {
+                    event.preventDefault()
+                    void forgetDuplicate(account.id)
+                  }}
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[13px]">{account.email}</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {translate(
+                        'prompt.claudeAccount.duplicate',
+                        'This account is already listed'
+                      )}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-xs font-medium underline">
+                    {translate('prompt.claudeAccount.forgetDuplicate', 'Remove from list')}
+                  </span>
+                </DropdownMenuItem>
+              )
+            }
             return (
               <DropdownMenuItem
                 key={account.id}

@@ -47,3 +47,32 @@ export function findDuplicateClaudeAccount(
     ) ?? null
   )
 }
+
+/** Created order determines which account stays when a duplicate is removed. */
+export function markDuplicateClaudeAccounts(
+  accounts: readonly ClaudeManagedAccountSummary[]
+): ClaudeManagedAccountSummary[] {
+  const kept: ClaudeManagedAccountSummary[] = []
+  const duplicates = new Map<string, string>()
+  for (const account of [...accounts].sort((a, b) => a.createdAt - b.createdAt)) {
+    // A stale saved identity or a folder borrowing System default is not its own confirmed login.
+    if (account.needsSignIn || account.runsOnSystemDefault) {
+      continue
+    }
+    const earlier = findDuplicateClaudeAccount(kept, {
+      email: account.email,
+      organizationUuid: account.organizationUuid ?? null,
+      managedAuthRuntime: account.managedAuthRuntime ?? 'host',
+      wslDistro: account.wslDistro ?? null
+    })
+    if (earlier) {
+      duplicates.set(account.id, earlier.id)
+    } else {
+      kept.push(account)
+    }
+  }
+  return accounts.map((account) => {
+    const duplicateOf = duplicates.get(account.id)
+    return duplicateOf ? { ...account, duplicateOf } : account
+  })
+}

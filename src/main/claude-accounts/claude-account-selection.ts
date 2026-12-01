@@ -5,6 +5,7 @@ import type {
 } from '../../shared/managed-account-types'
 import type { GlobalSettings } from '../../shared/global-settings-types'
 import type { RateLimitService } from '../rate-limits/service'
+import { markDuplicateClaudeAccounts } from './claude-duplicate-account'
 import { claudeStateFile, readClaudeFolderLogin } from './claude-account-folder'
 import { savedWslClaudeAccountHome } from './claude-profile-wsl-paths'
 import type { ClaudeRuntimeAuthService } from './runtime-auth-service'
@@ -79,7 +80,7 @@ export class ClaudeAccountSelection {
         return { ...this.savedSummary(account), needsSignIn: true }
       }
     })
-    const accounts = this.mergeSameLogin(summaries, selection.host).sort(
+    const accounts = markDuplicateClaudeAccounts(summaries).sort(
       (a, b) => b.updatedAt - a.updatedAt
     )
     const userConfigDir = this.runtimeAuth.router.userConfigDir()
@@ -142,7 +143,31 @@ export class ClaudeAccountSelection {
     }
   }
 
+  async forgetDuplicate(accountId: string): Promise<ClaudeRateLimitAccountsState> {
+    const account = this.requireAccount(accountId)
+    const duplicateOf = this.list().accounts.find((entry) => entry.id === accountId)?.duplicateOf
+    if (!duplicateOf) {
+      throw new Error('This Claude account is no longer a duplicate.')
+    }
+
+    const settings = this.store.getSettings()
+    const target = getClaudeSelectionTargetForAccount(account)
+    if (getSelectedClaudeAccountIdForTarget(settings, target) === accountId) {
+      // Only the selection for new launches changes. The older folder and its processes stay.
+      await this.select(duplicateOf, target)
+    }
+    const latest = this.store.getSettings()
+    this.saveSettings({
+      claudeManagedAccounts: latest.claudeManagedAccounts.filter((entry) => entry.id !== accountId)
+    })
+    this.rateLimits.evictInactiveClaudeCache(accountId)
+    return this.list()
+  }
+
   async remove(accountId: string): Promise<ClaudeRateLimitAccountsState> {
+    if (this.list().accounts.some((entry) => entry.id === accountId && entry.duplicateOf)) {
+      return this.forgetDuplicate(accountId)
+    }
     const account = this.requireAccount(accountId)
     const settings = this.store.getSettings()
     const target = getClaudeSelectionTargetForAccount(account)
@@ -258,48 +283,6 @@ export class ClaudeAccountSelection {
     this.store.updateSettings(patch, { notifyListeners: true })
   }
 
-  /**
-   * Keep one entry per host login. Two entries end up on the same login when a folder's login
-   * changes under it (`/login` inside a session) or the same email is signed in again; the list
-   * then showed the account twice. The selected entry stays, else the one signed in last. The
-   * dropped entry's folder is kept: sessions may still run there, and a switch moves them off it.
-   */
-  private mergeSameLogin(
-    summaries: ClaudeManagedAccountSummary[],
-    selectedHostId: string | null
-  ): ClaudeManagedAccountSummary[] {
-    const keepByLogin = new Map<string, ClaudeManagedAccountSummary>()
-    const drop = new Set<string>()
-    for (const summary of summaries) {
-      const key = sameLoginKey(summary)
-      if (!key) {
-        continue
-      }
-      const kept = keepByLogin.get(key)
-      if (!kept) {
-        keepByLogin.set(key, summary)
-        continue
-      }
-      const keepNew =
-        summary.id === selectedHostId ||
-        (kept.id !== selectedHostId && signedInAt(summary) > signedInAt(kept))
-      drop.add(keepNew ? kept.id : summary.id)
-      if (keepNew) {
-        keepByLogin.set(key, summary)
-      }
-    }
-    if (drop.size === 0) {
-      return summaries
-    }
-    console.info('[claude-accounts] Merged saved accounts that share one login:', [...drop])
-    this.saveSettings({
-      claudeManagedAccounts: this.store
-        .getSettings()
-        .claudeManagedAccounts.filter((entry) => !drop.has(entry.id))
-    })
-    return summaries.filter((summary) => !drop.has(summary.id))
-  }
-
   private pruneSelection(): void {
     const settings = this.store.getSettings()
     const current = normalizeClaudeRuntimeSelection(settings)
@@ -314,23 +297,4 @@ export class ClaudeAccountSelection {
       })
     }
   }
-}
-
-/** Only host folders whose own login was read count; a saved email may be stale. */
-function sameLoginKey(summary: ClaudeManagedAccountSummary): string | null {
-  const email = summary.email?.trim().toLowerCase()
-  if (
-    !email ||
-    !summary.home ||
-    summary.needsSignIn ||
-    summary.runsOnSystemDefault ||
-    summary.managedAuthRuntime === 'wsl'
-  ) {
-    return null
-  }
-  return `${email}\n${summary.organizationUuid?.trim() ?? ''}`
-}
-
-function signedInAt(summary: ClaudeManagedAccountSummary): number {
-  return summary.lastAuthenticatedAt
 }

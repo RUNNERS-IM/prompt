@@ -100,6 +100,10 @@ export class ClaudeAccountService {
     return this.serializeMutation(() => this.registration.cancel(signIn))
   }
 
+  forgetDuplicate(accountId: string): Promise<ClaudeRateLimitAccountsState> {
+    return this.serializeMutation(() => this.selection.forgetDuplicate(accountId))
+  }
+
   removeAccount(accountId: string): Promise<ClaudeRateLimitAccountsState> {
     this.supersedePendingLogin()
     return this.serializeMutation(() => this.selection.remove(accountId))

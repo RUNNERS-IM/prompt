@@ -92,6 +92,8 @@ export type ClaudeManagedAccountSummary = {
   createdAt: number
   updatedAt: number
   lastAuthenticatedAt: number
+  /** Older saved account with the same email, organization and runtime. */
+  duplicateOf?: string
   /** Its folder holds no login yet, e.g. an account saved by an older Orca; it needs a sign-in. */
   needsSignIn?: true
   /** Its folder holds no login, so its launches run on System default, signed in to it. */
