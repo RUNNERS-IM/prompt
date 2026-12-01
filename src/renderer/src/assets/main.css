@@ -250,11 +250,16 @@
   --secondary: #f5f5f5;
   --secondary-foreground: #171717;
   --muted: #f5f5f5;
-  --muted-foreground: #737373;
+  --muted-foreground: var(--prompt-text-secondary);
+  --prompt-text-secondary: color-mix(in srgb, var(--foreground) 70%, transparent);
+  --prompt-text-tertiary: color-mix(in srgb, var(--foreground) 50%, transparent);
   --accent: #f5f5f5;
   --accent-foreground: #171717;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
+  --prompt-border-subtle: rgb(0 0 0 / 0.05);
+  --prompt-border-medium: rgb(0 0 0 / 0.08);
+  --prompt-border-strong: rgb(0 0 0 / 0.12);
+  --border: var(--prompt-border-medium);
+  --input: var(--prompt-border-strong);
   --ring: #a1a1a1;
   --terminal-pane-locate: var(--color-blue-600);
   --ai-action-accent: var(--color-violet-500);
@@ -365,11 +370,14 @@
   --secondary: #262626;
   --secondary-foreground: #fafafa;
   --muted: #262626;
-  --muted-foreground: #a1a1a1;
+  --muted-foreground: var(--prompt-text-secondary);
   --accent: #404040;
   --accent-foreground: #fafafa;
-  --border: rgb(255 255 255 / 0.07);
-  --input: rgb(255 255 255 / 0.15);
+  --prompt-border-subtle: rgb(255 255 255 / 0.04);
+  --prompt-border-medium: rgb(255 255 255 / 0.08);
+  --prompt-border-strong: rgb(255 255 255 / 0.16);
+  --border: var(--prompt-border-medium);
+  --input: var(--prompt-border-strong);
   --ring: #737373;
   --terminal-pane-locate: var(--color-blue-400);
   --ai-action-accent: var(--color-violet-400);
@@ -616,7 +624,7 @@ body[data-modal-overlay-open]
 .native-chat-appearance {
   --chat-source-background: var(--background);
   --chat-source-foreground: var(--foreground);
-  --chat-source-muted-foreground: var(--muted-foreground);
+  --chat-source-muted-foreground: var(--prompt-text-tertiary);
   --chat-canvas: color-mix(
     in srgb,
     var(--chat-source-foreground) var(--chat-canvas-mix),
