@@ -9,8 +9,13 @@ const RECENT_LAUNCH_MS = 60_000
 const recentLaunches = new Map<string, { paneKey: string; at: number }>()
 
 /** Remember that this pane is about to resume the conversation. */
-export function noteClaudeResumeLaunch(sessionId: string, paneKey: string, now = Date.now()): void {
-  recentLaunches.set(sessionId, { paneKey, at: now })
+export function noteClaudeResumeLaunch(
+  sessionId: string,
+  paneKey: string,
+  now = Date.now(),
+  agent: 'claude' | 'codex' = 'claude'
+): void {
+  recentLaunches.set(`${agent}:${sessionId}`, { paneKey, at: now })
 }
 
 /**
@@ -26,14 +31,15 @@ export function isClaudeSessionRunningElsewhere(
   >,
   sessionId: string,
   paneKey: string,
-  now = Date.now()
+  now = Date.now(),
+  agent: 'claude' | 'codex' = 'claude'
 ): boolean {
-  const recent = recentLaunches.get(sessionId)
+  const recent = recentLaunches.get(`${agent}:${sessionId}`)
   if (recent && recent.paneKey !== paneKey && now - recent.at < RECENT_LAUNCH_MS) {
     return true
   }
   for (const [otherKey, entry] of Object.entries(state.agentStatusByPaneKey)) {
-    if (otherKey === paneKey || entry?.agentType !== 'claude') {
+    if (otherKey === paneKey || entry?.agentType !== agent) {
       continue
     }
     if (normalizeAgentProviderSession(entry.providerSession)?.id !== sessionId) {

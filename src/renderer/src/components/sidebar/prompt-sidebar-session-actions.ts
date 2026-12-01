@@ -8,7 +8,6 @@ import { createWebRuntimeSessionTerminal } from '@/runtime/web-runtime-terminal-
 import { isWebRuntimeSessionActive } from '@/runtime/web-runtime-session-environment'
 import { resolveGroupTabFromVisibleId } from '@/components/tab-group/tab-group-visible-id'
 import { closeTerminalTab } from '@/components/terminal/terminal-tab-actions'
-import { resolveTerminalAgentTabShortcut } from '@/components/terminal-agent-tab-shortcut'
 import { launchAgentTabShortcut } from '@/components/agent-tab-shortcut-launch'
 import { getActiveWorktreeRuntimeEnvironmentId } from '@/components/terminal-workspace-model'
 import type { Worktree } from '../../../../shared/worktree/types'
@@ -28,20 +27,15 @@ function targetGroupId(worktreeId: string): string | undefined {
   )
 }
 
-/** New Claude session in this workspace: the same launch as the "new agent tab" shortcut (⌥⌘T). */
+/** New Claude session in this workspace, regardless of the default agent shortcut. */
 export function startPromptClaudeSession(worktreeId: string): void {
   if (activateAndRevealWorktree(worktreeId) === false) {
     return
   }
-  const shortcut = resolveTerminalAgentTabShortcut({
-    activeWorktreeId: worktreeId,
-    keybindings: useAppStore.getState().keybindings,
-    matchShortcut: (actionId) => actionId === 'tab.newAgent'
-  })
   // New tabs join the end of the strip, so the new row lands last in its workspace (decision 4A).
   launchAgentTabShortcut(
     worktreeId,
-    shortcut,
+    { agent: 'claude' },
     () => useAppStore.getState().activeWorktreeId === worktreeId
   )
 }

@@ -7,28 +7,31 @@ import type { ClaudeRunningSessionEvidence } from '../../shared/claude-running-s
 
 const execFileAsync = promisify(execFile)
 const PS_TIMEOUT_MS = 5000
-const PANE_KEY_PATTERN = /(?:^|\s)ORCA_PANE_KEY=([^\s:]+:[0-9a-fA-F-]{36})(?=\s|$)/
+export const PANE_KEY_PATTERN = /(?:^|\s)ORCA_PANE_KEY=([^\s:]+:[0-9a-fA-F-]{36})(?=\s|$)/
 
 export type ClaudeProcessRow = { pid: number; command: string }
 
 type SessionFile = { pid?: unknown; sessionId?: unknown; cwd?: unknown; updatedAt?: unknown }
 
-/** Running processes named `claude`, each with its full command line and environment. */
-async function readClaudeProcessRows(): Promise<ClaudeProcessRow[]> {
+/** Running processes of the requested agent, each with its command line and environment. */
+export async function readAgentProcessRows(
+  agent: 'claude' | 'codex',
+  includeEnvironment = true
+): Promise<ClaudeProcessRow[]> {
   const { stdout: list } = await execFileAsync('ps', ['-axo', 'pid=,comm='], {
     timeout: PS_TIMEOUT_MS
   })
   const pids = list
     .split('\n')
     .map((line) => line.trim().match(/^(\d+)\s+(.+)$/))
-    .filter((match): match is RegExpMatchArray => !!match && /(^|\/)claude$/.test(match[2]))
+    .filter((match): match is RegExpMatchArray => !!match && match[2].split('/').at(-1) === agent)
     .map((match) => match[1])
   if (pids.length === 0) {
     return []
   }
   const { stdout } = await execFileAsync(
     'ps',
-    ['eww', '-o', 'pid=,command=', '-p', pids.join(',')],
+    [...(includeEnvironment ? ['eww'] : ['ww']), '-o', 'pid=,command=', '-p', pids.join(',')],
     {
       timeout: PS_TIMEOUT_MS,
       maxBuffer: 16 * 1024 * 1024
@@ -58,7 +61,7 @@ async function readSessionFile(configDir: string, pid: number): Promise<SessionF
  */
 export async function probeClaudeRunningSessions(
   configDirs: readonly string[],
-  readRows: () => Promise<ClaudeProcessRow[]> = readClaudeProcessRows
+  readRows: () => Promise<ClaudeProcessRow[]> = () => readAgentProcessRows('claude')
 ): Promise<ClaudeRunningSessionEvidence[]> {
   if (process.platform === 'win32') {
     return []

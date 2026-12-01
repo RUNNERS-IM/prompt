@@ -99,17 +99,13 @@ describe('prompt sidebar session actions', () => {
     expect(mocks.closeTerminalTab).toHaveBeenCalledWith('term-9')
   })
 
-  it('starts a Claude session the way the new-agent-tab shortcut does, in that workspace', () => {
-    const shortcut = { actionId: 'tab.newAgent', agent: 'claude' }
+  it('starts Claude in that workspace even when the default shortcut would open Codex', () => {
+    const shortcut = { actionId: 'tab.newAgent', agent: 'codex' }
     mocks.resolveShortcut.mockReturnValue(shortcut)
     startPromptClaudeSession('wt-2')
     expect(mocks.activate).toHaveBeenCalledWith('wt-2')
-    const args = mocks.resolveShortcut.mock.calls[0][0]
-    expect(args.activeWorktreeId).toBe('wt-2')
-    expect(args.keybindings).toEqual({ custom: true })
-    expect(args.matchShortcut('tab.newAgent')).toBe(true)
-    expect(args.matchShortcut('tab.newTerminal')).toBe(false)
-    expect(mocks.launch).toHaveBeenCalledWith('wt-2', shortcut, expect.any(Function))
+    expect(mocks.resolveShortcut).not.toHaveBeenCalled()
+    expect(mocks.launch).toHaveBeenCalledWith('wt-2', { agent: 'claude' }, expect.any(Function))
     const isCurrent = mocks.launch.mock.calls[0][2] as () => boolean
     expect(isCurrent()).toBe(false)
     mocks.state.activeWorktreeId = 'wt-2'

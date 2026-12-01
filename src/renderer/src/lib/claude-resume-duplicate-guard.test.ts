@@ -31,7 +31,9 @@ describe('isClaudeSessionRunningElsewhere', () => {
   beforeEach(() => resetClaudeResumeDuplicateGuardForTests())
 
   it('sees another live pane on the same conversation', () => {
-    expect(isClaudeSessionRunningElsewhere(stateWith({ bPty: 'pty-b' }), SESSION, PANE_A)).toBe(true)
+    expect(isClaudeSessionRunningElsewhere(stateWith({ bPty: 'pty-b' }), SESSION, PANE_A)).toBe(
+      true
+    )
   })
 
   it('ignores the pane itself and closed panes', () => {
@@ -46,6 +48,14 @@ describe('isClaudeSessionRunningElsewhere', () => {
     expect(isClaudeSessionRunningElsewhere(state, SESSION, PANE_A, 1000)).toBe(false)
     noteClaudeResumeLaunch(SESSION, PANE_A, 1000)
     expect(isClaudeSessionRunningElsewhere(stateWith(), SESSION, PANE_B, 2000)).toBe(true)
+  })
+
+  it('blocks a duplicate Codex launch without blocking Claude on the same id', () => {
+    noteClaudeResumeLaunch(SESSION, PANE_A, 1000, 'codex')
+    expect(isClaudeSessionRunningElsewhere(stateWith(), SESSION, PANE_B, 2000, 'codex')).toBe(true)
+    expect(isClaudeSessionRunningElsewhere(stateWith(), SESSION, PANE_B, 2000, 'claude')).toBe(
+      false
+    )
   })
 
   it('forgets a launch after a minute and allows the same pane again', () => {

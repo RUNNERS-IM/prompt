@@ -46,7 +46,7 @@ describe('parseAgentResumeDiagnostic', () => {
     expect(
       parseAgentResumeDiagnostic({
         stage: 'resume-failed',
-        agent: 'codex',
+        agent: 'other',
         elapsedMs: 1
       })
     ).toBeNull()

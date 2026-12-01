@@ -25,6 +25,7 @@ import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/layout-owner-switc
 import { startedMainTerminalSurfaces } from '../../terminal/surface/main-terminal-surfaces'
 import { mainPaneVerdict } from '../../terminal/surface/main-pane-verdict'
 import { runningClaudeSessionIdForPane } from '../../../claude-accounts/claude-running-session-cache'
+import { runningCodexSessionIdForPane } from '../../../codex/codex-running-session-cache'
 import { terminalTabChosenName } from '../../../../shared/tab-title-resolution'
 
 export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness {
@@ -119,7 +120,13 @@ export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRu
     // Why the process: hooks that never reached this Prompt leave a running Claude without an id.
     const agentSessionId =
       hookSessionId ||
-      (agentIdentity === 'claude' && paneKey ? runningClaudeSessionIdForPane(paneKey) : undefined)
+      (paneKey
+        ? agentIdentity === 'claude'
+          ? runningClaudeSessionIdForPane(paneKey)
+          : agentIdentity === 'codex'
+            ? runningCodexSessionIdForPane(paneKey)
+            : undefined
+        : undefined)
     return agentSessionId ? { agentIdentity, agentSessionId } : { agentIdentity }
   }
 

@@ -11,7 +11,7 @@ function toClaudeRetryStartup(
   startup: ResumeStartup | null | undefined
 ): AgentAccountRestartStartup | null {
   const agent = startup && ('agent' in startup ? startup.agent : startup.launchAgent)
-  if (!startup || agent !== 'claude' || !startup.resumeProviderSession) {
+  if (!startup || (agent !== 'claude' && agent !== 'codex') || !startup.resumeProviderSession) {
     return null
   }
   // Why dropped: a launch token is spent by the launch that carried it.
@@ -19,7 +19,7 @@ function toClaudeRetryStartup(
   return {
     command: startup.command,
     startupCommandDelivery: 'shell-ready',
-    launchAgent: 'claude',
+    launchAgent: agent,
     env,
     ...(startup.launchConfig ? { launchConfig: startup.launchConfig } : {}),
     resumeProviderSession: startup.resumeProviderSession

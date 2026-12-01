@@ -74,8 +74,11 @@ export function resolveAgentAccountRestartResumeStartup(
   if (!providerSession) {
     return null
   }
-  if (agent === 'claude' && isClaudeSessionRunningElsewhere(state, providerSession.id, paneKey)) {
-    console.warn('[account-restart] skipped: this Claude conversation already runs in another pane')
+  if (
+    (agent === 'claude' || agent === 'codex') &&
+    isClaudeSessionRunningElsewhere(state, providerSession.id, paneKey, Date.now(), agent)
+  ) {
+    console.warn('[account-restart] skipped: this conversation already runs in another pane')
     return null
   }
   const projectRuntime = getLocalProjectExecutionRuntimeContext(state, args.worktreeId)
@@ -126,8 +129,8 @@ export function resolveAgentAccountRestartResumeStartup(
   if (!startupPlan) {
     return null
   }
-  if (agent === 'claude') {
-    noteClaudeResumeLaunch(providerSession.id, paneKey)
+  if (agent === 'claude' || agent === 'codex') {
+    noteClaudeResumeLaunch(providerSession.id, paneKey, Date.now(), agent)
   }
   return {
     startupCommandDelivery: 'shell-ready',

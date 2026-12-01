@@ -5,31 +5,41 @@ import { agentRowToolInput, formatAgentToolPreview } from '@/lib/agent-row-tool-
 import { translate } from '@/i18n/i18n'
 import { agentStatusEvidenceObservedAt } from '../../../../shared/agent-status-freshness'
 
-/** What the tool is doing, in plain words ("Running a command"), keyed by Claude Code tool name. */
+/** What the tool is doing, in plain words ("Running a command"), keyed by the tool name reported by the agent. */
 function toolActivityLabel(toolName: string): string {
   switch (toolName) {
+    case 'exec_command':
+    case 'shell':
+    case 'shell_command':
     case 'Bash':
     case 'BashOutput':
     case 'KillShell':
       return translate('prompt.sessionRow.tool.command', 'Running a command')
+    case 'read_file':
+    case 'view_image':
     case 'Read':
     case 'NotebookRead':
       return translate('prompt.sessionRow.tool.read', 'Reading a file')
+    case 'apply_patch':
     case 'Edit':
     case 'MultiEdit':
     case 'Write':
     case 'NotebookEdit':
       return translate('prompt.sessionRow.tool.edit', 'Editing a file')
+    case 'list_dir':
+    case 'grep_files':
     case 'Grep':
     case 'Glob':
     case 'LS':
       return translate('prompt.sessionRow.tool.search', 'Searching files')
+    case 'web_search':
     case 'WebFetch':
     case 'WebSearch':
       return translate('prompt.sessionRow.tool.web', 'Looking on the web')
     case 'Task':
     case 'Agent':
       return translate('prompt.sessionRow.tool.helper', 'Handing work to a helper')
+    case 'update_plan':
     case 'TodoWrite':
       return translate('prompt.sessionRow.tool.plan', 'Updating its plan')
     default:

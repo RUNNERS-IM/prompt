@@ -16,7 +16,7 @@ export type AgentResumeDiagnosticStage = (typeof AGENT_RESUME_DIAGNOSTIC_STAGES)
 
 export type AgentResumeDiagnostic = {
   stage: AgentResumeDiagnosticStage
-  agent: 'claude'
+  agent: 'claude' | 'codex'
   /** 감시를 시작한 뒤 결과가 날 때까지 걸린 시간. */
   elapsedMs: number
 }
@@ -32,7 +32,7 @@ export function parseAgentResumeDiagnostic(value: unknown): AgentResumeDiagnosti
   if (
     typeof stage !== 'string' ||
     !(AGENT_RESUME_DIAGNOSTIC_STAGES as readonly string[]).includes(stage) ||
-    agent !== 'claude' ||
+    (agent !== 'claude' && agent !== 'codex') ||
     typeof elapsedMs !== 'number' ||
     !Number.isFinite(elapsedMs)
   ) {

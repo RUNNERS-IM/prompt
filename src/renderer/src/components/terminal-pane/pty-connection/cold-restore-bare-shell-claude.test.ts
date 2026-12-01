@@ -63,10 +63,10 @@ describe('buildBareShellClaudeResume', () => {
     expect(build).not.toHaveBeenCalled()
   })
 
-  it('leaves non-Claude agents alone', () => {
+  it('also recovers a Codex tab skipped while waiting for input', () => {
     state.agentStatusByPaneKey = { 'tab:leaf': statusEntry('done', 'codex') }
     const { session, built } = makeSession()
-    Object.assign(built, { agent: 'codex' })
-    expect(buildBareShellClaudeResume(session)).toBeNull()
+    Object.assign(built, { agent: 'codex', command: 'codex resume example' })
+    expect(buildBareShellClaudeResume(session)).toBe(built)
   })
 })
