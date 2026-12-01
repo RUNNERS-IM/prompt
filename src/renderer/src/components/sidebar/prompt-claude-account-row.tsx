@@ -156,13 +156,6 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
         >
           <ClaudeIcon size={14} />
           <span className="min-w-0 flex-1 truncate">{activeLabel}</span>
-          {autoPick ? (
-            <Sparkles
-              className="size-3 shrink-0 text-worktree-sidebar-foreground/45"
-              strokeWidth={1.5}
-              aria-label={translate('prompt.claudeAccount.autoPick', 'Pick automatically')}
-            />
-          ) : null}
           {activeWeekly !== null ? (
             <span className="shrink-0 tabular-nums text-[11px] text-worktree-sidebar-foreground/50">
               {translate('prompt.claudeAccount.weeklyShort', 'Weekly {{percent}}', {
