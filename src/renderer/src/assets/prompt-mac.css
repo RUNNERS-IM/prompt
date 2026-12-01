@@ -5,10 +5,7 @@ html:root {
   --radius: 10px;
 }
 
-/* Layout 1B: the left sidebar, the center (tabs + terminal) and the right panel are three equal
-   rounded cards on the window background, 8px apart and 8px from the window edge. --prompt-card
-   equals the default terminal theme background (Prompt Dark / Builtin Tango Light), so the tab
-   strip and terminal read as one surface. */
+/* 왼쪽 목록은 창 바탕에 이어지고, 본문과 오른쪽 도구는 한 판을 공유한다. */
 html.prompt-mac-vibrancy:root:not(.dark) {
   --background: #ececec;
   --card: rgb(255 255 255 / 0.85);
@@ -16,8 +13,8 @@ html.prompt-mac-vibrancy:root:not(.dark) {
   --prompt-window: #ececec;
   --prompt-card: #ffffff;
   --prompt-hairline: rgb(0 0 0 / 0.1);
-  --worktree-sidebar: var(--prompt-card);
-  --sidebar: var(--prompt-card);
+  --worktree-sidebar: var(--prompt-window);
+  --sidebar: var(--prompt-window);
   --sidebar-border: var(--prompt-hairline);
 }
 
@@ -29,13 +26,9 @@ html.prompt-mac-vibrancy.dark {
   --prompt-window: #1e1e1e;
   --prompt-card: #292929;
   --prompt-hairline: rgb(255 255 255 / 0.08);
-  --worktree-sidebar: var(--prompt-card);
-  --sidebar: var(--prompt-card);
+  --worktree-sidebar: var(--prompt-window);
+  --sidebar: var(--prompt-window);
   --sidebar-border: var(--prompt-hairline);
-}
-
-html.prompt-mac-vibrancy:root {
-  --prompt-gap: 8px;
 }
 
 html.prompt-mac-vibrancy body {
@@ -57,44 +50,23 @@ html.prompt-mac-vibrancy [data-notification-card-stack] {
   --border: var(--prompt-hairline);
 }
 
-html.prompt-mac-vibrancy .prompt-sidebar-column,
-html.prompt-mac-vibrancy .prompt-shell-row > .prompt-sidebar,
-html.prompt-mac-vibrancy .prompt-main-column,
-html.prompt-mac-vibrancy .prompt-right-panel {
-  --card: var(--prompt-card);
-  --border: var(--prompt-hairline);
+html.native-shell .prompt-main-frame {
+  margin: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--prompt-border-medium);
+  background: var(--card);
+}
+
+html.prompt-mac-vibrancy .prompt-main-frame {
   background: var(--prompt-card);
-  border: 0;
-  border-radius: var(--radius);
-  overflow: hidden;
-  outline: 0.5px solid var(--prompt-hairline);
-  outline-offset: -0.5px;
 }
 
-html.prompt-mac-vibrancy .prompt-sidebar-column,
-html.prompt-mac-vibrancy .prompt-shell-row > .prompt-sidebar {
-  margin: var(--prompt-gap) 0 var(--prompt-gap) var(--prompt-gap);
-}
-
-html.prompt-mac-vibrancy .prompt-main-column {
-  margin: var(--prompt-gap);
-}
-
-/* The right panel draws its left seam inline; inside a card it is not needed. */
-html.prompt-mac-vibrancy .prompt-right-panel {
-  margin: var(--prompt-gap) var(--prompt-gap) var(--prompt-gap) 0;
-  border-left: 0 !important;
-}
-
-/* Arabic mirrors the frame, so the outer gap moves to the other side of each side card. */
-html.prompt-mac-vibrancy[data-workspace-dir='rtl'] .prompt-sidebar-column,
-html.prompt-mac-vibrancy[data-workspace-dir='rtl'] .prompt-shell-row > .prompt-sidebar {
-  margin: var(--prompt-gap) var(--prompt-gap) var(--prompt-gap) 0;
-}
-
-html.prompt-mac-vibrancy[data-workspace-dir='rtl'] .prompt-right-panel {
-  margin: var(--prompt-gap) 0 var(--prompt-gap) var(--prompt-gap);
-  border-right: 0 !important;
+html.native-shell .prompt-sidebar-column,
+html.native-shell .prompt-shell-row > .prompt-sidebar,
+html.native-shell .prompt-sidebar-column .prompt-sidebar {
+  border-inline-end-color: transparent;
+  border-radius: 0;
+  outline: none;
 }
 
 /* The tab group wrapper draws a seam toward the sidebar; the card edge replaces it. */
