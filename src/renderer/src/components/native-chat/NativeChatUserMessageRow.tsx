@@ -105,7 +105,7 @@ export function NativeChatUserMessageRow({
           onRefolded={onRefolded}
         />
       ) : (
-        <div className="max-w-[80%] rounded-xl border border-chat-user-border bg-chat-user-surface px-3.5 py-2.5 text-sm text-chat-foreground-strong">
+        <div className="max-w-[70%] min-w-0 rounded-[22px] bg-chat-user-surface px-3.5 py-2.5 text-base text-chat-foreground-strong">
           {markdown ? (
             <>
               <NativeChatImageAttachments
@@ -122,7 +122,7 @@ export function NativeChatUserMessageRow({
                   rowKey={message.id}
                   content={markdown}
                   variant="document"
-                  className="text-sm"
+                  className="text-base"
                   renderCodeBlock={NativeChatCodeBlock}
                   onLinkClick={onLinkClick}
                   allowFileUriLinks={allowFileUriLinks}
