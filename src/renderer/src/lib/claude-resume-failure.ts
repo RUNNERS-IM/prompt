@@ -73,12 +73,16 @@ function boundPtyId(pane: Pick<ClaudeResumeFailure, 'tabId' | 'leafId'>): string
 }
 
 /** 이 맥 진단 기록에만 남긴다. 기록이 실패해도 탭 동작에는 손대지 않는다. */
-function recordResumeDiagnostic(stage: AgentResumeDiagnosticStage, startedAt: number): void {
+function recordResumeDiagnostic(
+  stage: AgentResumeDiagnosticStage,
+  startedAt: number,
+  agent: AgentAccountRestartStartup['launchAgent']
+): void {
   try {
     void window.api?.diagnostics
       ?.recordAgentResume?.({
         stage,
-        agent: 'claude',
+        agent,
         elapsedMs: Date.now() - startedAt
       })
       ?.catch(() => {})
@@ -91,7 +95,7 @@ type ResumeOutcome = 'running' | 'failed' | 'unknown'
 
 /** Why the shell decides: a resume that can't find its conversation prints an error and returns to the prompt. */
 async function readResumeOutcome(
-  pane: Pick<ClaudeResumeFailure, 'tabId' | 'leafId' | 'ptyId'>
+  pane: Pick<ClaudeResumeFailure, 'tabId' | 'leafId' | 'ptyId' | 'startup'>
 ): Promise<ResumeOutcome> {
   const deadline = Date.now() + START_DEADLINE_MS
   let runningPolls = 0
@@ -107,7 +111,10 @@ async function readResumeOutcome(
     atShell = inspection !== null && showsBareShell(inspection)
     if (
       inspection?.foregroundProcess &&
-      isExpectedAgentProcess(inspection.foregroundProcess, TUI_AGENT_CONFIG.claude.expectedProcess)
+      isExpectedAgentProcess(
+        inspection.foregroundProcess,
+        TUI_AGENT_CONFIG[pane.startup.launchAgent].expectedProcess
+      )
     ) {
       runningPolls += 1
       shellPolls = 0
@@ -171,10 +178,14 @@ export function watchClaudeResumeStart(
   void readResumeOutcome(pane)
     .then((outcome) => {
       if (outcome === 'failed' && boundPtyId(pane) === pane.ptyId) {
-        recordResumeDiagnostic(wasAutoRetry ? 'auto-retry-failed' : 'resume-failed', startedAt)
+        recordResumeDiagnostic(
+          wasAutoRetry ? 'auto-retry-failed' : 'resume-failed',
+          startedAt,
+          pane.startup.launchAgent
+        )
         reportFailure({ ...pane, failedAt: Date.now() })
       } else if (outcome === 'running' && wasAutoRetry) {
-        recordResumeDiagnostic('auto-retry-recovered', startedAt)
+        recordResumeDiagnostic('auto-retry-recovered', startedAt, pane.startup.launchAgent)
       }
     })
     .finally(() => {
@@ -198,10 +209,10 @@ export function watchBareShellClaudeRestore(
     if (outcome !== 'failed' || boundPtyId(pane) !== pane.ptyId) {
       return
     }
-    recordResumeDiagnostic('bare-shell-auto-retry', startedAt)
+    recordResumeDiagnostic('bare-shell-auto-retry', startedAt, pane.startup.launchAgent)
     autoRetried.add(key)
     retryStartups.set(pane.ptyId, pane.startup)
-    useAppStore.getState().queuePaneAccountRestarts([pane.ptyId], 'claude')
+    useAppStore.getState().queuePaneAccountRestarts([pane.ptyId], pane.startup.launchAgent)
   })
 }
 
@@ -213,7 +224,7 @@ export function retryClaudeResume(ptyId: string): void {
   clearFailure(ptyId)
   toast.dismiss(toastId(ptyId))
   retryStartups.set(ptyId, failure.startup)
-  useAppStore.getState().queuePaneAccountRestarts([ptyId], 'claude')
+  useAppStore.getState().queuePaneAccountRestarts([ptyId], failure.startup.launchAgent)
 }
 
 /** The failed launch to repeat; its status and sleeping record may already be gone. */

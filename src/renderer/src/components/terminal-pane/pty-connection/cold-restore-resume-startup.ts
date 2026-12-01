@@ -191,7 +191,10 @@ export function buildBareShellClaudeResume(
   const startup = session.buildColdRestoreAgentResumeStartup({
     includeDone: true
   })
-  return startup?.agent === 'claude' && startup.resumeProviderSession ? startup : null
+  return (startup?.agent === 'claude' || startup?.agent === 'codex') &&
+    startup.resumeProviderSession
+    ? startup
+    : null
 }
 
 /** Keeps the reattach fallback's actual fresh-agent outcome with the pane's start. */
