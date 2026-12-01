@@ -251,6 +251,12 @@
   --secondary-foreground: #171717;
   --muted: #f5f5f5;
   --muted-foreground: var(--prompt-text-secondary);
+  --prompt-motion-basic: 150ms;
+  --prompt-motion-moderate: 200ms;
+  --prompt-motion-relaxed: 300ms;
+  --prompt-motion-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --prompt-motion-enter: cubic-bezier(0.19, 1, 0.22, 1);
+  --prompt-motion-enter-fast: cubic-bezier(0.23, 1, 0.32, 1);
   --prompt-text-secondary: color-mix(in srgb, var(--foreground) 70%, transparent);
   --prompt-text-tertiary: color-mix(in srgb, var(--foreground) 50%, transparent);
   --accent: #f5f5f5;
@@ -1411,7 +1417,7 @@ html.native-shell .app-layout {
   border-right: 1px solid var(--sidebar-border, var(--border));
   overflow-y: auto;
   overflow-x: hidden;
-  transition: width 200ms ease;
+  transition: width var(--prompt-motion-moderate) var(--prompt-motion-standard);
 }
 
 /* Light sidebar-accent/40 disappears on the panel; lift nested hover without overpowering workspace cards. */
@@ -1751,6 +1757,16 @@ html.native-shell .app-layout {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --prompt-motion-basic: 0ms;
+    --prompt-motion-moderate: 0ms;
+    --prompt-motion-relaxed: 0ms;
+  }
+
+  .settings-view-shell {
+    animation: none;
+  }
+
   .agent-working-spinner {
     animation: none;
   }
@@ -1973,7 +1989,7 @@ html.native-shell .app-layout {
 }
 
 .settings-view-shell {
-  animation: settings-shell-enter 180ms ease-out;
+  animation: settings-shell-enter var(--prompt-motion-basic) var(--prompt-motion-enter-fast);
 }
 
 .repo-icon-emoji-picker .EmojiPickerReact {
@@ -2005,11 +2021,11 @@ html.native-shell .app-layout {
 }
 
 .collapsible-height-content[data-state='open'] {
-  animation: collapsible-down 200ms ease-out;
+  animation: collapsible-down var(--prompt-motion-moderate) var(--prompt-motion-enter);
 }
 
 .collapsible-height-content[data-state='closed'] {
-  animation: collapsible-up 180ms ease-out;
+  animation: collapsible-up var(--prompt-motion-basic) var(--prompt-motion-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2052,7 +2068,7 @@ html.native-shell .app-layout {
 /* Offset boards reveal from the sidebar boundary; full-width Sheet translation would fly in from offscreen. */
 .workspace-kanban-sheet-content[data-state='open'] {
   animation-name: workspace-kanban-sheet-in;
-  animation-duration: 300ms;
+  animation-duration: var(--prompt-motion-relaxed);
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
