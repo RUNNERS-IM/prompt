@@ -1,3 +1,4 @@
+import { isCodexLoginExpired } from '../../../../shared/codex-auth-errors'
 import type { ProviderRateLimits } from '../../../../shared/rate-limit-types'
 import { translate } from '@/i18n/i18n'
 import { describeOwnerNotSetUp, getOwnerNotSetUpLabel } from './owner-not-set-up-copy'
@@ -90,6 +91,12 @@ export function isClaudeUsageWaitingForClaude(p: ProviderRateLimits): boolean {
 }
 
 export function getProviderUsageStatusLabel(p: ProviderRateLimits): string {
+  if (isCodexLoginExpired(p)) {
+    return translate(
+      'auto.components.status.bar.StatusBar.codexLoginExpiredStatus',
+      'Login expired'
+    )
+  }
   if (p.usageMetadata?.ownerNotSetUp) {
     return getOwnerNotSetUpLabel(p.usageMetadata.ownerNotSetUp)
   }
@@ -165,6 +172,12 @@ export function getProviderUsageStatusLabel(p: ProviderRateLimits): string {
 }
 
 export function getProviderUsageErrorMessage(p: ProviderRateLimits): string {
+  if (isCodexLoginExpired(p)) {
+    return translate(
+      'auto.components.status.bar.StatusBar.codexLoginExpiredMessage',
+      'Login expired. Sign in again below.'
+    )
+  }
   const fallback = translate(
     'auto.components.status.bar.tooltip.2c35eca8d4',
     'Unable to fetch usage'

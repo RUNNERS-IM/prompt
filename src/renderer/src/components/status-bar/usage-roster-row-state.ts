@@ -1,3 +1,4 @@
+import { isCodexLoginExpired } from '../../../../shared/codex-auth-errors'
 import { translate } from '@/i18n/i18n'
 import type { ProviderRateLimits } from '../../../../shared/rate-limit-types'
 import { getOwnerNotSetUpLabel, getOwnerNotSetUpNote } from './owner-not-set-up-copy'
@@ -36,6 +37,15 @@ export function getUsageRosterRowState(
   provider: ProviderRateLimits,
   hasUsage: boolean
 ): UsageRosterRowState {
+  if (isCodexLoginExpired(provider)) {
+    return {
+      kind: 'error',
+      statusLabel: translate(
+        'auto.components.status.bar.StatusBar.codexLoginExpiredRoster',
+        'login expired'
+      )
+    }
+  }
   if (hasUsage) {
     return { kind: 'usage', statusLabel: null }
   }

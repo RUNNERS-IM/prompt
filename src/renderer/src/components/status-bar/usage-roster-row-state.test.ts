@@ -54,6 +54,21 @@ describe('getUsageRosterRowState', () => {
     ).toEqual({ kind: 'error', statusLabel: 'Network issue' })
   })
 
+  it('labels confirmed Codex expiry before saved usage and keeps network issues distinct', () => {
+    const expired = provider({
+      provider: 'codex',
+      status: 'error',
+      usageMetadata: { failureKind: 'stale-token' }
+    })
+    expect(getUsageRosterRowState(expired, true)).toEqual({
+      kind: 'error',
+      statusLabel: 'login expired'
+    })
+    expect(
+      getUsageRosterRowState({ ...expired, usageMetadata: { failureKind: 'network' } }, false)
+    ).toEqual({ kind: 'error', statusLabel: 'Network issue' })
+  })
+
   it('offers sign-in only for confirmed signed-out failures', () => {
     expect(
       getUsageRosterRowState(

@@ -76,6 +76,7 @@ export async function fetchCodexRateLimitsViaBackend(
           weekly: null,
           updatedAt: Date.now(),
           error: 'Codex login expired. Please sign in again.',
+          usageMetadata: { failureKind: 'stale-token' },
           status: 'error'
         }
       : null

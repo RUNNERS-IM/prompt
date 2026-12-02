@@ -350,7 +350,8 @@ describe('fetchCodexRateLimits', () => {
       session: null,
       weekly: null,
       status: 'error',
-      error: expect.stringContaining('Please sign in again')
+      error: expect.stringContaining('Please sign in again'),
+      usageMetadata: { failureKind: 'stale-token' }
     })
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(ptySpawnMock).not.toHaveBeenCalled()

@@ -15,7 +15,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
-import { isCodexAuthError } from '../../../../shared/codex-auth-errors'
+import { isCodexAuthError, isCodexLoginExpired } from '../../../../shared/codex-auth-errors'
 import type { ProviderRateLimits } from '../../../../shared/rate-limit-types'
 import { translate } from '@/i18n/i18n'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './status-bar-context-menu-policy'
@@ -262,7 +262,7 @@ export function CodexSwitcherMenu({
                           <InlineUsageSignInAction
                             isFetching={inactiveUsage?.isFetching ?? false}
                             isSigningIn={isSigningIn}
-                            {...(target.active
+                            {...(target.active && isCodexLoginExpired(codex)
                               ? {
                                   reason: translate(
                                     'auto.components.status.bar.StatusBar.codexLoginExpired',

@@ -1,3 +1,5 @@
+import type { ProviderRateLimits } from './rate-limit-types'
+
 /** Carries the sign-in link of an in-flight `codex login` from main to every window. */
 export const CODEX_PENDING_LOGIN_URL_CHANGED_CHANNEL = 'codexAccounts:pendingLoginUrlChanged'
 
@@ -26,6 +28,20 @@ export function isCodexAuthError(error: string | null | undefined): boolean {
     return false
   }
   return CODEX_AUTH_ERROR_PATTERNS.some((pattern) => pattern.test(message))
+}
+
+/** Confirmed expiry is narrower than missing sign-in or a token refresh that can still recover. */
+export function isCodexLoginExpired(limits: ProviderRateLimits): boolean {
+  if (limits.provider !== 'codex' || limits.status !== 'error') {
+    return false
+  }
+  const kind = limits.usageMetadata?.failureKind
+  if (kind && kind !== 'unknown') {
+    return kind === 'stale-token'
+  }
+  return /\b(?:codex login expired|authentication session (?:has )?expired|refresh token (?:has expired|was already used|was revoked))\b/i.test(
+    limits.error ?? ''
+  )
 }
 
 export function extractCodexAuthError(output: string | null | undefined): string | null {

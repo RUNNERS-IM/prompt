@@ -112,10 +112,8 @@ describe('provider usage error copy', () => {
       error: 'Gemini CLI credentials not found'
     })
 
-    expect(getProviderUsageStatusLabel(codex)).toBe('Refresh failed')
-    expect(getProviderUsageErrorMessage(codex)).toBe(
-      'Codex usage could not be refreshed. Agent sessions may still be signed in.'
-    )
+    expect(getProviderUsageStatusLabel(codex)).toBe('Login expired')
+    expect(getProviderUsageErrorMessage(codex)).toBe('Login expired. Sign in again below.')
     expect(getProviderUsageErrorMessage(gemini)).toBe(
       'Gemini usage could not be refreshed. Agent sessions may still be signed in.'
     )
