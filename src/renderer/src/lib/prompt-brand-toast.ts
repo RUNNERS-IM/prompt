@@ -38,7 +38,12 @@ export function installPromptBrandToasts(api: ToastApi): void {
     }
     const call = original as (message: unknown, data?: unknown) => unknown
     const branded = (message: unknown, data?: unknown): unknown =>
-      call(typeof message === 'string' ? applyPromptBrand(message) : message, brandToastData(data))
+      call(
+        typeof message === 'string' ? applyPromptBrand(message) : message,
+        name === 'success' || name === 'error'
+          ? { duration: 5_000, ...(brandToastData(data) as object | undefined) }
+          : brandToastData(data)
+      )
     try {
       ;(api as unknown as Record<string, unknown>)[name] = branded
     } catch {

@@ -221,7 +221,7 @@ describe('StarNagToastHost', () => {
     expect(starNag.dismiss).toHaveBeenCalledTimes(1)
   })
 
-  it('does not allow unresolved close while the primary action is busy', async () => {
+  it('lets the user close without interrupting the pending primary action', async () => {
     const pendingStar = createDeferred<boolean>()
     starNag.starOrca.mockReturnValueOnce(pendingStar.promise)
     ;({ root, container } = renderHost())
@@ -241,14 +241,14 @@ describe('StarNagToastHost', () => {
     const closeButton = Array.from(toastContainer.querySelectorAll('button')).find(
       (candidate) => candidate.getAttribute('aria-label') === 'Dismiss'
     )
-    expect((closeButton as HTMLButtonElement | undefined)?.disabled).toBe(true)
+    expect((closeButton as HTMLButtonElement | undefined)?.disabled).toBe(false)
     act(() => {
       closeButton?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
     const options = customToastMock.mock.calls[0][1] as CustomToastOptions
     act(() => options.onDismiss?.())
 
-    expect(toastDismissMock).not.toHaveBeenCalled()
+    expect(toastDismissMock).toHaveBeenCalledWith('toast-1')
     expect(starNag.dismiss).not.toHaveBeenCalled()
 
     await act(async () => {

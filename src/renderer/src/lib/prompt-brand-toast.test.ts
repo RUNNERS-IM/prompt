@@ -30,9 +30,9 @@ it('swaps Orca for Prompt in untranslated toast titles and descriptions', () => 
     [
       'error',
       'Prompt could not reach the server',
-      { description: 'Restart Prompt and try again.' }
+      { duration: 5_000, description: 'Restart Prompt and try again.' }
     ],
-    ['success', 'Saved', undefined]
+    ['success', 'Saved', { duration: 5_000 }]
   ])
 })
 
@@ -55,7 +55,7 @@ it('installs once and keeps test spies untouched', () => {
   installPromptBrandToasts(api)
   installPromptBrandToasts(api)
   api.error('Orca')
-  expect(calls).toEqual([['error', 'Prompt', undefined]])
+  expect(calls).toEqual([['error', 'Prompt', { duration: 5_000 }]])
 
   const spy = vi.fn()
   const spied = Object.assign(() => 1, { error: spy }) as unknown as typeof sonnerToast

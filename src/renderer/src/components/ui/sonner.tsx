@@ -8,6 +8,7 @@ import {
 import type { SyntheticEvent } from 'react'
 import { Toaster as Sonner, toast, type ToasterProps } from 'sonner'
 import { useAppStore } from '@/store'
+import { translate } from '@/i18n/i18n'
 import { installPromptBrandToasts } from '@/lib/prompt-brand-toast'
 import { MODAL_OVERLAY_CHILD_SELECTOR } from '@/lib/body-overlay-attributes'
 import { NOTIFICATION_CARD_STACK_HEIGHT_VAR } from '@/lib/notification-card-stack-height'
@@ -49,7 +50,7 @@ const TOASTER_OFFSET = {
   right: '1rem'
 }
 
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
   const theme = useAppStore((s) => s.settings?.theme) || 'system'
 
   return (
@@ -73,6 +74,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
     >
       <Sonner
         theme={theme as ToasterProps['theme']}
+        toastOptions={{
+          closeButtonAriaLabel: translate('auto.components.ui.dialog.f26c4baeda', 'Close'),
+          ...toastOptions
+        }}
+        duration={8_000}
         position="bottom-right"
         // Clear the status bar, then any notification cards in this corner, at both breakpoints.
         offset={TOASTER_OFFSET}

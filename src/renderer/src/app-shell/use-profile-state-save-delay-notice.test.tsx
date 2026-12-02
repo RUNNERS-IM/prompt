@@ -62,7 +62,7 @@ it('restores a persistent warning from main and clears it on completion', async 
     {
       id: undefined,
       description: 'Further saves may be delayed while this operation finishes.',
-      duration: Infinity
+      duration: 8_000
     }
   )
   publish(false)

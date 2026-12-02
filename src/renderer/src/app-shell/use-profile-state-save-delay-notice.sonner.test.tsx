@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, render } from '@testing-library/react'
 import { StrictMode } from 'react'
-import { Toaster } from 'sonner'
+import { Toaster, toast } from 'sonner'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useProfileStateSaveDelayNotice } from './use-profile-state-save-delay-notice'
 
@@ -121,5 +121,36 @@ it('keeps a new warning if recovery and another delay arrive before a dismissal 
 
   publish(false)
   await finishDismissal()
+  expect(view.queryByText(title)).toBeNull()
+})
+
+it('closes a loading toast without cancelling the work or blocking its result', async () => {
+  const view = render(<Toaster closeButton />)
+  const id = 'restart'
+  act(() => {
+    toast.loading('Restarting', { id })
+  })
+  await advanceTimers()
+  expect(view.queryByText('Restarting')).not.toBeNull()
+  act(() => view.getByRole('button', { name: 'Close toast' }).click())
+  await finishDismissal()
+  expect(view.queryByText('Restarting')).toBeNull()
+  act(() => {
+    toast.success('Restarted', { id, duration: 5_000 })
+  })
+  await advanceTimers()
+  expect(view.queryByText('Restarted')).not.toBeNull()
+  await advanceTimers(4_999)
+  expect(view.queryByText('Restarted')).not.toBeNull()
+  await advanceTimers(401)
+  expect(view.queryByText('Restarted')).toBeNull()
+})
+
+it('automatically closes the saving notice at eight seconds', async () => {
+  const view = render(<Notice closeButton />)
+  await advanceTimers()
+  await advanceTimers(7_999)
+  expect(view.queryByText(title)).not.toBeNull()
+  await advanceTimers(401)
   expect(view.queryByText(title)).toBeNull()
 })

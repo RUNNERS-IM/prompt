@@ -107,7 +107,7 @@ describe('useCrashReportCopy', () => {
     expect(toast.error).toHaveBeenCalledWith('Crash report details could not be copied.', {
       id: CRASH_REPORT_COPY_FAILURE_TOAST_ID,
       description: 'Crash diagnostics are too large to copy safely.',
-      duration: Infinity,
+      duration: 5_000,
       dismissible: true
     })
     expect(toast.success).not.toHaveBeenCalled()
@@ -124,7 +124,7 @@ describe('useCrashReportCopy', () => {
 
     expect(toast.error).toHaveBeenCalledWith('Crash report details could not be copied.', {
       id: CRASH_REPORT_COPY_FAILURE_TOAST_ID,
-      duration: Infinity,
+      duration: 5_000,
       dismissible: true
     })
     expect(JSON.stringify(vi.mocked(toast.error).mock.calls)).not.toContain('must-not-be-shown')
