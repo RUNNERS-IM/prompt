@@ -279,11 +279,7 @@ export function CodexSwitcherMenu({
                             onSignIn={() => {
                               suppressNextAccountSelect()
                               if (target.id !== null) {
-                                void handleSignInAccount(
-                                  target.id,
-                                  target.runtimeTarget,
-                                  target.active
-                                )
+                                void handleSignInAccount(target.id, target.runtimeTarget)
                               }
                             }}
                           />

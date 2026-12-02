@@ -50,7 +50,7 @@ it('notifies the exact management session once per expiry and re-arms after succ
               },
               { tabName: '[RUNNERS] 다른 맥', handle: 'other', connected: true, writable: true }
             ],
-            total: 2,
+            totalCount: 2,
             truncated: false
           }) as Awaited<
             ReturnType<Parameters<typeof observeProviderLoginExpiry>[2]['listTerminals']>
