@@ -23548,6 +23548,7 @@
       "now": "now"
     },
     "claudeAccount": {
+      "restartOldAccount": "This session is running on the previous account. Restart the session to continue on the new account.",
       "duplicateConversation": "This conversation is open in more than one window. Keep “{{name}}” and close the other window.",
       "title": "Claude account",
       "noUsage": "Usage not read yet",

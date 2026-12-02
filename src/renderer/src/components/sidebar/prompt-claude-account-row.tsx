@@ -26,6 +26,7 @@ import { formatBareUsagePercentage } from '../status-bar/usage-percentage-label'
 import { ClaudeIcon } from '../status-bar/icons'
 import { clampUsedPercent } from '../status-bar/tooltip'
 import { AccountUsage } from './prompt-claude-account-usage'
+import { PromptClaudeOldAccountHint } from './prompt-claude-old-account-hint'
 
 const HOST_VIEW = { runtime: 'host' } as const
 const EMPTY: ClaudeRateLimitAccountsState = {
@@ -155,7 +156,10 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
           data-prompt-claude-account-trigger=""
         >
           <ClaudeIcon size={14} />
-          <span className="min-w-0 flex-1 truncate">{activeLabel}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate">{activeLabel}</span>
+            <PromptClaudeOldAccountHint accounts={accounts} activeId={activeId} />
+          </span>
           {activeWeekly !== null ? (
             <span className="shrink-0 tabular-nums text-[11px] text-worktree-sidebar-foreground/50">
               {translate('prompt.claudeAccount.weeklyShort', 'Weekly {{percent}}', {
