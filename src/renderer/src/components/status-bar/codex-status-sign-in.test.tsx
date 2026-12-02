@@ -211,6 +211,18 @@ describe('status bar Codex sign-in action', () => {
     cleanup()
   })
 
+  it('routes signed-out local Codex accounts to the inline sign-in menu', async () => {
+    const { usageRowSignInOpensSettings } = await import('./usage-provider-settings-target')
+    const settings = settingsWithActive('account-1')
+    expect(usageRowSignInOpensSettings('codex', settings)).toBe(false)
+    expect(
+      usageRowSignInOpensSettings('codex', { ...settings, activeRuntimeEnvironmentId: 'remote' })
+    ).toBe(true)
+    expect(usageRowSignInOpensSettings('codex', { ...settings, codexManagedAccounts: [] })).toBe(
+      true
+    )
+  })
+
   it('uses device login for the selected account when its login expires', async () => {
     storeSettings = settingsWithActive('account-1')
     reauthenticate.mockResolvedValue(codexSnapshot('account-1'))

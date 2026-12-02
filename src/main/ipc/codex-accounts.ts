@@ -73,7 +73,10 @@ export function registerCodexAccountHandlers(
               cancel()
               return
             }
-            const korean = app.getLocale().startsWith('ko')
+            const language = getSettings?.().uiLanguage
+            const korean = (
+              language && language !== 'system' ? language : app.getLocale()
+            ).startsWith('ko')
             void dialog
               .showMessageBox(owner, {
                 type: 'info',

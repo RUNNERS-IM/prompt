@@ -25,10 +25,8 @@ export function promptShowsStatusSegment(segment: PromptStatusSegment): boolean 
   return !PROMPT_HIDDEN_STATUS_SEGMENTS.has(segment)
 }
 
-// Prompt sessions run Claude only, so the other AI usage meters, their status bar menu rows and
-// the "connect an AI provider account" nudge stay hidden. Unit tests keep upstream behavior.
+// Prompt exposes Claude and Codex usage. The other providers and their setup nudge stay hidden.
 const PROMPT_HIDDEN_STATUS_BAR_ITEMS: ReadonlySet<StatusBarItem> = new Set([
-  'codex',
   'gemini',
   'antigravity',
   'opencode-go',

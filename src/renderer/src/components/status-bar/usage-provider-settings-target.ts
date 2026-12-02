@@ -31,15 +31,17 @@ export function getUsageProviderAccountsSectionId(
 /** Whether a signed-out usage row is a Sign in shortcut to Settings instead of the provider's menu. */
 export function usageRowSignInOpensSettings(
   provider: ProviderRateLimits['provider'],
-  settings: Pick<GlobalSettings, 'activeRuntimeEnvironmentId' | 'claudeManagedAccounts'> | null
+  settings:
+    | (Pick<GlobalSettings, 'activeRuntimeEnvironmentId' | 'claudeManagedAccounts'> &
+        Partial<Pick<GlobalSettings, 'codexManagedAccounts'>>)
+    | null
 ): boolean {
   if (getUsageProviderAccountsSectionId(provider) === null) {
     return false
   }
-  // Saved local Claude accounts offer inline sign-in; remote rosters are absent from local settings and keep the shortcut.
-  return !(
-    provider === 'claude' &&
-    !settings?.activeRuntimeEnvironmentId?.trim() &&
-    (settings?.claudeManagedAccounts?.length ?? 0) > 0
-  )
+  // Saved local accounts use the inline sign-in; remote rosters keep the settings shortcut.
+  const hasLocalAccounts =
+    (provider === 'claude' && (settings?.claudeManagedAccounts?.length ?? 0) > 0) ||
+    (provider === 'codex' && (settings?.codexManagedAccounts?.length ?? 0) > 0)
+  return !hasLocalAccounts || !!settings?.activeRuntimeEnvironmentId?.trim()
 }
