@@ -328,6 +328,8 @@ module.exports = {
     'out/main/antigravity/**',
     'out/main/claude/**',
     'out/main/codex/**',
+    'out/main/codex-accounts/host-codex-managed-home-ownership.js',
+    'out/main/codex-accounts/runtime-selection.js',
     'out/main/copilot/**',
     'out/main/cursor/**',
     'out/main/droid/**',
