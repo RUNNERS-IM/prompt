@@ -90,7 +90,7 @@ export function renderPromptAccountSettingsSection(
       title={translate('prompt.settings.account.title', 'Account')}
       description={translate(
         'prompt.settings.account.description',
-        "The RUNNERS account every RUNNERS app shares, and this Mac's Claude accounts."
+        "The RUNNERS account every RUNNERS app shares, and this Mac's Claude and Codex accounts."
       )}
       searchEntries={navigation.getSectionSearchEntries('prompt-account')}
     >

@@ -286,3 +286,21 @@ it('keeps Cursor refresh driven by usage updates and genuine reopen', async () =
   await act(async () => view.rerender(<AccountsPane {...props} />))
   expect(fake.cursorStatus).toHaveBeenCalledTimes(3)
 })
+
+it('reloads the local account roster when usage selects another Codex account', async () => {
+  const settings = getDefaultSettings('/synthetic')
+  const props = { settings, updateSettings: fake.write, hostScope: LOCAL_SETTINGS_HOST_SCOPE }
+  const view = render(<AccountsPane {...props} />)
+  await act(async () => {})
+  expect(fake.watcher).toHaveBeenCalledTimes(1)
+
+  await act(async () =>
+    view.rerender(
+      <AccountsPane
+        {...props}
+        settings={{ ...settings, activeCodexManagedAccountId: 'other-codex-account' }}
+      />
+    )
+  )
+  expect(fake.watcher).toHaveBeenCalledTimes(2)
+})

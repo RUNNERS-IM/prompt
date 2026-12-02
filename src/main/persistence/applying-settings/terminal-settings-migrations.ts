@@ -174,14 +174,17 @@ const KOREAN_TERMINAL_FONT_SIZE = 15
  */
 export function migrateKoreanTerminalFontDefault(
   settings: Partial<GlobalSettings> | undefined,
-  koreanUi: boolean
+  koreanUi: boolean | undefined
 ): {
-  settings: Pick<GlobalSettings, 'terminalFontKoreanDefaultApplied'> &
+  settings: Partial<Pick<GlobalSettings, 'terminalFontKoreanDefaultApplied'>> &
     Partial<Pick<GlobalSettings, 'terminalFontFamily' | 'terminalFontSize'>>
   needsSave: boolean
 } {
   if (settings?.terminalFontKoreanDefaultApplied === true) {
     return { settings: { terminalFontKoreanDefaultApplied: true }, needsSave: false }
+  }
+  if (koreanUi === undefined) {
+    return { settings: {}, needsSave: false }
   }
   const family = settings?.terminalFontFamily
   const keptDefaultFamily =

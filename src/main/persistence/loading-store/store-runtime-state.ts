@@ -1,4 +1,5 @@
 import { removeStaleDurableWriteTempFiles } from '../../durable-file-write'
+import type { UiLanguageDetection } from '../../../shared/ui-locale'
 import type { GlobalSettings } from '../../../shared/global-settings-types'
 import type { PersistedState } from '../../../shared/persisted-state-types'
 import type {
@@ -45,6 +46,7 @@ export type StoreRuntimeOptions = {
   dataFile?: string
   storageAuthority?: AutomationStorageAuthority
   profileStateAuthority?: ProfileStatePersistenceAuthority
+  readSystemLanguage?: () => UiLanguageDetection | null
   paneShellPath?: (defaultShell: string | undefined) => string
 }
 
@@ -53,6 +55,7 @@ export class StoreRuntimeState {
   readonly dataFile: string
   readonly storageAuthority: AutomationStorageAuthority
   readonly profileStateAuthority: ProfileStatePersistenceAuthority | undefined
+  readonly readSystemLanguage: StoreRuntimeOptions['readSystemLanguage']
   readonly paneShellPath: (defaultShell: string | undefined) => string
   readonly deferredShellHistoryWorktreeIds = new Set<string>()
   automationListProjectionCache: AutomationListProjectionCache | null = null
@@ -119,6 +122,7 @@ export class StoreRuntimeState {
     this.dataFile = options.dataFile ?? getDataFile()
     this.storageAuthority = options.storageAuthority ?? 'desktop'
     this.profileStateAuthority = options.profileStateAuthority
+    this.readSystemLanguage = options.readSystemLanguage
     this.paneShellPath = options.paneShellPath ?? resolveNewPaneShellPath
     this.staleProfileStateTempCleanup = this.profileStateAuthority
       ? removeStaleDurableWriteTempFiles(this.dataFile, {

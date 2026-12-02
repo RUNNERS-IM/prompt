@@ -191,7 +191,7 @@ function promptAccountSettingsSection(): SettingsNavSection {
   const title = translate('prompt.settings.account.title', 'Account')
   const description = translate(
     'prompt.settings.account.description',
-    "The RUNNERS account every RUNNERS app shares, and this Mac's Claude accounts."
+    "The RUNNERS account every RUNNERS app shares, and this Mac's Claude and Codex accounts."
   )
   return {
     id: PROMPT_ACCOUNT_SETTINGS_SECTION_ID,
@@ -202,7 +202,7 @@ function promptAccountSettingsSection(): SettingsNavSection {
       {
         title,
         description,
-        keywords: ['RUNNERS', 'login', 'sign in', 'email', 'Claude', 'account']
+        keywords: ['RUNNERS', 'login', 'sign in', 'email', 'Claude', 'Codex', 'account']
       }
     ],
     group: 'setup'

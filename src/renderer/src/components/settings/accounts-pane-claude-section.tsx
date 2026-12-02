@@ -80,9 +80,8 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
     <section key="claude-accounts" id="accounts-claude" className="space-y-4 scroll-mt-6">
       <div className="space-y-1" data-prompt-group-title="">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          {/* Prompt: the page is already titled Claude, so this box is titled for its accounts. */}
           {PROMPT_SIMPLE_SETTINGS ? (
-            translate('prompt.settings.claude.accountsGroup', 'Accounts')
+            translate('auto.components.settings.AccountsPane.8bbfd74556', 'Claude accounts')
           ) : (
             <>
               <ClaudeIcon size={16} />
@@ -91,10 +90,15 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
           )}
         </h3>
         <p className="text-xs text-muted-foreground">
-          {translate(
-            'auto.components.settings.AccountsPane.72b36ea174',
-            'Optional. Orca can use your normal Claude login; add accounts only if you want quick switching without moving chat sessions.'
-          )}
+          {PROMPT_SIMPLE_SETTINGS
+            ? translate(
+                'prompt.settings.account.claudeDescription',
+                'Use your system Claude login or add Claude accounts to switch between them on this Mac.'
+              )
+            : translate(
+                'auto.components.settings.AccountsPane.72b36ea174',
+                'Optional. Orca can use your normal Claude login; add accounts only if you want quick switching without moving chat sessions.'
+              )}
         </p>
       </div>
 
@@ -140,7 +144,9 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                 ) : (
                   <Plus className="size-3" />
                 )}
-                {translate('auto.components.settings.AccountsPane.b0e948a4f9', 'Add Account')}
+                {PROMPT_SIMPLE_SETTINGS
+                  ? translate('prompt.settings.account.addClaude', 'Add Claude account')
+                  : translate('auto.components.settings.AccountsPane.b0e948a4f9', 'Add Account')}
               </Button>
               {!isRemoteAccountScope && canOfferClaudeSignInLink(accountRuntime.runtime) ? (
                 <ClaudeSignInLinkMenu

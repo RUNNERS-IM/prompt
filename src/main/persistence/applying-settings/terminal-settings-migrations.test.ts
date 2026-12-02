@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { isKoreanUiLanguage } from '../../i18n/korean-ui-language'
 import {
   migrateAgentYoloDefaults,
   migrateKoreanTerminalFontDefault
@@ -31,6 +32,36 @@ describe('migrateAgentYoloDefaults', () => {
 })
 
 describe('migrateKoreanTerminalFontDefault', () => {
+  it('leaves the stored font and migration marker unset when the system language is unknown', () => {
+    const settings = { terminalFontFamily: 'SF Mono', terminalFontSize: 14 }
+    expect(migrateKoreanTerminalFontDefault(settings, isKoreanUiLanguage('system'))).toEqual({
+      settings: {},
+      needsSave: false
+    })
+  })
+
+  it('migrates explicit Korean preferences on a headless host', () => {
+    expect(migrateKoreanTerminalFontDefault({}, isKoreanUiLanguage('ko'))).toEqual({
+      settings: {
+        terminalFontFamily: 'D2Coding',
+        terminalFontSize: 15,
+        terminalFontKoreanDefaultApplied: true
+      },
+      needsSave: true
+    })
+  })
+
+  it('uses the injected desktop system language', () => {
+    const koreanUi = isKoreanUiLanguage('system', () => ({
+      status: 'supported',
+      detectedTag: 'ko-KR',
+      locale: 'ko',
+      source: 'native'
+    }))
+    expect(migrateKoreanTerminalFontDefault({}, koreanUi).settings.terminalFontFamily).toBe(
+      'D2Coding'
+    )
+  })
   it('moves a Korean profile on the old SF Mono default to D2Coding at 15', () => {
     expect(
       migrateKoreanTerminalFontDefault({ terminalFontFamily: 'SF Mono', terminalFontSize: 14 }, true)

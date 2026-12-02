@@ -33,6 +33,7 @@ export async function createLiveProfileStateStore(
       store: new Store({
         dataFile: options.dataFile,
         storageAuthority: options.storageAuthority,
+        readSystemLanguage: options.readSystemLanguage,
         profileStateAuthority: authority,
         initialAuthorityState: {
           ...initialAuthorityState,

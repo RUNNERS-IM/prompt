@@ -23503,7 +23503,13 @@
       },
       "account": {
         "title": "Account",
-        "description": "The RUNNERS account every RUNNERS app shares, and this Mac's Claude accounts."
+        "description": "The RUNNERS account every RUNNERS app shares, and this Mac's Claude and Codex accounts.",
+        "addClaude": "Add Claude account",
+        "addCodex": "Add Codex account",
+        "claudeDescription": "Use your system Claude login or add Claude accounts to switch between them on this Mac.",
+        "codexDescription": "Use your system Codex login or add Codex accounts to switch between them on this Mac.",
+        "emptyCodex": "No Codex accounts added. Prompt uses the system default login.",
+        "signInAgain": "Sign in again"
       },
       "hostScope": {
         "label": "Apply to",

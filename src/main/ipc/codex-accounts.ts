@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, type WebContents } from 'electron'
 import type { CodexAccountAddTarget, CodexAccountService } from '../codex-accounts/service'
 import type { CodexAccountSelectionTarget } from '../codex-accounts/runtime-selection'
 import { broadcastCodexPendingLoginUrl } from './codex-pending-login-url-broadcast'
@@ -6,6 +6,69 @@ import { openAccountSignInLink } from './account-sign-in-link-opener'
 import { listRecordedCodexPaneLanes } from '../codex/codex-pane-account-registry'
 import { forgetStaleCodexPanes, listStaleCodexPanes } from '../codex/codex-stale-pane-accounts'
 import type { GlobalSettings } from '../../shared/global-settings-types'
+import type { HostAccountSignInChannel } from '../../shared/host-account-sign-in-types'
+
+async function withCodexDeviceSignIn<T>(
+  sender: WebContents,
+  getSettings: (() => GlobalSettings) | undefined,
+  action: 'add' | 'reauthenticate',
+  signIn: (channel: HostAccountSignInChannel) => Promise<T>
+): Promise<T> {
+  const owner = BrowserWindow.fromWebContents(sender)
+  const flow = new AbortController()
+  const cancel = (): void => flow.abort()
+  owner?.once('closed', cancel)
+  try {
+    return await signIn({
+      signal: flow.signal,
+      nextCode: () =>
+        Promise.reject(new Error('Codex device sign-in does not accept a pasted code.')),
+      onPrompt: ({ url, userCode }) => {
+        if (!owner || owner.isDestroyed() || !userCode || flow.signal.aborted) {
+          cancel()
+          return
+        }
+        const language = getSettings?.().uiLanguage
+        const korean = (language && language !== 'system' ? language : app.getLocale()).startsWith(
+          'ko'
+        )
+        void dialog
+          .showMessageBox(owner, {
+            type: 'info',
+            message:
+              action === 'add'
+                ? korean
+                  ? 'Codex 계정 추가'
+                  : 'Add Codex account'
+                : korean
+                  ? 'Codex 다시 로그인'
+                  : 'Sign in to Codex again',
+            detail: korean
+              ? `로그인 페이지에서 이 코드를 입력하세요. ${userCode}`
+              : `Enter this code on the sign-in page. ${userCode}`,
+            buttons: korean
+              ? ['코드 복사 및 로그인 페이지 열기', '취소']
+              : ['Copy code and open sign-in page', 'Cancel'],
+            defaultId: 0,
+            cancelId: 1,
+            signal: flow.signal
+          })
+          .then(({ response }) => {
+            if (flow.signal.aborted || response !== 0) {
+              cancel()
+              return
+            }
+            clipboard.writeText(userCode)
+            openAccountSignInLink('codex', url)
+          })
+          .catch(cancel)
+      }
+    })
+  } finally {
+    flow.abort()
+    owner?.removeListener('closed', cancel)
+  }
+}
 
 export function registerCodexAccountHandlers(
   codexAccounts: CodexAccountService,
@@ -36,8 +99,16 @@ export function registerCodexAccountHandlers(
     forgetStaleCodexPanes(args.ptyIds.filter((ptyId): ptyId is string => typeof ptyId === 'string'))
   })
   ipcMain.handle('codexAccounts:list', () => codexAccounts.listAccounts())
-  ipcMain.handle('codexAccounts:add', (_event, args?: CodexAccountAddTarget) =>
-    codexAccounts.addAccount(args)
+  ipcMain.handle(
+    'codexAccounts:add',
+    (event, args?: CodexAccountAddTarget & { deviceAuth?: boolean }) => {
+      if (args?.deviceAuth !== true || args.runtime === 'wsl') {
+        return codexAccounts.addAccount(args)
+      }
+      return withCodexDeviceSignIn(event.sender, getSettings, 'add', (channel) =>
+        codexAccounts.addAccountWithDeviceCode(channel)
+      )
+    }
   )
   ipcMain.handle('codexAccounts:cancelPendingLogin', () => codexAccounts.cancelPendingLogin())
   ipcMain.handle('codexAccounts:pendingLoginUrl', () => codexAccounts.getPendingLoginUrl())
@@ -59,53 +130,9 @@ export function registerCodexAccountHandlers(
         return codexAccounts.reauthenticateAccount(args.accountId, options)
       }
 
-      const owner = BrowserWindow.fromWebContents(event.sender)
-      const flow = new AbortController()
-      const cancel = (): void => flow.abort()
-      owner?.once('closed', cancel)
-      try {
-        return await codexAccounts.reauthenticateAccount(args.accountId, options, {
-          signal: flow.signal,
-          nextCode: () =>
-            Promise.reject(new Error('Codex device sign-in does not accept a pasted code.')),
-          onPrompt: ({ url, userCode }) => {
-            if (!owner || owner.isDestroyed() || !userCode || flow.signal.aborted) {
-              cancel()
-              return
-            }
-            const language = getSettings?.().uiLanguage
-            const korean = (
-              language && language !== 'system' ? language : app.getLocale()
-            ).startsWith('ko')
-            void dialog
-              .showMessageBox(owner, {
-                type: 'info',
-                message: korean ? 'Codex 다시 로그인' : 'Sign in to Codex again',
-                detail: korean
-                  ? `로그인 페이지에서 이 코드를 입력하세요. ${userCode}`
-                  : `Enter this code on the sign-in page. ${userCode}`,
-                buttons: korean
-                  ? ['코드 복사 및 로그인 페이지 열기', '취소']
-                  : ['Copy code and open sign-in page', 'Cancel'],
-                defaultId: 0,
-                cancelId: 1,
-                signal: flow.signal
-              })
-              .then(({ response }) => {
-                if (flow.signal.aborted || response !== 0) {
-                  cancel()
-                  return
-                }
-                clipboard.writeText(userCode)
-                openAccountSignInLink('codex', url)
-              })
-              .catch(cancel)
-          }
-        })
-      } finally {
-        flow.abort()
-        owner?.removeListener('closed', cancel)
-      }
+      return withCodexDeviceSignIn(event.sender, getSettings, 'reauthenticate', (channel) =>
+        codexAccounts.reauthenticateAccount(args.accountId, options, channel)
+      )
     }
   )
   ipcMain.handle('codexAccounts:remove', (_event, args: { accountId: string }) =>

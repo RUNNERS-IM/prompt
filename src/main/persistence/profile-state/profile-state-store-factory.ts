@@ -1,7 +1,7 @@
 import type { AutomationStorageAuthority } from '../scheduling-automations/automation-owner-projection'
 import type { ProfileStateAuthorityInitialState } from '../loading-store/profile-state-authority'
 import type { ProfileStateSqliteAuthority } from './profile-state-sqlite-authority'
-import { Store } from '../loading-store/store'
+import { Store, type StoreOptions } from '../loading-store/store'
 import { bootstrapProfileStateAuthority } from './profile-state-authority-bootstrap'
 import type { ProfileStateStorageClassification } from './profile-state-storage-classification'
 
@@ -11,6 +11,7 @@ export type ProfileStateStoreFactoryOptions = {
   databaseFile: string
   profileId: string
   storageAuthority?: AutomationStorageAuthority
+  readSystemLanguage?: StoreOptions['readSystemLanguage']
 }
 
 export class ProfileStateStoreFactoryError extends Error {
@@ -39,6 +40,7 @@ export function createProfileStateStore(
       store: new Store({
         dataFile: options.dataFile,
         storageAuthority: options.storageAuthority,
+        readSystemLanguage: options.readSystemLanguage,
         profileStateAuthority: initialState.authority,
         initialAuthorityState: initialState
       })

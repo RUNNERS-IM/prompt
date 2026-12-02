@@ -10,7 +10,7 @@ import { pruneWorkspaceSessionBrowserHistory } from '../../../shared/workspace-s
 import { clearMissingProjectGroupMemberships } from '../../../shared/project-groups'
 import { migrateWorkspaceSessionTerminalScrollbackSnapshots } from '../../terminal-scrollback-snapshots'
 import { logStartupMilestone } from '../../startup/startup-diagnostics'
-import { isKoreanUiLanguage } from '../../i18n/system-language'
+import { isKoreanUiLanguage } from '../../i18n/korean-ui-language'
 import {
   PROTECTED_SECRET_SLOT,
   sshPtyOwnerLeaseSecretSlot
@@ -49,6 +49,7 @@ type LoadedStateParsingOperationsRuntime = Pick<
   | 'githubCacheDirty'
   | 'loadNeedsSave'
   | 'protectedSecrets'
+  | 'readSystemLanguage'
   | 'storageAuthority'
   | 'terminalScrollbackSnapshotStorage'
 >
@@ -172,7 +173,7 @@ export class LoadedStateParsingOperations {
           () => {
             this.runtime.loadNeedsSave = true
           },
-          isKoreanUiLanguage(parsed.settings?.uiLanguage)
+          isKoreanUiLanguage(parsed.settings?.uiLanguage, this.runtime.readSystemLanguage)
         )
         const profileSettings = prepareLoadedProfileSettings(
           parsed,
