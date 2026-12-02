@@ -19,7 +19,9 @@ export function registerClaudeAccountHandlers(claudeAccounts: ClaudeAccountServi
       ...host.accounts.flatMap((account) => (account.home ? [account.home] : [])),
       ...profileHomes
     ])
-    rememberClaudeRunningSessions(evidence)
+    if (evidence) {
+      rememberClaudeRunningSessions(evidence.sessions)
+    }
     return evidence
   })
   ipcMain.handle(

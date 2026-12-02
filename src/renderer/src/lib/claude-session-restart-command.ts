@@ -12,7 +12,10 @@ import type {
 } from '../../../shared/prompt-claude-login-sync'
 import { resolveAgentAccountRestartResumeStartup } from './agent-account-restart-startup'
 import { getClaudeAccountLabel } from './claude-account-label'
-import { fillClaudePaneSessionsFromProcesses } from './claude-running-session-fill'
+import {
+  fillClaudePaneSessionsFromProcesses,
+  recentClaudeProcessPanes
+} from './claude-running-session-fill'
 import { queueClaudeRestartsWithContinue } from './claude-account-switch-restart'
 import { isClaudePaneOnAccount, resolveClaudePaneFolder } from './claude-pane-account-folder'
 import {
@@ -90,9 +93,11 @@ export async function handleClaudeSessionRestartRequest(
     host,
     getProviderAccountActiveIdForView(host, HOST_VIEW)
   )
+  const processPanes = recentClaudeProcessPanes()
   const wanted = request.panes
   const live = [...localClaudePanes(useAppStore.getState(), { kind: 'local' }, HOST_VIEW)].filter(
-    (pane) => pane.inLane
+    (pane) =>
+      pane.inLane && (!processPanes || processPanes.has(makePaneKey(pane.tabId, pane.leafId)))
   )
   const panes = live.filter(
     (pane) => !wanted || wanted.some((w) => w.tabId === pane.tabId && w.leafId === pane.leafId)

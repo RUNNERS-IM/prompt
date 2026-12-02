@@ -8,3 +8,8 @@ export type ClaudeRunningSessionEvidence = {
   transcriptPath?: string
   fromProcess?: true
 }
+
+export type ClaudeRunningSessionSnapshot = {
+  sessions: ClaudeRunningSessionEvidence[]
+  unresolvedPaneKeys: string[]
+}

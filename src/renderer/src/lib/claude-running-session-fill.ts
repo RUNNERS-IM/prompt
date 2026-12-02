@@ -1,7 +1,10 @@
 import { useAppStore } from '@/store'
 import { resolveAgentPaneAuthorityKey } from '@/store/slices/agent-pane-authority'
 import { normalizeAgentProviderSession } from '../../../shared/agent-session-resume'
-import type { ClaudeRunningSessionEvidence } from '../../../shared/claude-running-session-evidence'
+import type {
+  ClaudeRunningSessionEvidence,
+  ClaudeRunningSessionSnapshot
+} from '../../../shared/claude-running-session-evidence'
 
 /**
  * Give each live Claude pane without hook evidence the session its running process reports.
@@ -56,12 +59,53 @@ export function applyClaudeRunningSessions(
   return filled
 }
 
-/** Read the host's running Claude processes and fill panes that lack hook evidence. */
+const SNAPSHOT_MAX_AGE_MS = 15_000
+let latestSnapshot: { at: number; byPane: ReadonlyMap<string, ReadonlySet<string> | null> } | null =
+  null
+let inFlight: Promise<ClaudeRunningSessionSnapshot | null> | undefined
+
+export function recentClaudeProcessPanes(
+  now = Date.now()
+): ReadonlyMap<string, ReadonlySet<string> | null> | null {
+  return latestSnapshot && now - latestSnapshot.at < SNAPSHOT_MAX_AGE_MS
+    ? latestSnapshot.byPane
+    : null
+}
+
+/** A null probe result cannot establish that a pane is empty. */
+export function refreshClaudeProcessPanes(): Promise<ClaudeRunningSessionSnapshot | null> {
+  inFlight ??= (async () => {
+    const at = Date.now()
+    try {
+      const snapshot = await window.api?.claudeAccounts?.probeRunningSessions?.()
+      if (!snapshot || !Array.isArray(snapshot.sessions)) {
+        latestSnapshot = null
+        return null
+      }
+      const byPane = new Map<string, Set<string> | null>()
+      for (const item of snapshot.sessions) {
+        const key = resolveAgentPaneAuthorityKey(item.paneKey)
+        const ids = byPane.get(key) ?? new Set<string>()
+        ids.add(item.sessionId)
+        byPane.set(key, ids)
+      }
+      for (const paneKey of snapshot.unresolvedPaneKeys) {
+        byPane.set(resolveAgentPaneAuthorityKey(paneKey), null)
+      }
+      latestSnapshot = { at, byPane }
+      return snapshot
+    } catch {
+      latestSnapshot = null
+      return null
+    }
+  })().finally(() => {
+    inFlight = undefined
+  })
+  return inFlight
+}
+
+/** Fill panes without hook evidence and return the process snapshot used by restart. */
 export async function fillClaudePaneSessionsFromProcesses(): Promise<number> {
-  try {
-    const probe = window.api?.claudeAccounts?.probeRunningSessions
-    return probe ? applyClaudeRunningSessions(await probe()) : 0
-  } catch {
-    return 0
-  }
+  const snapshot = await refreshClaudeProcessPanes()
+  return snapshot ? applyClaudeRunningSessions(snapshot.sessions) : 0
 }

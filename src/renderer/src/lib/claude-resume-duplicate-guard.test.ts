@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makePaneKey } from '../../../shared/stable-pane-id'
 import {
   isClaudeSessionRunningElsewhere,
   noteClaudeResumeLaunch,
   resetClaudeResumeDuplicateGuardForTests
 } from './claude-resume-duplicate-guard'
+
+vi.mock('./claude-running-session-fill', () => ({ recentClaudeProcessPanes: () => null }))
 
 const SESSION = '3778e012-0000-4000-8000-000000000001'
 const LEAF_A = '0195f2ce-1111-4000-8000-00000000000a'
@@ -34,6 +36,44 @@ describe('isClaudeSessionRunningElsewhere', () => {
     expect(isClaudeSessionRunningElsewhere(stateWith({ bPty: 'pty-b' }), SESSION, PANE_A)).toBe(
       true
     )
+  })
+
+  it('uses confirmed process evidence instead of a leftover pane status', () => {
+    const state = stateWith({ bPty: 'pty-b' })
+    expect(isClaudeSessionRunningElsewhere(state, SESSION, PANE_A, 2000, 'claude', new Map())).toBe(
+      false
+    )
+    expect(
+      isClaudeSessionRunningElsewhere(
+        state,
+        SESSION,
+        PANE_A,
+        2000,
+        'claude',
+        new Map([[PANE_B, new Set([SESSION])]])
+      )
+    ).toBe(true)
+    expect(
+      isClaudeSessionRunningElsewhere(
+        state,
+        SESSION,
+        PANE_A,
+        2000,
+        'claude',
+        new Map([[PANE_B, new Set(['other'])]])
+      )
+    ).toBe(false)
+    expect(
+      isClaudeSessionRunningElsewhere(
+        state,
+        SESSION,
+        PANE_A,
+        2000,
+        'claude',
+        new Map([[PANE_B, null]])
+      )
+    ).toBe(true)
+    expect(isClaudeSessionRunningElsewhere(state, SESSION, PANE_A, 2000, 'claude', null)).toBe(true)
   })
 
   it('ignores the pane itself and closed panes', () => {

@@ -9,6 +9,7 @@ const stubs = vi.hoisted(() => ({
   panes: [] as LocalClaudePane[],
   stopped: [] as LocalClaudePane[],
   startup: vi.fn(),
+  processes: vi.fn(),
   queue: vi.fn(),
   notify: vi.fn(),
   send: vi.fn()
@@ -21,7 +22,10 @@ vi.mock('@/components/settings/provider-account-visibility', () => ({
 vi.mock('@/i18n/i18n', () => ({ translate: (_key: string, value: string) => value }))
 vi.mock('sonner', () => ({ toast: { warning: stubs.notify } }))
 vi.mock('./claude-account-label', () => ({ getClaudeAccountLabel: () => '다음 계정' }))
-vi.mock('./claude-running-session-fill', () => ({ fillClaudePaneSessionsFromProcesses: vi.fn() }))
+vi.mock('./claude-running-session-fill', () => ({
+  fillClaudePaneSessionsFromProcesses: vi.fn(),
+  recentClaudeProcessPanes: stubs.processes
+}))
 vi.mock('./agent-account-restart-startup', () => ({
   resolveAgentAccountRestartResumeStartup: stubs.startup
 }))
@@ -67,6 +71,7 @@ async function restart() {
 describe('Claude account restart request', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    stubs.processes.mockReturnValue(null)
     stubs.panes = []
     stubs.stopped = []
     stubs.state.agentStatusByPaneKey = {}
@@ -95,19 +100,45 @@ describe('Claude account restart request', () => {
     expect((await restart()).sessions[0]).toMatchObject({ outcome: 'restarting', limited: true })
   })
 
-  it('continues only the earliest already-open copy of the same conversation', async () => {
-    const older = { ...pane('older', 1, `${accountHome}/next/home`), sessionId: 'same' }
-    const later = { ...pane('later', 2, `${accountHome}/next/home`), sessionId: 'same' }
-    stubs.panes = [later, older]
-    stubs.stopped = [later, older]
-    expect((await restart()).sessions).toMatchObject([
-      { tabId: 'later', outcome: 'skipped', reason: 'duplicate-session', primaryName: 'older' },
-      { tabId: 'older', outcome: 'continued' }
-    ])
-    expect(stubs.notify).toHaveBeenCalledTimes(1)
-    expect(stubs.send).toHaveBeenCalledTimes(1)
-    expect(stubs.send.mock.calls[0][0]).toMatchObject({ tabId: 'older' })
+  it('restarts the newest and only running tab when two older status rows remain', async () => {
+    const older = { ...pane('done', 1, `${accountHome}/old/home`), sessionId: 'same' }
+    const blocked = { ...pane('blocked', 2, `${accountHome}/old/home`), sessionId: 'same' }
+    const live = { ...pane('live', 3, `${accountHome}/old/home`), sessionId: 'same' }
+    stubs.panes = [older, blocked, live]
+    stubs.state.agentStatusByPaneKey = {
+      [makePaneKey(older.tabId, leafId)]: { state: 'done' },
+      [makePaneKey(blocked.tabId, leafId)]: { state: 'blocked' }
+    }
+    stubs.stopped = [older, blocked, live]
+    stubs.processes.mockReturnValue(new Map([[makePaneKey(live.tabId, leafId), new Set(['same'])]]))
+    expect(
+      (await handleClaudeSessionRestartRequest({ limitedOnly: true }, async () => host)).sessions
+    ).toMatchObject([{ tabId: 'live', limited: true, outcome: 'restarting' }])
+    expect(stubs.notify).not.toHaveBeenCalled()
+    expect(stubs.queue.mock.calls[0][0]).toMatchObject([{ tabId: 'live' }])
   })
+
+  it.each([true, false])(
+    'keeps the earliest copy with two live sessions or an unavailable probe (%s)',
+    async (readable) => {
+      const older = { ...pane('older', 1, `${accountHome}/next/home`), sessionId: 'same' }
+      const later = { ...pane('later', 2, `${accountHome}/next/home`), sessionId: 'same' }
+      stubs.panes = [later, older]
+      if (readable) {
+        stubs.processes.mockReturnValue(
+          new Map([older, later].map((tab) => [makePaneKey(tab.tabId, leafId), new Set(['same'])]))
+        )
+      }
+      stubs.stopped = [later, older]
+      expect((await restart()).sessions).toMatchObject([
+        { tabId: 'later', outcome: 'skipped', reason: 'duplicate-session', primaryName: 'older' },
+        { tabId: 'older', outcome: 'continued' }
+      ])
+      expect(stubs.notify).toHaveBeenCalledTimes(1)
+      expect(stubs.send).toHaveBeenCalledTimes(1)
+      expect(stubs.send.mock.calls[0][0]).toMatchObject({ tabId: 'older' })
+    }
+  )
 
   it('queues the restart while the user is answering and reports that wait', async () => {
     const old = pane('approval', 1, `${accountHome}/old/home`)

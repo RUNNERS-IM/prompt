@@ -34,7 +34,7 @@ describe.skipIf(process.platform === 'win32')('probeClaudeRunningSessions', () =
         command: `claude --resume x CLAUDE_CONFIG_DIR=${account} ORCA_PANE_KEY=${TAB}:${LEAF} TERM=xterm`
       }
     ])
-    expect(found).toEqual([
+    expect(found?.sessions).toEqual([
       {
         paneKey: `${TAB}:${LEAF}`,
         pid: 41,
@@ -54,7 +54,7 @@ describe.skipIf(process.platform === 'win32')('probeClaudeRunningSessions', () =
       { pid: 7, command: 'claude TERM=xterm' },
       { pid: 8, command: `claude ORCA_PANE_KEY=${TAB}:${LEAF}` }
     ])
-    expect(found).toEqual([])
+    expect(found?.sessions).toEqual([])
   })
 
   it('uses the running folder and resume argument when there is no session file', async () => {
@@ -66,7 +66,7 @@ describe.skipIf(process.platform === 'win32')('probeClaudeRunningSessions', () =
         command: `claude --resume ${session} CLAUDE_CONFIG_DIR=${account} TERM=xterm ORCA_PANE_KEY=${TAB}:${LEAF}`
       }
     ])
-    expect(found).toEqual([
+    expect(found?.sessions).toEqual([
       {
         paneKey: `${TAB}:${LEAF}`,
         pid: 41,
@@ -77,11 +77,26 @@ describe.skipIf(process.platform === 'win32')('probeClaudeRunningSessions', () =
     ])
   })
 
+  it('distinguishes a readable empty process table from a failed probe', async () => {
+    await expect(probeClaudeRunningSessions([], async () => [])).resolves.toEqual({
+      sessions: [],
+      unresolvedPaneKeys: []
+    })
+    await expect(
+      probeClaudeRunningSessions([], async () => [
+        {
+          pid: 41,
+          command: `claude ORCA_PANE_KEY=${TAB}:${LEAF}`
+        }
+      ])
+    ).resolves.toEqual({ sessions: [], unresolvedPaneKeys: [`${TAB}:${LEAF}`] })
+  })
+
   it('returns nothing when the process table cannot be read', async () => {
     await expect(
       probeClaudeRunningSessions(['/nowhere'], async () => {
         throw new Error('ps failed')
       })
-    ).resolves.toEqual([])
+    ).resolves.toBeNull()
   })
 })
