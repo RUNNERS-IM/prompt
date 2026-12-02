@@ -153,6 +153,7 @@ export function AppWorkspaceShell(props: {
             </div>
           ) : null}
           <div
+            data-prompt-workspace-tab-row={layout.workspaceChromeActive ? '' : undefined}
             className={`prompt-shell-row flex flex-1 min-h-0 overflow-hidden ${mirrored ? 'flex-row-reverse' : 'flex-row'}`}
           >
             {layout.showSidebar ? (
@@ -215,6 +216,7 @@ export function AppWorkspaceShell(props: {
                   {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
                   {layout.workspaceChromeActive && !layout.rightSidebarOpen && (
                     <div
+                      data-prompt-sidebar-toggle=""
                       className="absolute top-0 z-10 flex items-center h-[36px]"
                       style={
                         {
