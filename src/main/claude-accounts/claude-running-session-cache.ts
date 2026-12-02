@@ -44,7 +44,8 @@ export function refreshClaudeRunningSessions(
   }
   inFlight ??= (async () => {
     try {
-      rememberClaudeRunningSessions(await probeClaudeRunningSessions(await configDirs()))
+      const snapshot = await probeClaudeRunningSessions(await configDirs())
+      rememberClaudeRunningSessions(snapshot?.sessions ?? [])
     } catch {
       // Why quiet: the listing still works with hook ids alone.
     } finally {

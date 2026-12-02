@@ -1,4 +1,7 @@
 import type { AppState } from '@/store'
+import { parseAppSshPtyId } from '../../../shared/ssh-pty-id'
+import { parseRemoteRuntimePtyId } from '../../../shared/remote-runtime/remote-runtime-pty-id'
+import { recentClaudeProcessPanes } from './claude-running-session-fill'
 import { parsePaneKey } from '../../../shared/stable-pane-id'
 import { normalizeAgentProviderSession } from '../../../shared/agent-session-resume'
 
@@ -18,6 +21,20 @@ export function noteClaudeResumeLaunch(
   recentLaunches.set(`${agent}:${sessionId}`, { paneKey, at: now })
 }
 
+/** Undefined means this process table cannot answer for the pane. */
+export function claudeProcessSessionMatch(
+  paneKey: string,
+  ptyId: string,
+  sessionId: string,
+  processes = recentClaudeProcessPanes()
+): boolean | undefined {
+  if (!processes || parseRemoteRuntimePtyId(ptyId) || parseAppSshPtyId(ptyId)) {
+    return undefined
+  }
+  const sessions = processes.get(paneKey)
+  return sessions === null ? undefined : (sessions?.has(sessionId) ?? false)
+}
+
 /**
  * Whether another live pane already runs (or was just given) this Claude conversation.
  * Why: two `claude --resume <id>` processes on one conversation both write to it; an account
@@ -33,7 +50,8 @@ export function isClaudeSessionRunningElsewhere(
   sessionId: string,
   paneKey: string,
   now = Date.now(),
-  agent: 'claude' | 'codex' = 'claude'
+  agent: 'claude' | 'codex' = 'claude',
+  processes = agent === 'claude' ? recentClaudeProcessPanes(now) : null
 ): boolean {
   const recent = recentLaunches.get(`${agent}:${sessionId}`)
   if (recent && recent.paneKey !== paneKey && now - recent.at < RECENT_LAUNCH_MS) {
@@ -49,11 +67,12 @@ export function isClaudeSessionRunningElsewhere(
       return true
     }
   }
-  for (const [otherKey, entry] of Object.entries(state.agentStatusByPaneKey)) {
-    if (otherKey === paneKey || entry?.agentType !== agent) {
-      continue
-    }
-    if (normalizeAgentProviderSession(entry.providerSession)?.id !== sessionId) {
+  const paneKeys = new Set([
+    ...Object.keys(state.agentStatusByPaneKey),
+    ...(processes?.keys() ?? [])
+  ])
+  for (const otherKey of paneKeys) {
+    if (otherKey === paneKey) {
       continue
     }
     const pane = parsePaneKey(otherKey)
@@ -68,7 +87,17 @@ export function isClaudeSessionRunningElsewhere(
     ) {
       continue
     }
-    return true
+    const entry = state.agentStatusByPaneKey[otherKey]
+    const processMatch = entry?.structuredHostOwned
+      ? undefined
+      : claudeProcessSessionMatch(otherKey, ptyId, sessionId, processes)
+    if (
+      processMatch ??
+      (entry?.agentType === agent &&
+        normalizeAgentProviderSession(entry.providerSession)?.id === sessionId)
+    ) {
+      return true
+    }
   }
   return false
 }

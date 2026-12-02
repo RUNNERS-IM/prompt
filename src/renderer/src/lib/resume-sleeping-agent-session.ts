@@ -1,7 +1,9 @@
 import { useAppStore } from '@/store'
+import { claudeProcessSessionMatch } from './claude-resume-duplicate-guard'
 import { isWorkspaceSleepRecord } from '../../../shared/workspace-sleep'
 import {
   agentProviderSessionsEqual,
+  normalizeAgentProviderSession,
   type SleepingAgentSessionRecord
 } from '../../../shared/agent-session-resume'
 import { AGENT_STATUS_STALE_AFTER_MS } from '../../../shared/agent-status-types'
@@ -100,6 +102,17 @@ function activeOrQueuedResumeClaimsProviderSession(
     if (
       entry.agentType !== record.agent ||
       !agentProviderSessionsEqual(record.agent, entry.providerSession, record.providerSession)
+    ) {
+      continue
+    }
+    const ptyId = pane && state.terminalLayoutsByTabId[pane.tabId]?.ptyIdsByLeafId?.[pane.leafId]
+    const sessionId = normalizeAgentProviderSession(record.providerSession)?.id
+    if (
+      record.agent === 'claude' &&
+      !entry.structuredHostOwned &&
+      ptyId &&
+      sessionId &&
+      claudeProcessSessionMatch(entry.paneKey, ptyId, sessionId) === false
     ) {
       continue
     }

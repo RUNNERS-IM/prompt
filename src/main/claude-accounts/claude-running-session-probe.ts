@@ -3,7 +3,10 @@ import { readFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { promisify } from 'node:util'
 import { encodeClaudeProjectPath } from '../ai-vault/claude-project-dir-encoding'
-import type { ClaudeRunningSessionEvidence } from '../../shared/claude-running-session-evidence'
+import type {
+  ClaudeRunningSessionEvidence,
+  ClaudeRunningSessionSnapshot
+} from '../../shared/claude-running-session-evidence'
 
 const execFileAsync = promisify(execFile)
 const PS_TIMEOUT_MS = 5000
@@ -72,18 +75,19 @@ function processResumeId(command: string): string | undefined {
 export async function probeClaudeRunningSessions(
   configDirs: readonly string[],
   readRows: () => Promise<ClaudeProcessRow[]> = () => readAgentProcessRows('claude')
-): Promise<ClaudeRunningSessionEvidence[]> {
+): Promise<ClaudeRunningSessionSnapshot | null> {
   if (process.platform === 'win32') {
-    return []
+    return null
   }
   let rows: ClaudeProcessRow[]
   try {
     rows = await readRows()
   } catch {
-    return []
+    return null
   }
   const dirs = [...new Set(configDirs.filter(Boolean))]
-  const found: ClaudeRunningSessionEvidence[] = []
+  const sessions: ClaudeRunningSessionEvidence[] = []
+  const unresolvedPaneKeys = new Set<string>()
   for (const row of rows) {
     const paneKey = row.command.match(PANE_KEY_PATTERN)?.[1]
     if (!paneKey) {
@@ -103,9 +107,10 @@ export async function probeClaudeRunningSessions(
     const cwd = typeof best?.file.cwd === 'string' ? best.file.cwd : processPath(row.command, 'PWD')
     const configDir = liveConfig ?? best?.configDir
     if (!configDir || typeof sessionId !== 'string' || !sessionId) {
+      unresolvedPaneKeys.add(paneKey)
       continue
     }
-    found.push({
+    sessions.push({
       paneKey,
       pid: row.pid,
       configDir,
@@ -124,5 +129,5 @@ export async function probeClaudeRunningSessions(
       ...(liveConfig && liveSession ? { fromProcess: true } : {})
     })
   }
-  return found
+  return { sessions, unresolvedPaneKeys: [...unresolvedPaneKeys] }
 }

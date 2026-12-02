@@ -1,5 +1,6 @@
 import { restoreStructuredLaunchSurfaces } from '@/lib/structured-agent-session-launch-surface'
 import { useEffect, useRef } from 'react'
+import { refreshClaudeProcessPanes } from '@/lib/claude-running-session-fill'
 import { restoreLocalStructuredChatsAtStartup } from '@/runtime/local-structured-chats'
 import { syncZoomCSSVar } from '@/lib/ui-zoom'
 import { installCodexDetachedPaneRestartExecutor } from '@/components/terminal-pane/codex-detached-pane-restart-scheduler'
@@ -165,7 +166,8 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
         const [sessionOutcome, catalogOutcome] = await Promise.allSettled([
           hydrationSessionChain,
           localCatalogChain,
-          timeRendererStartupStep('native-chat-drafts', waitForNativeChatDraftsAtStartup)
+          timeRendererStartupStep('native-chat-drafts', waitForNativeChatDraftsAtStartup),
+          refreshClaudeProcessPanes()
         ])
         if (sessionOutcome.status === 'rejected') {
           throw sessionOutcome.reason
