@@ -49,6 +49,7 @@ export type PromptClaudeRestartResult = {
     limited: boolean
     outcome: PromptClaudeRestartOutcome
     reason?: string
+    primaryName?: string
   })[]
 }
 

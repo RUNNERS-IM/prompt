@@ -28,7 +28,8 @@ export function isClaudeSessionRunningElsewhere(
   state: Pick<
     AppState,
     'agentStatusByPaneKey' | 'terminalLayoutsByTabId' | 'pendingPaneAccountRestarts'
-  >,
+  > &
+    Partial<Pick<AppState, 'pendingStartupByTabId' | 'ptyIdsByTabId'>>,
   sessionId: string,
   paneKey: string,
   now = Date.now(),
@@ -37,6 +38,16 @@ export function isClaudeSessionRunningElsewhere(
   const recent = recentLaunches.get(`${agent}:${sessionId}`)
   if (recent && recent.paneKey !== paneKey && now - recent.at < RECENT_LAUNCH_MS) {
     return true
+  }
+  const ownTab = parsePaneKey(paneKey)?.tabId
+  for (const [tabId, startup] of Object.entries(state.pendingStartupByTabId ?? {})) {
+    if (
+      tabId !== ownTab &&
+      startup.launchAgent === agent &&
+      normalizeAgentProviderSession(startup.resumeProviderSession)?.id === sessionId
+    ) {
+      return true
+    }
   }
   for (const [otherKey, entry] of Object.entries(state.agentStatusByPaneKey)) {
     if (otherKey === paneKey || entry?.agentType !== agent) {
@@ -50,7 +61,11 @@ export function isClaudeSessionRunningElsewhere(
       ? state.terminalLayoutsByTabId[pane.tabId]?.ptyIdsByLeafId?.[pane.leafId]
       : undefined
     // A status row without a bound terminal is a closed pane's leftover.
-    if (!ptyId || state.pendingPaneAccountRestarts[ptyId]) {
+    if (
+      !ptyId ||
+      (pane && state.ptyIdsByTabId && !state.ptyIdsByTabId[pane.tabId]?.includes(ptyId)) ||
+      state.pendingPaneAccountRestarts[ptyId]
+    ) {
       continue
     }
     return true

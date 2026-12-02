@@ -23060,6 +23060,7 @@
       "now": "곧"
     },
     "claudeAccount": {
+      "duplicateConversation": "같은 대화가 두 창 이상에 열려 있습니다. ‘{{name}}’ 창을 남기고 나머지 창을 닫아 주세요.",
       "title": "Claude 계정",
       "noUsage": "아직 사용량을 읽지 못했습니다",
       "weeklyShort": "주간 {{percent}}",

@@ -50,6 +50,25 @@ describe('isClaudeSessionRunningElsewhere', () => {
     expect(isClaudeSessionRunningElsewhere(stateWith(), SESSION, PANE_B, 2000)).toBe(true)
   })
 
+  it('blocks restart while a different tab is restoring the same conversation', () => {
+    const state = {
+      ...stateWith(),
+      pendingStartupByTabId: {
+        'tab-b': {
+          launchAgent: 'claude',
+          resumeProviderSession: { key: 'session_id', id: SESSION }
+        }
+      }
+    } as Parameters<typeof isClaudeSessionRunningElsewhere>[0]
+    expect(isClaudeSessionRunningElsewhere(state, SESSION, PANE_A)).toBe(true)
+    expect(isClaudeSessionRunningElsewhere(state, SESSION, PANE_B)).toBe(false)
+  })
+
+  it('ignores a closed terminal with a leftover layout binding', () => {
+    const state = { ...stateWith({ bPty: 'pty-b' }), ptyIdsByTabId: { 'tab-b': [] } }
+    expect(isClaudeSessionRunningElsewhere(state, SESSION, PANE_A)).toBe(false)
+  })
+
   it('blocks a duplicate Codex launch without blocking Claude on the same id', () => {
     noteClaudeResumeLaunch(SESSION, PANE_A, 1000, 'codex')
     expect(isClaudeSessionRunningElsewhere(stateWith(), SESSION, PANE_B, 2000, 'codex')).toBe(true)

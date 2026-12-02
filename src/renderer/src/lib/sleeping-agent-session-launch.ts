@@ -1,3 +1,5 @@
+import { normalizeAgentProviderSession } from '../../../shared/agent-session-resume'
+import { isClaudeSessionRunningElsewhere } from './claude-resume-duplicate-guard'
 import { getConnectionIdFromState } from '@/lib/connection-owner-resolution'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -59,6 +61,13 @@ export function launchSleepingAgentSession(
   options?: ResumeSleepingAgentSessionsOptions
 ): boolean {
   const state = useAppStore.getState()
+  const claudeSessionId =
+    record.agent === 'claude'
+      ? normalizeAgentProviderSession(record.providerSession)?.id
+      : undefined
+  if (claudeSessionId && isClaudeSessionRunningElsewhere(state, claudeSessionId, record.paneKey)) {
+    return false
+  }
   const launchConfig = record.launchConfig
   const resumeTarget = getResumeLaunchTarget(record.worktreeId)
   const startupPlan = buildAgentResumeStartupPlan({

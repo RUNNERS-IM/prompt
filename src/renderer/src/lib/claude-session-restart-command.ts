@@ -1,3 +1,5 @@
+import { toast } from 'sonner'
+import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import { getProviderAccountActiveIdForView } from '@/components/settings/provider-account-visibility'
 import type { ClaudeRateLimitAccountsState } from '../../../shared/managed-account-types'
@@ -26,7 +28,7 @@ import {
 
 const HOST_VIEW = { runtime: 'host' } as const
 
-type Decision = { outcome: PromptClaudeRestartOutcome; reason?: string }
+type Decision = { outcome: PromptClaudeRestartOutcome; reason?: string; primaryName?: string }
 
 function toCandidate(pane: LocalClaudePane): ClaudeSessionMoveCandidate {
   return { ptyId: pane.ptyId, worktreeId: pane.worktreeId, tabId: pane.tabId, leafId: pane.leafId }
@@ -65,9 +67,13 @@ function decide(
     tabId: pane.tabId,
     leafId: pane.leafId,
     worktreeId: pane.worktreeId,
-    shellOverride: pane.tab.shellOverride
+    shellOverride: pane.tab.shellOverride,
+    reserve: false
   })
-  return resumable ? { outcome: 'restarting' } : { outcome: 'skipped', reason: 'no-session' }
+  if (!resumable) {
+    return { outcome: 'skipped', reason: 'no-session' }
+  }
+  return { outcome: 'restarting' }
 }
 
 export async function handleClaudeSessionRestartRequest(
@@ -82,11 +88,23 @@ export async function handleClaudeSessionRestartRequest(
     getProviderAccountActiveIdForView(host, HOST_VIEW)
   )
   const wanted = request.panes
-  const panes = [...localClaudePanes(useAppStore.getState(), { kind: 'local' }, HOST_VIEW)].filter(
-    (pane) =>
-      pane.inLane &&
-      (!wanted || wanted.some((w) => w.tabId === pane.tabId && w.leafId === pane.leafId))
+  const live = [...localClaudePanes(useAppStore.getState(), { kind: 'local' }, HOST_VIEW)].filter(
+    (pane) => pane.inLane
   )
+  const panes = live.filter(
+    (pane) => !wanted || wanted.some((w) => w.tabId === pane.tabId && w.leafId === pane.leafId)
+  )
+  const groups = new Map<string, LocalClaudePane[]>()
+  for (const pane of live) {
+    if (pane.sessionId) {
+      const group = groups.get(pane.sessionId) ?? []
+      group.push(pane)
+      groups.set(pane.sessionId, group)
+    }
+  }
+  for (const group of groups.values()) {
+    group.sort((a, b) => a.tab.createdAt - b.tab.createdAt)
+  }
   const stoppedPanes = new Set(await findClaudeSessionsStoppedAtUsageLimit(panes))
   const looked = request.limitedOnly ? panes.filter((pane) => stoppedPanes.has(pane)) : panes
   const continueText = request.continueText ?? claudeContinueLine()
@@ -94,7 +112,35 @@ export async function handleClaudeSessionRestartRequest(
   const sessions: PromptClaudeRestartResult['sessions'] = []
   for (const pane of looked) {
     const limited = stoppedPanes.has(pane)
-    const decision = decide(pane, limited, host, launchAccountId, request.restartLimited === true)
+    const group = pane.sessionId ? groups.get(pane.sessionId) : undefined
+    const primary = group && group.length > 1 ? group[0] : undefined
+    const primaryName = primary ? (primary.tab.customTitle ?? primary.tab.title) : undefined
+    if (primary && (primary === pane || !looked.includes(primary))) {
+      toast.warning(
+        translate(
+          'prompt.claudeAccount.duplicateConversation',
+          'This conversation is open in more than one window. Keep “{{name}}” and close the other window.',
+          { name: primaryName ?? primary.tabId }
+        ),
+        { id: `claude-duplicate-${pane.sessionId}` }
+      )
+    }
+    if (primary && primary !== pane) {
+      sessions.push({
+        tabId: pane.tabId,
+        leafId: pane.leafId,
+        limited,
+        outcome: 'skipped',
+        reason: 'duplicate-session',
+        primaryName
+      })
+      continue
+    }
+    let decision = decide(pane, limited, host, launchAccountId, request.restartLimited === true)
+    if (primary && decision.reason === 'no-session') {
+      // The launch guard will not reopen over a second live writer. Let the user close it first.
+      decision = { outcome: 'skipped', reason: 'duplicate-session', primaryName }
+    }
     sessions.push({ tabId: pane.tabId, leafId: pane.leafId, limited, ...decision })
     if (decision.outcome === 'restarting') {
       restarting.push(pane)
