@@ -25,20 +25,27 @@ export function applyClaudeRunningSessions(
       if (entry?.agentType !== 'claude' || entry.structuredHostOwned) {
         continue
       }
-      // Why only when missing: hook evidence is fresher and names the real transcript file.
-      if (normalizeAgentProviderSession(entry.providerSession)?.transcriptPath) {
+      const recorded = normalizeAgentProviderSession(entry.providerSession)
+      if (!item.fromProcess && recorded?.transcriptPath) {
         continue
       }
+      const sameSession = recorded?.id === item.sessionId
+      const transcriptPath =
+        sameSession && recorded.transcriptPath?.startsWith(`${item.configDir}/projects/`)
+          ? recorded.transcriptPath
+          : item.transcriptPath
+      const cwd = item.cwd ?? (sameSession ? recorded.cwd : undefined)
       if (next === current.agentStatusByPaneKey) {
         next = { ...next }
       }
       next[paneKey] = {
         ...entry,
+        claudeRunningConfigDir: item.configDir,
         providerSession: {
           key: 'session_id',
           id: item.sessionId,
-          cwd: item.cwd,
-          transcriptPath: item.transcriptPath
+          ...(cwd ? { cwd } : {}),
+          ...(transcriptPath ? { transcriptPath } : {})
         }
       }
       changedPaneKeys.add(paneKey)

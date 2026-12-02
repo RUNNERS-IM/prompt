@@ -57,6 +57,26 @@ describe.skipIf(process.platform === 'win32')('probeClaudeRunningSessions', () =
     expect(found).toEqual([])
   })
 
+  it('uses the running folder and resume argument when there is no session file', async () => {
+    const account = folder('old')
+    const session = '12345678-1111-2222-3333-444444444444'
+    const found = await probeClaudeRunningSessions([], async () => [
+      {
+        pid: 41,
+        command: `claude --resume ${session} CLAUDE_CONFIG_DIR=${account} TERM=xterm ORCA_PANE_KEY=${TAB}:${LEAF}`
+      }
+    ])
+    expect(found).toEqual([
+      {
+        paneKey: `${TAB}:${LEAF}`,
+        pid: 41,
+        configDir: account,
+        sessionId: session,
+        fromProcess: true
+      }
+    ])
+  })
+
   it('returns nothing when the process table cannot be read', async () => {
     await expect(
       probeClaudeRunningSessions(['/nowhere'], async () => {

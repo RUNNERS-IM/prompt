@@ -4,6 +4,7 @@ export type ClaudeRunningSessionEvidence = {
   pid: number
   configDir: string
   sessionId: string
-  cwd: string
-  transcriptPath: string
+  cwd?: string
+  transcriptPath?: string
+  fromProcess?: true
 }

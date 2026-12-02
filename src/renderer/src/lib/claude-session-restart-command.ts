@@ -47,17 +47,15 @@ function decide(
   const folder = resolveClaudePaneFolder(
     pane.transcriptPath,
     useAppStore.getState().settings?.claudeManagedAccounts ?? [],
-    host
+    host,
+    pane.runningConfigDir
   )
-  // Why stopped only: a session stopped at its limit goes nowhere where it is. Its folder may be
-  // unread (no hook since Prompt reopened) or one Prompt no longer lists, such as `~/.claude` or a
-  // removed account; the restart reads the selected-account pointer, so it moves all the same.
-  // A running session there is left alone: its folder may be the user's own on purpose.
-  if (!folder || folder.kind === 'own-folder') {
-    if (!stopped) {
-      return { outcome: 'skipped', reason: folder ? 'own-folder' : 'unknown-account' }
-    }
-  } else {
+  // An unread folder can still move when the usage limit stopped the turn. A user's own
+  // folder stays in place since the launch would keep that explicit CLAUDE_CONFIG_DIR.
+  if (folder?.kind === 'own-folder' || (!folder && !stopped)) {
+    return { outcome: 'skipped', reason: folder ? 'own-folder' : 'unknown-account' }
+  }
+  if (folder) {
     const onSelected = isClaudePaneOnAccount(folder, launchAccountId, host)
     if (onSelected && !isHeldAtUsageLimitPicker(pane.ptyId) && !(restartLimited && stopped)) {
       return { outcome: stopped ? 'continued' : 'current' }

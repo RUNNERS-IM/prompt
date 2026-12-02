@@ -46,6 +46,7 @@ type AccountRestartPane = {
   leafId: string
   worktreeId: string
   shellOverride?: string
+  reserve?: boolean
 }
 
 type AccountRestartTarget = Pick<AccountRestartPane, 'worktreeId' | 'shellOverride'>
@@ -129,7 +130,7 @@ export function resolveAgentAccountRestartResumeStartup(
   if (!startupPlan) {
     return null
   }
-  if (agent === 'claude' || agent === 'codex') {
+  if (args.reserve !== false && (agent === 'claude' || agent === 'codex')) {
     noteClaudeResumeLaunch(providerSession.id, paneKey, Date.now(), agent)
   }
   return {

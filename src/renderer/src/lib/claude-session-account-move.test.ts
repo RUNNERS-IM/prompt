@@ -43,7 +43,6 @@ vi.mock('./codex-pane-selection-lane', async (importOriginal) => ({
 
 const LOCAL = { kind: 'local' } as const
 const HOST = { runtime: 'host' } as const
-const SESSION_ID = '01a006a6-1d07-70a1-bad5-f9110d5845c0'
 const FOLDER_A = '/data/claude-accounts/acct-a'
 const FOLDER_B = '/data/claude-accounts/acct-b'
 const SYSTEM_FOLDER = '/home/dev/.claude'
@@ -87,7 +86,7 @@ function makeTab(n: number): TerminalTab {
 }
 
 function providerSession(pane: SeededPane): AgentStatusEntry['providerSession'] {
-  const id = pane.sessionId ?? SESSION_ID
+  const id = pane.sessionId ?? `01a006a6-1d07-70a1-bad5-${String(pane.n).padStart(12, '0')}`
   const configDir = pane.configDir === undefined ? FOLDER_A : pane.configDir
   return configDir
     ? { key: 'session_id', id, transcriptPath: `${configDir}/projects/-repo/${id}.jsonl` }

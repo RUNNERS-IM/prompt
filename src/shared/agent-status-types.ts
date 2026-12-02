@@ -84,6 +84,8 @@ export type AgentStatusEntry = {
   evidenceObservedAt?: number
   /** True only while a host-held structured session is represented by its live status feed. */
   structuredHostOwned?: true
+  /** Account folder observed by the local Claude process probe. */
+  claudeRunningConfigDir?: string
   /** State entry time stays fixed while tool/prompt pings advance updatedAt. */
   stateStartedAt: number
   /** `updatedAt` of the write that switched into `state`; see AgentStateHistoryEntry.observedAt. */

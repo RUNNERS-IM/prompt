@@ -27,14 +27,17 @@ const PROMPT_PROFILE_HOME = /\/claude-profiles\/([^/]+)\/home$/
 export function resolveClaudePaneFolder(
   transcriptPath: string | undefined,
   saved: readonly ClaudeManagedAccount[],
-  host?: ClaudeHostFolders
+  host?: ClaudeHostFolders,
+  runningConfigDir?: string
 ): ClaudePaneFolder | undefined {
   const transcript = transcriptPath ? normalizeFolder(transcriptPath) : ''
   const projectsIndex = transcript.lastIndexOf('/projects/')
-  if (projectsIndex <= 0) {
+  if (!runningConfigDir && projectsIndex <= 0) {
     return undefined
   }
-  const configDir = transcript.slice(0, projectsIndex)
+  const configDir = runningConfigDir
+    ? normalizeFolder(runningConfigDir)
+    : transcript.slice(0, projectsIndex)
   const isConfigDir = (folder: string | null | undefined): boolean =>
     !!folder && normalizeFolder(folder) === configDir
   const account =

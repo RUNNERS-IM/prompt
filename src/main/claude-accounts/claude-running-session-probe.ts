@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { promisify } from 'node:util'
 import { encodeClaudeProjectPath } from '../ai-vault/claude-project-dir-encoding'
 import type { ClaudeRunningSessionEvidence } from '../../shared/claude-running-session-evidence'
@@ -53,12 +53,22 @@ async function readSessionFile(configDir: string, pid: number): Promise<SessionF
   }
 }
 
-/**
- * Which Prompt pane each running Claude belongs to and which config folder and session it runs.
- * Why not CLAUDE_CONFIG_DIR from the environment: `ps` joins values with spaces, and account
- * folders sit under "Application Support". Claude writes `<config>/sessions/<pid>.json` in the
- * folder it runs on, so the folder holding that pid's file is the answer.
- */
+// ps preserves spaces inside values but flattens argument boundaries. Only consume these
+// named absolute paths and a UUID argument before the environment starts.
+function processPath(command: string, key: 'CLAUDE_CONFIG_DIR' | 'PWD'): string | undefined {
+  const match = command.match(new RegExp(`(?:^|\\s)${key}=(.+?)(?=\\s+[A-Za-z_][A-Za-z_0-9]*=|$)`))
+  const path = match?.[1]
+  return path && isAbsolute(path) ? path : undefined
+}
+
+function processResumeId(command: string): string | undefined {
+  const args = command.split(/\s+[A-Za-z_][A-Za-z_0-9]*=/, 1)[0]
+  return args.match(
+    /(?:^|\s)(?:--resume(?:\s+|=)|-r\s+)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?=\s|$)/i
+  )?.[1]
+}
+
+/** Which Prompt pane each running Claude belongs to and which config folder and session it runs. */
 export async function probeClaudeRunningSessions(
   configDirs: readonly string[],
   readRows: () => Promise<ClaudeProcessRow[]> = () => readAgentProcessRows('claude')
@@ -79,31 +89,39 @@ export async function probeClaudeRunningSessions(
     if (!paneKey) {
       continue
     }
+    const liveConfig = processPath(row.command, 'CLAUDE_CONFIG_DIR')
+    const liveSession = processResumeId(row.command)
     let best: { configDir: string; file: SessionFile } | null = null
-    for (const configDir of dirs) {
+    for (const configDir of liveConfig ? [liveConfig] : dirs) {
       const file = await readSessionFile(configDir, row.pid)
       // Why newest: a folder can keep a stale file from an earlier process that had the same pid.
       if (file && (!best || Number(file.updatedAt ?? 0) > Number(best.file.updatedAt ?? 0))) {
         best = { configDir, file }
       }
     }
-    const sessionId = best?.file.sessionId
-    const cwd = best?.file.cwd
-    if (!best || typeof sessionId !== 'string' || !sessionId || typeof cwd !== 'string') {
+    const sessionId = liveSession ?? best?.file.sessionId
+    const cwd = typeof best?.file.cwd === 'string' ? best.file.cwd : processPath(row.command, 'PWD')
+    const configDir = liveConfig ?? best?.configDir
+    if (!configDir || typeof sessionId !== 'string' || !sessionId) {
       continue
     }
     found.push({
       paneKey,
       pid: row.pid,
-      configDir: best.configDir,
+      configDir,
       sessionId,
-      cwd,
-      transcriptPath: join(
-        best.configDir,
-        'projects',
-        encodeClaudeProjectPath(cwd),
-        `${sessionId}.jsonl`
-      )
+      ...(cwd
+        ? {
+            cwd,
+            transcriptPath: join(
+              configDir,
+              'projects',
+              encodeClaudeProjectPath(cwd),
+              `${sessionId}.jsonl`
+            )
+          }
+        : {}),
+      ...(liveConfig && liveSession ? { fromProcess: true } : {})
     })
   }
   return found

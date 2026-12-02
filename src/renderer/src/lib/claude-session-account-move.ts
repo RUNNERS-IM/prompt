@@ -89,6 +89,8 @@ export type LocalClaudePane = ClaudeSessionMoveCandidate & {
   laneKey: string
   inLane: boolean
   transcriptPath: string | undefined
+  runningConfigDir?: string
+  sessionId?: string
 }
 
 export function* localClaudePanes(
@@ -115,6 +117,7 @@ export function* localClaudePanes(
           continue
         }
         const { laneKey } = resolveCodexPaneSelectionLane({ state, tab, ptyId })
+        const session = normalizeAgentProviderSession(entry.providerSession)
         yield {
           ptyId,
           worktreeId,
@@ -123,7 +126,9 @@ export function* localClaudePanes(
           tab,
           laneKey,
           inLane: isLaneInScope(laneKey),
-          transcriptPath: normalizeAgentProviderSession(entry.providerSession)?.transcriptPath
+          transcriptPath: session?.transcriptPath,
+          runningConfigDir: entry.claudeRunningConfigDir,
+          sessionId: session?.id
         }
       }
     }
@@ -145,7 +150,7 @@ export function findQueuedClaudeRestartsOnAccount(args: {
       pane.inLane &&
       state.pendingPaneAccountRestarts[pane.ptyId] === 'claude' &&
       isClaudePaneOnAccount(
-        resolveClaudePaneFolder(pane.transcriptPath, saved, host),
+        resolveClaudePaneFolder(pane.transcriptPath, saved, host, pane.runningConfigDir),
         args.accountId,
         host
       )
@@ -208,13 +213,19 @@ function scanPane(
       ? { group: 'cantMove', pane, reason: 'wsl-terminal' }
       : null
   }
-  const folder = resolveClaudePaneFolder(pane.transcriptPath, args.saved, args.host)
+  const folder = resolveClaudePaneFolder(
+    pane.transcriptPath,
+    args.saved,
+    args.host,
+    pane.runningConfigDir
+  )
   const resumable = (): boolean =>
     resolveAgentAccountRestartResumeStartup('claude', {
       tabId: pane.tabId,
       leafId: pane.leafId,
       worktreeId: pane.worktreeId,
-      shellOverride: pane.tab.shellOverride
+      shellOverride: pane.tab.shellOverride,
+      reserve: false
     }) !== null
   // Why: the shell function keeps a pane's own CLAUDE_CONFIG_DIR, so a restart lands in the same folder.
   if (!folder || folder.kind === 'own-folder') {

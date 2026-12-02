@@ -51,4 +51,24 @@ describe('applyClaudeRunningSessions', () => {
     expect(store.agentStatusByPaneKey.hooked.providerSession).toBe(hooked)
     expect([...store.changed]).toEqual(['bare'])
   })
+
+  it('prefers the running account over stale hook data even without a transcript', () => {
+    store.agentStatusByPaneKey = {
+      bare: {
+        agentType: 'claude',
+        providerSession: {
+          key: 'session_id',
+          id: 'old',
+          transcriptPath: '/old/projects/-repo/old.jsonl'
+        }
+      }
+    }
+    const { cwd: _cwd, transcriptPath: _transcript, ...running } = evidence('bare')
+    expect(applyClaudeRunningSessions([{ ...running, fromProcess: true }])).toBe(1)
+    expect(store.agentStatusByPaneKey.bare).toMatchObject({
+      claudeRunningConfigDir: running.configDir,
+      providerSession: { key: 'session_id', id: running.sessionId }
+    })
+    expect(store.agentStatusByPaneKey.bare.providerSession).not.toHaveProperty('transcriptPath')
+  })
 })
