@@ -66,6 +66,21 @@ describe('selectReadyAccountRestartPtyIds', () => {
     expect(shallow(before, ready())).toBe(true)
   })
 
+  it.each(['blocked', 'waiting'] as const)(
+    'keeps one restart while the user answers %s',
+    (state) => {
+      setStatuses(status('tab-1', state))
+      useAppStore.getState().queuePaneAccountRestarts(['tab-1-pty'], 'claude')
+      useAppStore.getState().queuePaneAccountRestarts(['tab-1-pty'], 'claude')
+      expect(ready()).toEqual([])
+
+      setStatuses(status('tab-1', 'done'))
+      expect(ready()).toEqual(['tab-1-pty'])
+      expect(useAppStore.getState().consumePendingPaneAccountRestart('tab-1-pty')).toBe('claude')
+      expect(ready()).toEqual([])
+    }
+  )
+
   it('treats a Codex restart as ready at once', () => {
     useAppStore.getState().queuePaneAccountRestarts(['codex-pty'], 'codex')
     expect(ready()).toEqual(['codex-pty'])

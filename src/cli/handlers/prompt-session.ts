@@ -1,3 +1,4 @@
+import { resolveCliLocale } from '../command-tree/cli-surface'
 import type { CommandHandler, HandlerContext } from '../dispatch'
 import { dispatch } from '../dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../flags'
@@ -106,11 +107,28 @@ function formatRestart(
     columnHeaders(['id', 'name', 'limit', 'action']),
     result.sessions.map((session) => {
       const terminal = terminals.get(`${session.tabId}:${session.leafId}`)
+      const ko = resolveCliLocale() === 'ko'
+      const action =
+        session.outcome === 'waiting-user'
+          ? ko
+            ? '사용자 답 기다림'
+            : 'Waiting for your answer'
+          : session.reason === 'unknown-account'
+            ? ko
+              ? '계정 폴더를 못 읽음 (unknown-account)'
+              : 'Could not read the account folder (unknown-account)'
+            : session.reason === 'duplicate-session'
+              ? ko
+                ? `같은 대화는 ‘${session.primaryName ?? '-'}’에서 이어갑니다. 이 창에는 보내지 않았습니다.`
+                : `The same conversation is open in “${session.primaryName ?? '-'}”. Nothing was sent to this window.`
+              : session.reason
+                ? `${session.outcome} (${session.reason})`
+                : session.outcome
       return [
         terminal ? shortId(terminal.handle) : '-',
         terminal?.name ?? '-',
         session.limited ? 'stopped' : '-',
-        session.reason ? `${session.outcome} (${session.reason})` : session.outcome
+        action
       ]
     })
   )

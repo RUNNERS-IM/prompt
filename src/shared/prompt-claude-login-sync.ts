@@ -42,7 +42,12 @@ export type PromptClaudeRestartRequest = {
  * `current`: already on the selected login and not stopped; nothing to do.
  * `skipped`: can't be moved (own config folder, unknown account, no session to resume).
  */
-export type PromptClaudeRestartOutcome = 'continued' | 'restarting' | 'current' | 'skipped'
+export type PromptClaudeRestartOutcome =
+  | 'continued'
+  | 'restarting'
+  | 'waiting-user'
+  | 'current'
+  | 'skipped'
 
 export type PromptClaudeRestartResult = {
   sessions: (PromptClaudeRestartPane & {

@@ -42,7 +42,7 @@ export type TerminalItem = {
   project: NamedRef | null
   workspace: { id: string; path: string; branch: string }
   agent: string | null
-  state: 'running' | 'exited'
+  state: 'running' | 'exited' | 'waiting-user'
   lastOutputAt: number | null
 }
 

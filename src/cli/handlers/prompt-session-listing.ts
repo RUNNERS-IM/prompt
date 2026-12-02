@@ -72,7 +72,10 @@ export async function listLocalSessions(
           {
             ...terminalItem(terminal, repos),
             agent: terminal.agentIdentity,
-            resumeId: terminal.agentSessionId ?? null
+            resumeId: terminal.agentSessionId ?? null,
+            ...(terminal.waitingForUser && terminal.connected && terminal.verdict !== 'exited'
+              ? { state: 'waiting-user' as const }
+              : {})
           }
         ]
   )

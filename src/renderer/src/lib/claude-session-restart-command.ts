@@ -1,5 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { makePaneKey } from '../../../shared/stable-pane-id'
+import { isClaudeWaitingForUser } from '../../../shared/claude-interactive-wait'
 import { useAppStore } from '@/store'
 import { getProviderAccountActiveIdForView } from '@/components/settings/provider-account-visibility'
 import type { ClaudeRateLimitAccountsState } from '../../../shared/managed-account-types'
@@ -73,7 +75,8 @@ function decide(
   if (!resumable) {
     return { outcome: 'skipped', reason: 'no-session' }
   }
-  return { outcome: 'restarting' }
+  const status = useAppStore.getState().agentStatusByPaneKey[makePaneKey(pane.tabId, pane.leafId)]
+  return { outcome: !stopped && isClaudeWaitingForUser(status) ? 'waiting-user' : 'restarting' }
 }
 
 export async function handleClaudeSessionRestartRequest(
@@ -142,7 +145,7 @@ export async function handleClaudeSessionRestartRequest(
       decision = { outcome: 'skipped', reason: 'duplicate-session', primaryName }
     }
     sessions.push({ tabId: pane.tabId, leafId: pane.leafId, limited, ...decision })
-    if (decision.outcome === 'restarting') {
+    if (decision.outcome === 'restarting' || decision.outcome === 'waiting-user') {
       restarting.push(pane)
     } else if (decision.outcome === 'continued') {
       void sendContinueWhenReady(toCandidate(pane), continueText)

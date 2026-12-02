@@ -166,8 +166,8 @@ export function emptyListText(locale: CliLocale = resolveCliLocale()): string {
 
 // Present-tense state words; the JSON keeps the stable English values.
 const STATE_LABELS: Readonly<Record<CliLocale, Readonly<Record<string, string>>>> = {
-  en: { running: 'running', exited: 'exited' },
-  ko: { running: '실행 중', exited: '끝남' }
+  en: { running: 'running', exited: 'exited', 'waiting-user': 'Waiting for your answer' },
+  ko: { running: '실행 중', exited: '끝남', 'waiting-user': '사용자 답 기다림' }
 }
 
 export function stateLabel(state: string, locale: CliLocale = resolveCliLocale()): string {

@@ -1,3 +1,4 @@
+import { isClaudeWaitingForUser } from '../../../../shared/claude-interactive-wait'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness } from '../../terminal/lifecycle/floating-session-liveness'
 import { writeOrchestrationPointerWithSettlement } from '../mailbox-pointer-pty-write'
@@ -99,7 +100,7 @@ export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRu
     foregroundAgent: TerminalAgent | null | undefined,
     title: string | null,
     paneKey: string | null
-  ): { agentIdentity?: TerminalAgent; agentSessionId?: string } {
+  ): { agentIdentity?: TerminalAgent; agentSessionId?: string; waitingForUser?: true } {
     const hookRow = paneKey
       ? selectRuntimeHookAgentRowForPane(this.getAgentProviderSessionRowsForPaneFn?.(paneKey) ?? [])
       : null
@@ -127,7 +128,13 @@ export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRu
             ? runningCodexSessionIdForPane(paneKey)
             : undefined
         : undefined)
-    return agentSessionId ? { agentIdentity, agentSessionId } : { agentIdentity }
+    return {
+      agentIdentity,
+      ...(agentSessionId ? { agentSessionId } : {}),
+      ...(agentIdentity === 'claude' && isClaudeWaitingForUser(hookRow?.live?.payload)
+        ? { waitingForUser: true as const }
+        : {})
+    }
   }
 
   /** A user's pane name from the saved layout: every client's pane rename lands there. */
