@@ -21,6 +21,7 @@ export type CodexAccountsApi = {
     accountId: string
     /** Local-only: activate the re-authed account when its runtime lane had no selection. */
     activateIfSelectionWasEmpty?: boolean
+    deviceAuth?: boolean
   }) => Promise<CodexRateLimitAccountsState>
   remove: (args: { accountId: string }) => Promise<CodexRateLimitAccountsState>
   select: (args: {

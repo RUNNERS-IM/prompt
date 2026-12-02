@@ -148,9 +148,9 @@ async function fetchBackendUsage(
     if (options?.signal?.aborted) {
       return abortedCodexRateLimitResult()
     }
-    return result
+    return result?.status === 'ok'
       ? supplementCodexRateLimitResetCredits(result, requestCodexBackend, options)
-      : null
+      : result
   } catch {
     return options?.signal?.aborted ? abortedCodexRateLimitResult() : null
   }
@@ -181,9 +181,12 @@ export async function fetchCodexRateLimits(
   }
 
   const isWslHome = Boolean(options?.codexHomePath && parseWslUncPath(options.codexHomePath))
+  let backendAuthFailure: ProviderRateLimits | null = null
   if (isWslHome) {
     const backendResult = await fetchBackendUsage(options)
-    if (backendResult) {
+    if (backendResult?.status === 'error') {
+      backendAuthFailure = backendResult
+    } else if (backendResult) {
       return options?.signal?.aborted ? abortedCodexRateLimitResult() : backendResult
     }
   }
@@ -231,7 +234,7 @@ export async function fetchCodexRateLimits(
   }
 
   if (isWslHome) {
-    return rpcFailure
+    return backendAuthFailure ?? rpcFailure
   }
   // Interactive Codex keystrokes can accept startup dialogs, including updates; read HTTP usage instead (#17415).
   const backendResult = await fetchBackendUsage(options)

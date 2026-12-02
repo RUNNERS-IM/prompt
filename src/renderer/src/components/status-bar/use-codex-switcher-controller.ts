@@ -193,7 +193,8 @@ export function useCodexSwitcherController(codex: ProviderRateLimits) {
       recordFeatureInteraction,
       setAccounts,
       setAccountsExpanded,
-      setReauthenticatingAccountId
+      setReauthenticatingAccountId,
+      usageError: codex.error
     })
 
   const handleSelectRuntime = async (group: CodexStatusSwitchGroup): Promise<void> => {

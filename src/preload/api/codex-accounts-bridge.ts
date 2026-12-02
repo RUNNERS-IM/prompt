@@ -15,8 +15,11 @@ export const codexAccountsApi = {
     ipcRenderer.on(CODEX_PENDING_LOGIN_URL_CHANGED_CHANNEL, listener)
     return () => ipcRenderer.removeListener(CODEX_PENDING_LOGIN_URL_CHANGED_CHANNEL, listener)
   },
-  reauthenticate: (args: { accountId: string; activateIfSelectionWasEmpty?: boolean }) =>
-    ipcRenderer.invoke('codexAccounts:reauthenticate', args),
+  reauthenticate: (args: {
+    accountId: string
+    activateIfSelectionWasEmpty?: boolean
+    deviceAuth?: boolean
+  }) => ipcRenderer.invoke('codexAccounts:reauthenticate', args),
   remove: (args: { accountId: string }) => ipcRenderer.invoke('codexAccounts:remove', args),
   select: (args: {
     accountId: string | null

@@ -267,7 +267,7 @@ async function runCodexLoginProcess(
           resolvePromise()
           return
         }
-        const trimmedOutput = output.trim()
+        const trimmedOutput = deviceAuth ? '' : output.trim()
         rejectPromise(
           new Error(
             trimmedOutput

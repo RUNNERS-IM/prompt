@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron'
 import type { CodexAccountAddTarget, CodexAccountService } from '../codex-accounts/service'
 import type { CodexAccountSelectionTarget } from '../codex-accounts/runtime-selection'
 import { broadcastCodexPendingLoginUrl } from './codex-pending-login-url-broadcast'
@@ -46,10 +46,64 @@ export function registerCodexAccountHandlers(
   codexAccounts.setWslLoginUrlOpener((url) => openAccountSignInLink('codex', url))
   ipcMain.handle(
     'codexAccounts:reauthenticate',
-    (_event, args: { accountId: string; activateIfSelectionWasEmpty?: boolean }) =>
-      codexAccounts.reauthenticateAccount(args.accountId, {
-        activateIfSelectionWasEmpty: args.activateIfSelectionWasEmpty === true
-      })
+    async (
+      event,
+      args: {
+        accountId: string
+        activateIfSelectionWasEmpty?: boolean
+        deviceAuth?: boolean
+      }
+    ) => {
+      const options = { activateIfSelectionWasEmpty: args.activateIfSelectionWasEmpty === true }
+      if (args.deviceAuth !== true) {
+        return codexAccounts.reauthenticateAccount(args.accountId, options)
+      }
+
+      const owner = BrowserWindow.fromWebContents(event.sender)
+      const flow = new AbortController()
+      const cancel = (): void => flow.abort()
+      owner?.once('closed', cancel)
+      try {
+        return await codexAccounts.reauthenticateAccount(args.accountId, options, {
+          signal: flow.signal,
+          nextCode: () =>
+            Promise.reject(new Error('Codex device sign-in does not accept a pasted code.')),
+          onPrompt: ({ url, userCode }) => {
+            if (!owner || owner.isDestroyed() || !userCode || flow.signal.aborted) {
+              cancel()
+              return
+            }
+            const korean = app.getLocale().startsWith('ko')
+            void dialog
+              .showMessageBox(owner, {
+                type: 'info',
+                message: korean ? 'Codex 다시 로그인' : 'Sign in to Codex again',
+                detail: korean
+                  ? `로그인 페이지에서 이 코드를 입력하세요. ${userCode}`
+                  : `Enter this code on the sign-in page. ${userCode}`,
+                buttons: korean
+                  ? ['코드 복사 및 로그인 페이지 열기', '취소']
+                  : ['Copy code and open sign-in page', 'Cancel'],
+                defaultId: 0,
+                cancelId: 1,
+                signal: flow.signal
+              })
+              .then(({ response }) => {
+                if (flow.signal.aborted || response !== 0) {
+                  cancel()
+                  return
+                }
+                clipboard.writeText(userCode)
+                openAccountSignInLink('codex', url)
+              })
+              .catch(cancel)
+          }
+        })
+      } finally {
+        flow.abort()
+        owner?.removeListener('closed', cancel)
+      }
+    }
   )
   ipcMain.handle('codexAccounts:remove', (_event, args: { accountId: string }) =>
     codexAccounts.removeAccount(args.accountId)

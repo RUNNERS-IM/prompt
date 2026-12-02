@@ -112,7 +112,8 @@ export function InlineUsageSignInAction({
   disabled,
   onSignInPointerDown,
   onSignIn,
-  reason
+  reason,
+  label
 }: {
   isFetching: boolean
   isSigningIn: boolean
@@ -121,6 +122,7 @@ export function InlineUsageSignInAction({
   onSignIn: () => void
   /** Why it needs a sign-in; defaults to the usage it would show. */
   reason?: string
+  label?: string
 }): React.JSX.Element {
   return (
     <div className={`flex w-full items-center gap-2 ${isFetching ? 'animate-pulse' : ''}`}>
@@ -150,7 +152,7 @@ export function InlineUsageSignInAction({
         ) : (
           <RefreshCw className="size-3" />
         )}
-        {translate('auto.components.status.bar.StatusBar.c35af53b73', 'Sign in')}
+        {label ?? translate('auto.components.status.bar.StatusBar.c35af53b73', 'Sign in')}
       </Button>
     </div>
   )

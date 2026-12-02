@@ -7,6 +7,7 @@ import {
   markLiveCodexSessionsForRestart,
   resolveCodexRestartPromptAccountLabel
 } from '@/lib/codex-session-restart'
+import { isCodexAuthError } from '../../../../shared/codex-auth-errors'
 import { getCodexStatusActiveId } from './status-bar-codex-accounts'
 import type { CodexStatusRuntimeTarget } from './status-bar-runtime-targets'
 
@@ -22,6 +23,7 @@ type CodexSignInActionDependencies = {
   setAccounts: Dispatch<SetStateAction<CodexRateLimitAccountsState>>
   setAccountsExpanded: Dispatch<SetStateAction<boolean>>
   setReauthenticatingAccountId: Dispatch<SetStateAction<string | null>>
+  usageError?: string | null
 }
 
 export async function signInCodexAccount(
@@ -51,7 +53,10 @@ export async function signInCodexAccount(
     const next = await window.api.codexAccounts.reauthenticate({
       accountId,
       // Activate a newly signed-in account only if selection remains empty; main preserves an existing selection.
-      activateIfSelectionWasEmpty: true
+      activateIfSelectionWasEmpty: true,
+      ...(accountId === previousActiveAccountId && isCodexAuthError(dependencies.usageError)
+        ? { deviceAuth: true }
+        : {})
     })
     recordFeatureInteraction('codex-account-switching')
     if (mountedRef.current) {

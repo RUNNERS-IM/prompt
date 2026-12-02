@@ -129,6 +129,11 @@ export async function main(
     // Report invalid commands before runtime lookup can mask them with connection errors.
     validateCommandAndFlags(specs, parsed)
     refuseConflictingSessionCallerFlags(commandSpec, parsed.flags)
+    if (handlerPath.join(' ') === 'prompt codex home') {
+      const { printSelectedCodexHome } = await import('./prompt-codex-home.js')
+      printSelectedCodexHome()
+      return
+    }
     const hostScoped = parsed.flags.has('host')
     const RuntimeClientClass = await loadRuntimeClientClass()
     const ignoreRemoteSelection = ignoresRemoteSelection(handlerPath)

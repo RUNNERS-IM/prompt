@@ -15,6 +15,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
+import { isCodexAuthError } from '../../../../shared/codex-auth-errors'
 import type { ProviderRateLimits } from '../../../../shared/rate-limit-types'
 import { translate } from '@/i18n/i18n'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './status-bar-context-menu-policy'
@@ -212,9 +213,10 @@ export function CodexSwitcherMenu({
                   // Why: sign-in spawns a local `codex login`, so a remote-owned account can't be re-authed from this desktop.
                   const showSignInAction =
                     !hasActiveRuntimeEnvironment &&
-                    !target.active &&
                     target.id !== null &&
-                    isUnavailableInactiveUsage(inactiveUsage?.rateLimits)
+                    (target.active
+                      ? isCodexAuthError(codex.error)
+                      : isUnavailableInactiveUsage(inactiveUsage?.rateLimits))
                   const isSigningIn = reauthenticatingAccountId === target.id
                   const isBusy = isSwitching || reauthenticatingAccountId !== null
 
@@ -232,7 +234,7 @@ export function CodexSwitcherMenu({
                           void handleSelectAccount(target.id, target.runtimeTarget)
                         }
                       }}
-                      disabled={isBusy || target.active}
+                      disabled={isBusy || (target.active && !showSignInAction)}
                     >
                       <div className="flex w-full min-w-0 flex-col gap-0.5">
                         <div className="flex min-w-0 items-center gap-2">
@@ -249,7 +251,7 @@ export function CodexSwitcherMenu({
                           ) : null}
                         </div>
                         {/* Why: rows follow this desktop's codexTarget, so a remote owner's usage could land on the wrong row. */}
-                        {target.active && !hasActiveRuntimeEnvironment ? (
+                        {target.active && !hasActiveRuntimeEnvironment && !showSignInAction ? (
                           <InlineUsageBars
                             limits={codex}
                             isFetching={codex.status === 'fetching'}
@@ -260,12 +262,28 @@ export function CodexSwitcherMenu({
                           <InlineUsageSignInAction
                             isFetching={inactiveUsage?.isFetching ?? false}
                             isSigningIn={isSigningIn}
+                            {...(target.active
+                              ? {
+                                  reason: translate(
+                                    'auto.components.status.bar.StatusBar.codexLoginExpired',
+                                    'Codex login expired'
+                                  ),
+                                  label: translate(
+                                    'auto.components.status.bar.StatusBar.codexSignInAgain',
+                                    'Sign in again'
+                                  )
+                                }
+                              : {})}
                             disabled={isBusy}
                             onSignInPointerDown={suppressNextAccountSelect}
                             onSignIn={() => {
                               suppressNextAccountSelect()
                               if (target.id !== null) {
-                                void handleSignInAccount(target.id, target.runtimeTarget)
+                                void handleSignInAccount(
+                                  target.id,
+                                  target.runtimeTarget,
+                                  target.active
+                                )
                               }
                             }}
                           />

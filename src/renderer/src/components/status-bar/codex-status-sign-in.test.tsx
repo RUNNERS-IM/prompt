@@ -192,7 +192,7 @@ async function renderSwitcherAndOpenAccounts(
     })
   )
   fireEvent.click(screen.getByText(summaryLabel))
-  await waitFor(() => expect(screen.getByRole('button', { name: /Sign in/ })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy())
 }
 
 describe('status bar Codex sign-in action', () => {
@@ -209,6 +209,25 @@ describe('status bar Codex sign-in action', () => {
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('uses device login for the selected account when its login expires', async () => {
+    storeSettings = settingsWithActive('account-1')
+    reauthenticate.mockResolvedValue(codexSnapshot('account-1'))
+    await renderSwitcherAndOpenAccounts('account-1@example.com', {
+      ...codexProvider,
+      error: 'Codex login expired. Please sign in again.'
+    })
+    const row = screen.getByRole('menuitem', { name: /Active/ })
+    const button = within(row).getByRole('button', { name: 'Sign in again' })
+    fireEvent.click(button)
+    await waitFor(() =>
+      expect(reauthenticate).toHaveBeenCalledWith({
+        accountId: 'account-1',
+        activateIfSelectionWasEmpty: true,
+        deviceAuth: true
+      })
+    )
   })
 
   it.each([null, 'account-1'])(
@@ -280,7 +299,7 @@ describe('status bar Codex sign-in action', () => {
     reauthenticate.mockResolvedValue(codexSnapshot('account-2'))
 
     await renderSwitcherAndOpenAccounts('System default')
-    fireEvent.click(screen.getByRole('button', { name: /Sign in/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1))
     expect(reauthenticate).toHaveBeenCalledWith({
@@ -303,7 +322,7 @@ describe('status bar Codex sign-in action', () => {
     reauthenticate.mockResolvedValue(codexSnapshot('account-1'))
 
     await renderSwitcherAndOpenAccounts('account-1@example.com')
-    fireEvent.click(screen.getByRole('button', { name: /Sign in/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1))
     expect(reauthenticate).toHaveBeenCalledWith({
@@ -319,7 +338,7 @@ describe('status bar Codex sign-in action', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     await renderSwitcherAndOpenAccounts('System default')
-    fireEvent.click(screen.getByRole('button', { name: /Sign in/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1))
     expect(toastSuccess).not.toHaveBeenCalled()

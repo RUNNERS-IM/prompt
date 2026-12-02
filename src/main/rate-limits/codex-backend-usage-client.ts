@@ -69,7 +69,16 @@ export async function fetchCodexRateLimitsViaBackend(
   const response = await request('https://chatgpt.com/backend-api/wham/usage', { headers, signal })
   if (!response.ok) {
     await cancelUnreadResponseBody(response)
-    return null
+    return response.status === 401
+      ? {
+          provider: 'codex',
+          session: null,
+          weekly: null,
+          updatedAt: Date.now(),
+          error: 'Codex login expired. Please sign in again.',
+          status: 'error'
+        }
+      : null
   }
   const payload = (await response.json()) as BackendUsageResponse
   if (typeof payload.plan_type !== 'string') {
@@ -112,7 +121,7 @@ export async function supplementCodexSessionWindow(
   }
   try {
     const backend = await fetchCodexRateLimitsViaBackend(request, options)
-    if (!backend) {
+    if (!backend || backend.status !== 'ok') {
       return limits
     }
     const rateLimitResetCredits = backend.rateLimitResetCredits ?? limits.rateLimitResetCredits

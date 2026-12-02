@@ -40,10 +40,16 @@ export type AgentHookSettingsUpdate = {
 export function readAgentHookSettingsFromProfileState(
   location: ProfileStateOfflineLocation
 ): AgentHookSettings {
+  return readAgentHookSettingsFromSettingsValue(readOfflineProfileSettings(location))
+}
+
+export function readOfflineProfileSettings(location: ProfileStateOfflineLocation): unknown {
   const classification = classifyProfileStateStorage(location.dataFile, location.databaseFile)
   if (classification === 'json-only' || classification === 'neither') {
     assertProfileStateCanInitialize(location)
-    return readAgentHookSettingsFromJson(location.dataFile)
+    return existsSync(location.dataFile)
+      ? parseProfileStateRoot(readFileSync(location.dataFile, 'utf8')).settings
+      : undefined
   }
 
   assertSqliteCapability()
@@ -52,7 +58,7 @@ export function readAgentHookSettingsFromProfileState(
   if (result.kind === 'unreadable') {
     throw result.error
   }
-  return readAgentHookSettingsFromSettingsValue(result.values.get('settings'))
+  return result.values.get('settings')
 }
 
 /** Fence the snapshot revision under BEGIN IMMEDIATE so intervening runtime writes conflict. */
@@ -171,13 +177,6 @@ function assertAcceptedLegacyJson(
   } finally {
     opened.db.close()
   }
-}
-
-function readAgentHookSettingsFromJson(dataFile: string): AgentHookSettings {
-  const settings = existsSync(dataFile)
-    ? parseProfileStateRoot(readFileSync(dataFile, 'utf8')).settings
-    : getDefaultPersistedState(homedir()).settings
-  return readAgentHookSettingsFromSettingsValue(settings)
 }
 
 function readAgentHookSettingsFromSettingsValue(value: unknown): AgentHookSettings {

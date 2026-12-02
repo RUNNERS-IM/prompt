@@ -335,7 +335,7 @@ describe('fetchCodexRateLimits', () => {
     expect(ptySpawnMock).not.toHaveBeenCalled()
   })
 
-  it('shows the RPC exit reason when the HTTP fallback is rejected', async () => {
+  it('reports an expired login when the HTTP fallback returns 401', async () => {
     const rpcChild = makeRpcChild()
     childSpawnMock.mockReturnValue(rpcChild)
     mockBackendUsage()
@@ -350,7 +350,7 @@ describe('fetchCodexRateLimits', () => {
       session: null,
       weekly: null,
       status: 'error',
-      error: expect.stringContaining('exit code 1')
+      error: expect.stringContaining('Please sign in again')
     })
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(ptySpawnMock).not.toHaveBeenCalled()

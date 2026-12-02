@@ -42,6 +42,12 @@ const SEND_FLAGS = TERMINAL_SEND_COMMAND_SPEC.allowedFlags.filter(
 
 export const PROMPT_NEW_COMMAND_SPECS: CommandSpec[] = [
   promptSpec({
+    path: ['codex', 'home'],
+    summary: 'Print the local Codex home selected in Prompt',
+    usage: 'prompt codex home',
+    allowedFlags: []
+  }),
+  promptSpec({
     path: ['app', 'version'],
     summary: 'Print the version of this Prompt CLI',
     usage: 'prompt app version [--json]',

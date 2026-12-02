@@ -229,10 +229,14 @@ export class CodexAccountService {
 
   async reauthenticateAccount(
     accountId: string,
-    options?: CodexAccountReauthenticateOptions
+    options?: CodexAccountReauthenticateOptions,
+    deviceChannel?: HostAccountSignInChannel
   ): Promise<CodexRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.registration.reauthenticate(accountId, options))
+    const login = deviceChannel
+      ? (home: string) => this.runCodexLogin(home, deviceChannel)
+      : undefined
+    return this.serializeMutation(() => this.registration.reauthenticate(accountId, options, login))
   }
 
   async removeAccount(accountId: string): Promise<CodexRateLimitAccountsState> {
@@ -295,7 +299,6 @@ export class CodexAccountService {
     if (deviceChannel?.signal.aborted) {
       throw new Error(CODEX_LOGIN_CANCELLED_MESSAGE)
     }
-    // Capture this login so a late abort cannot cancel a newer flow.
     let cancelThisLogin: (() => boolean) | null = null
     const cancelForChannel = (): void => {
       cancelThisLogin?.()
@@ -331,7 +334,6 @@ export class CodexAccountService {
       })
     } finally {
       deviceChannel?.signal.removeEventListener('abort', cancelForChannel)
-      // Clear the link and cancellation handle when their login server ends.
       this.cancelPendingCodexLogin = null
       this.setPendingLoginUrl(null)
     }
