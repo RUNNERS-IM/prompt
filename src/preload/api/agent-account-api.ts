@@ -13,6 +13,7 @@ export type CodexAccountsApi = {
   add: (args?: {
     runtime?: 'host' | 'wsl'
     wslDistro?: string | null
+    deviceAuth?: boolean
   }) => Promise<CodexRateLimitAccountsState>
   cancelPendingLogin: () => Promise<boolean>
   getPendingLoginUrl: () => Promise<string | null>

@@ -74,7 +74,10 @@ import { MiniMaxAccountsSection } from './MiniMaxAccountsSection'
 import { useUsageHostSettings } from './use-usage-host-settings'
 import { ManagedDataAccountsSection } from './ManagedDataAccountsSection'
 import { renderAccountsRemovalDialogs } from './accounts-pane-removal-dialogs'
-import { getClaudeAccountSyncKey } from '../status-bar/provider-account-sync-key'
+import {
+  getClaudeAccountSyncKey,
+  getCodexAccountSyncKey
+} from '../status-bar/provider-account-sync-key'
 
 export { getAccountsPaneSearchEntries }
 
@@ -237,6 +240,7 @@ export function AccountsPane({
 
   // Why: an account added from the sidebar, the CLI or an automatic switch changes settings, not this pane.
   const localClaudeSyncKey = scopeEnvironmentId ? null : getClaudeAccountSyncKey(settings)
+  const localCodexSyncKey = scopeEnvironmentId ? null : getCodexAccountSyncKey(settings)
   useEffect(() => {
     const owner: RuntimeClientTarget = scopeEnvironmentId
       ? { kind: 'environment', environmentId: scopeEnvironmentId }
@@ -266,7 +270,7 @@ export function AccountsPane({
     return () => {
       watcher.close()
     }
-  }, [scopeEnvironmentId, localClaudeSyncKey])
+  }, [scopeEnvironmentId, localClaudeSyncKey, localCodexSyncKey])
 
   const runCodexAccountAction = createCodexAccountActionRunner({
     settings,
@@ -391,11 +395,14 @@ export function AccountsPane({
       />
     ) : null
   ]
-  // Prompt runs Claude only: the other providers' account and usage groups are not shown.
+  // Prompt exposes only the account groups enabled in its settings.
   const visibleSections = PROMPT_SIMPLE_SETTINGS
     ? [
         matchesSettingsSearch(searchQuery, getAccountsClaudeSearchEntries())
           ? renderClaudeAccountsSection(model)
+          : null,
+        matchesSettingsSearch(searchQuery, getAccountsCodexSearchEntries())
+          ? renderCodexAccountsSection(model)
           : null
       ]
     : upstreamSections

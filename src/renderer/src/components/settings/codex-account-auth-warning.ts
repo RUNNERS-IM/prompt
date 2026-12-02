@@ -3,7 +3,7 @@ import type {
   RateLimitRuntimeTarget
 } from '../../../../shared/rate-limit-types'
 import type { CodexSystemDefaultIdentity } from '../../../../shared/managed-account-types'
-import { isCodexAuthError } from '../../../../shared/codex-auth-errors'
+import { isCodexAuthError, isCodexLoginExpired } from '../../../../shared/codex-auth-errors'
 
 type AccountRuntime = {
   runtime: 'host' | 'wsl'
@@ -46,7 +46,10 @@ export function getCodexAccountAuthWarning(args: {
   if (!codexRateLimitTargetMatchesAccountRuntime(args.target, args.runtime)) {
     return null
   }
-  if (args.limits?.status !== 'error' || !isCodexAuthError(args.limits.error)) {
+  if (
+    args.limits?.status !== 'error' ||
+    !(isCodexLoginExpired(args.limits) || isCodexAuthError(args.limits.error))
+  ) {
     return null
   }
   return 'stale-sign-in'

@@ -142,16 +142,24 @@ export const PROMPT_KO_ONLY_KEYS: Readonly<Record<string, string>> = {
   'prompt.settings.claude.usageGroup': '사용량',
   'prompt.settings.claude.usageSearchDescription':
     '에이전트 횟수와 Claude 토큰 · 모델 · 세션 사용량.',
-  'prompt.settings.cli.installDescriptionMac':
-    '`prompt` 를 /usr/local/bin 에 등록합니다.',
+  'prompt.settings.cli.installDescriptionMac': '`prompt` 를 /usr/local/bin 에 등록합니다.',
   'prompt.settings.general.appGroup': '앱',
   'prompt.settings.general.openAtLoginDescription':
     '맥에 로그인하면 Prompt 를 메뉴 막대에 띄워 둡니다.',
   'prompt.settings.general.autoCheckUpdatesDescription': '새 판이 나오면 알려 줍니다.',
   'prompt.settings.general.menuBarIconDescription': '메뉴 막대에 Prompt 아이콘을 보입니다.',
   'prompt.settings.account.title': '계정',
+  'prompt.settings.account.addClaude': 'Claude 계정 추가',
+  'prompt.settings.account.addCodex': 'Codex 계정 추가',
+  'prompt.settings.account.claudeDescription':
+    '시스템의 Claude 로그인을 쓰거나, 이 맥에서 바꿔 쓸 Claude 계정을 추가할 수 있습니다.',
+  'prompt.settings.account.codexDescription':
+    '시스템의 Codex 로그인을 쓰거나, 이 맥에서 바꿔 쓸 Codex 계정을 추가할 수 있습니다.',
+  'prompt.settings.account.emptyCodex':
+    '추가한 Codex 계정이 없습니다. Prompt는 시스템 기본 로그인을 사용합니다.',
+  'prompt.settings.account.signInAgain': '다시 로그인',
   'prompt.settings.account.description':
-    'RUNNERS 앱들이 함께 쓰는 RUNNERS 계정과 이 맥의 Claude 계정입니다.',
+    'RUNNERS 앱들이 함께 쓰는 RUNNERS 계정과 이 맥의 Claude · Codex 계정입니다.',
   'prompt.settings.about.title': '정보',
   'prompt.settings.about.description': '버전, RUNNERS 앱, 오픈소스 고지.',
   'prompt.settings.appearance.trayGroup': '시스템 트레이',

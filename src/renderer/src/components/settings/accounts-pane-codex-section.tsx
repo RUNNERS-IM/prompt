@@ -1,5 +1,6 @@
 import { AlertTriangle, Loader2, Plus, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { selectCodexProviderAccount } from '@/runtime/runtime-provider-accounts-client'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -42,29 +43,42 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
   } = model
   return (
     <section key="codex-accounts" id="accounts-codex" className="space-y-4 scroll-mt-6">
-      <div className="space-y-1">
+      <div className="space-y-1" data-prompt-group-title={PROMPT_SIMPLE_SETTINGS ? '' : undefined}>
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <OpenAIIcon size={16} />
-          {translate('auto.components.settings.AccountsPane.ef91cfa06b', 'Codex')}
+          {PROMPT_SIMPLE_SETTINGS ? (
+            translate('auto.components.settings.AccountsPane.3180536c7a', 'Codex accounts')
+          ) : (
+            <>
+              <OpenAIIcon size={16} />
+              {translate('auto.components.settings.AccountsPane.ef91cfa06b', 'Codex')}
+            </>
+          )}
         </h3>
         <p className="text-xs text-muted-foreground">
-          {translate(
-            'auto.components.settings.AccountsPane.cedfab35ab',
-            'Optional. Orca can use your normal Codex login; add accounts only if you want quick switching in Orca.'
-          )}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {isRemoteAccountScope
+          {PROMPT_SIMPLE_SETTINGS
             ? translate(
-                'auto.components.settings.AccountsPane.remoteScopeAuthContext',
-                'Each account keeps its own sign-in context on {{value0}}.',
-                { value0: accountRuntimeSentenceLabel }
+                'prompt.settings.account.codexDescription',
+                'Use your system Codex login or add Codex accounts to switch between them on this Mac.'
               )
             : translate(
-                'auto.components.settings.AccountsPane.340d6f7a85',
-                'Each account keeps its own local sign-in context in Orca. Account auth stays on this device.'
+                'auto.components.settings.AccountsPane.cedfab35ab',
+                'Optional. Orca can use your normal Codex login; add accounts only if you want quick switching in Orca.'
               )}
         </p>
+        {!PROMPT_SIMPLE_SETTINGS && (
+          <p className="text-xs text-muted-foreground">
+            {isRemoteAccountScope
+              ? translate(
+                  'auto.components.settings.AccountsPane.remoteScopeAuthContext',
+                  'Each account keeps its own sign-in context on {{value0}}.',
+                  { value0: accountRuntimeSentenceLabel }
+                )
+              : translate(
+                  'auto.components.settings.AccountsPane.340d6f7a85',
+                  'Each account keeps its own local sign-in context in Orca. Account auth stays on this device.'
+                )}
+          </p>
+        )}
       </div>
 
       <SearchableSetting
@@ -165,7 +179,10 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
                       ? addCodexAccountOnHost(accountOwner)
                       : window.api.codexAccounts.add({
                           runtime: accountRuntime.runtime,
-                          wslDistro: accountRuntime.wslDistro
+                          wslDistro: accountRuntime.wslDistro,
+                          ...(PROMPT_SIMPLE_SETTINGS && accountRuntime.runtime === 'host'
+                            ? { deviceAuth: true }
+                            : {})
                         })
                   )
                 )
@@ -180,7 +197,9 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
               ) : (
                 <Plus className="size-3" />
               )}
-              {translate('auto.components.settings.AccountsPane.b0e948a4f9', 'Add Account')}
+              {PROMPT_SIMPLE_SETTINGS
+                ? translate('prompt.settings.account.addCodex', 'Add Codex account')
+                : translate('auto.components.settings.AccountsPane.b0e948a4f9', 'Add Account')}
             </Button>
             {/* Follow the running addition; hide Cancel only when its server prompt already offers it. */}
             {codexAction === 'adding' && !accountAdditionShownInPrompt('codex', accountOwner) ? (
@@ -284,11 +303,16 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
                     'No managed Codex accounts on {{value0}}. It uses its system default Codex login; add accounts on that server.',
                     { value0: accountRuntimeSentenceLabel }
                   )
-                : translate(
-                    'auto.components.settings.AccountsPane.b4c9450319',
-                    "No managed Codex accounts for {{value0}}. Orca will use that environment's system default Codex login until you add one here.",
-                    { value0: accountRuntimeSentenceLabel }
-                  )}
+                : PROMPT_SIMPLE_SETTINGS
+                  ? translate(
+                      'prompt.settings.account.emptyCodex',
+                      'No Codex accounts added. Prompt uses the system default login.'
+                    )
+                  : translate(
+                      'auto.components.settings.AccountsPane.b4c9450319',
+                      "No managed Codex accounts for {{value0}}. Orca will use that environment's system default Codex login until you add one here.",
+                      { value0: accountRuntimeSentenceLabel }
+                    )}
             </div>
           ) : (
             visibleCodexAccounts.map((account) => renderCodexAccountRow(account, model))

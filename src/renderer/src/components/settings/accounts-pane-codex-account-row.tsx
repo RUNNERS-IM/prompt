@@ -1,6 +1,8 @@
 import { Loader2, RefreshCw, Trash2 } from 'lucide-react'
 import type { CodexRateLimitAccountsState } from '../../../../shared/managed-account-types'
 import { translate } from '@/i18n/i18n'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
+import { isCodexLoginExpired } from '../../../../shared/codex-auth-errors'
 import { getCodexAccountDisplayDetail } from '@/lib/codex-account-display-label'
 import { selectCodexProviderAccount } from '@/runtime/runtime-provider-accounts-client'
 import { Badge } from '../ui/badge'
@@ -48,6 +50,8 @@ export function renderCodexAccountRow(
         accountId: account.id
       })
   const needsReauthentication = Boolean(accountAuthWarning)
+  const loginExpired =
+    needsReauthentication && codexRateLimits && isCodexLoginExpired(codexRateLimits)
   const accountDetail = getCodexAccountDisplayDetail(account, codexAccounts.accounts)
   const isReauthing = codexAction === `reauth:${account.id}`
   const isRemoving = codexAction === `remove:${account.id}`
@@ -103,7 +107,12 @@ export function renderCodexAccountRow(
                 variant="destructive"
                 className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none"
               >
-                {translate('auto.components.settings.AccountsPane.589eba1eee', 'Needs re-auth')}
+                {loginExpired
+                  ? translate(
+                      'auto.components.status.bar.StatusBar.codexLoginExpiredStatus',
+                      'Login expired'
+                    )
+                  : translate('auto.components.settings.AccountsPane.589eba1eee', 'Needs re-auth')}
               </Badge>
             ) : null}
           </div>
@@ -142,7 +151,11 @@ export function renderCodexAccountRow(
                 `reauth:${account.id}`,
                 () =>
                   window.api.codexAccounts.reauthenticate({
-                    accountId: account.id
+                    accountId: account.id,
+                    ...(PROMPT_SIMPLE_SETTINGS &&
+                    getProviderAccountRuntime(account).runtime === 'host'
+                      ? { deviceAuth: true }
+                      : {})
                   }),
                 getProviderAccountRuntime(account)
               )
@@ -155,7 +168,9 @@ export function renderCodexAccountRow(
             ) : (
               <RefreshCw className="size-3" />
             )}
-            {translate('auto.components.settings.AccountsPane.8a0f870153', 'Re-authenticate')}
+            {PROMPT_SIMPLE_SETTINGS
+              ? translate('prompt.settings.account.signInAgain', 'Sign in again')
+              : translate('auto.components.settings.AccountsPane.8a0f870153', 'Re-authenticate')}
           </Button>
           <Button
             variant="ghost"
