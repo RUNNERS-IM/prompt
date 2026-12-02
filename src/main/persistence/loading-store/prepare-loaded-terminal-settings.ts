@@ -57,7 +57,7 @@ export type PreparedLoadedTerminalSettings = {
 export function prepareLoadedTerminalSettings(
   parsed: PersistedState,
   markNeedsSave: () => void,
-  koreanUi = false
+  koreanUi?: boolean
 ): PreparedLoadedTerminalSettings {
   const homeDir = homedir()
   const defaults = getDefaultPersistedState(homeDir)

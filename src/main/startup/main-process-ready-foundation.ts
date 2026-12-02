@@ -16,6 +16,7 @@ import { loadWslMoveFence } from '../persistence/moving-wsl-projects/wsl-move-sc
 import { startWslMoveStartup } from '../persistence/moving-wsl-projects/wsl-move-startup'
 import { startWslHostsPolicyLiveUpdates } from '../wsl/wsl-hosts-policy-live-update'
 import { runPendingWslDriveUncConversions } from '../wsl/wsl-drive-unc-conversion-startup'
+import { getSystemLanguageDetection } from '../i18n/system-language'
 import { createProfileStateStoreForStartup } from '../persistence/profile-state/profile-state-startup-authority'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { initializeBrowserClientHostId } from '../browser/browser-client-host-id'
@@ -164,6 +165,7 @@ export async function initializeReadyFoundation(): Promise<void> {
     databaseFile: profile.stateDatabaseFile,
     profileId: profile.profile.id,
     runtime: 'desktop',
+    readSystemLanguage: getSystemLanguageDetection,
     storageAuthority: state.isServeMode ? 'runtime' : 'desktop',
     onPersistenceFailure: reportProfileStateWriteFailure,
     onPersistenceSaveDelayChanged: reportProfileStateSaveDelay
