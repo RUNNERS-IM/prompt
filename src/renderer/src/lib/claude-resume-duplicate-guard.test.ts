@@ -55,6 +55,7 @@ describe('isClaudeSessionRunningElsewhere', () => {
       ...stateWith(),
       pendingStartupByTabId: {
         'tab-b': {
+          command: 'claude',
           launchAgent: 'claude',
           resumeProviderSession: { key: 'session_id', id: SESSION }
         }
