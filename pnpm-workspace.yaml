@@ -110,6 +110,7 @@ overrides:
   katex@>=0.11.0 <0.18.2: 0.18.10
 
 patchedDependencies:
+  sonner@2.0.7: config/patches/sonner@2.0.7.patch
   '@xterm/addon-image@0.10.0-beta.301': config/patches/@xterm__addon-image@0.10.0-beta.301.patch
   node-pty@1.1.0: config/patches/node-pty@1.1.0.patch
   electron-updater@6.8.10: config/patches/electron-updater@6.8.10.patch

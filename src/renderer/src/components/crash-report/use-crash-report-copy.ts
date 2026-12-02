@@ -17,7 +17,7 @@ function showCopyFailure(description?: string): void {
     {
       id: CRASH_REPORT_COPY_FAILURE_TOAST_ID,
       ...(description ? { description } : {}),
-      duration: Infinity,
+      duration: 5_000,
       dismissible: true
     }
   )

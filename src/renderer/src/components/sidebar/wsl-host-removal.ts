@@ -57,7 +57,7 @@ export function warnWslHostServerStop(serverStop: WslHostServerStop | undefined)
         'Orca didn’t remove the host yet: {{value0}} Remove it again to retry, or connect it to keep it.',
         { value0: wslHostStopReasonMessage(serverStop) }
       ),
-      { duration: Infinity }
+      { duration: 5_000 }
     )
     return true
   }
@@ -68,7 +68,7 @@ export function warnWslHostServerStop(serverStop: WslHostServerStop | undefined)
       'The host was removed, but something in the distro is still running: {{value0}}',
       { value0: wslHostStopReasonMessage(serverStop) }
     ),
-    { duration: Infinity }
+    { duration: 5_000 }
   )
   return true
 }

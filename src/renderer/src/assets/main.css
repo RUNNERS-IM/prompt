@@ -600,8 +600,17 @@ body[data-modal-overlay-open]
   pointer-events: auto;
 }
 
+[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-close-button]) {
+  padding-right: 42px;
+}
+
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button] {
-  /* Override Sonner’s dark defaults so the close icon contrasts in both themes. */
+  /* Keep the control inside the card where it stays visible without hover. */
+  inset: 8px 8px auto auto;
+  transform: none;
+  opacity: 1;
+  width: 24px;
+  height: 24px;
   color: var(--popover-foreground);
   background: var(--popover);
   border-color: rgb(0 0 0 / 0.14);

@@ -1,0 +1,36 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -776,11 +776,11 @@
+             (_toastRef_current = toastRef.current) == null ? void 0 : _toastRef_current.style.setProperty('--swipe-amount-x', `${swipeAmount.x}px`);
+             (_toastRef_current1 = toastRef.current) == null ? void 0 : _toastRef_current1.style.setProperty('--swipe-amount-y', `${swipeAmount.y}px`);
+         }
+-    }, closeButton && !toast.jsx && toastType !== 'loading' ? /*#__PURE__*/ React.createElement("button", {
++    }, closeButton && !toast.jsx ? /*#__PURE__*/ React.createElement("button", {
+         "aria-label": closeButtonAriaLabel,
+-        "data-disabled": disabled,
++        "data-disabled": !dismissible,
+         "data-close-button": true,
+-        onClick: disabled || !dismissible ? ()=>{} : ()=>{
++        onClick: !dismissible ? ()=>{} : ()=>{
+             deleteToast();
+             toast.onDismiss == null ? void 0 : toast.onDismiss.call(toast, toast);
+         },
+diff --git a/dist/index.js b/dist/index.js
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -783,11 +783,11 @@
+             (_toastRef_current = toastRef.current) == null ? void 0 : _toastRef_current.style.setProperty('--swipe-amount-x', `${swipeAmount.x}px`);
+             (_toastRef_current1 = toastRef.current) == null ? void 0 : _toastRef_current1.style.setProperty('--swipe-amount-y', `${swipeAmount.y}px`);
+         }
+-    }, closeButton && !toast.jsx && toastType !== 'loading' ? /*#__PURE__*/ React__default.default.createElement("button", {
++    }, closeButton && !toast.jsx ? /*#__PURE__*/ React__default.default.createElement("button", {
+         "aria-label": closeButtonAriaLabel,
+-        "data-disabled": disabled,
++        "data-disabled": !dismissible,
+         "data-close-button": true,
+-        onClick: disabled || !dismissible ? ()=>{} : ()=>{
++        onClick: !dismissible ? ()=>{} : ()=>{
+             deleteToast();
+             toast.onDismiss == null ? void 0 : toast.onDismiss.call(toast, toast);
+         },

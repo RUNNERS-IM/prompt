@@ -13,6 +13,11 @@ type OutputChunk = Rollup.OutputChunk
 
 // The CLI loads these paths after electron-vite replaces out/main.
 export const CLI_MAIN_ENTRY_NAMES = [
+  'codex-accounts/host-codex-managed-home-ownership',
+  'codex-accounts/runtime-selection',
+  'codex/codex-config-mirror',
+  'codex/codex-home-paths',
+  'codex/config-sync-stall',
   'agent-hooks/managed-agent-hook-controls',
   'gitlab/project-ref-parser',
   'orca-profiles/profile-index-store',

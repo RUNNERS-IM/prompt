@@ -34,7 +34,7 @@ export function useProfileStateSaveDelayNotice(): void {
             'app.saving.delayedDescription',
             'Further saves may be delayed while this operation finishes.'
           ),
-          duration: Infinity
+          duration: 8_000
         }
       )
     }

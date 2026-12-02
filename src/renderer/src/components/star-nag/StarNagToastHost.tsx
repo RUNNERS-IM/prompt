@@ -27,9 +27,6 @@ function StarNagToast({
   const busy = status === 'busy'
 
   const close = (): void => {
-    if (busy) {
-      return
-    }
     toast.dismiss(id)
   }
 
@@ -133,7 +130,6 @@ function StarNagToast({
           className="size-7 shrink-0"
           data-close-button
           onClick={close}
-          disabled={busy}
           aria-label={translate('auto.components.star.nag.StarNagToastHost.dismiss', 'Dismiss')}
         >
           <X className="size-3.5" />

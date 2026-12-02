@@ -96,7 +96,7 @@ describe('removeWslHost', () => {
     await removeWslHost('wsl:ubuntu')
     expect(mocks.warning).toHaveBeenCalledWith(
       'The host was removed, but something in the distro is still running: 1 terminal kept running, so Prompt left the server running.',
-      { duration: Infinity }
+      { duration: 5_000 }
     )
   })
 
@@ -110,7 +110,7 @@ describe('removeWslHost', () => {
     await removeWslHost('wsl:ubuntu')
     expect(mocks.warning).toHaveBeenCalledExactlyOnceWith(
       'Prompt didn’t remove the host yet: Start Ubuntu to finish removing it. Remove it again to retry, or connect it to keep it.',
-      { duration: Infinity }
+      { duration: 5_000 }
     )
   })
 })

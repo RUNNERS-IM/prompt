@@ -184,6 +184,11 @@ describe('Electron Vite output contract', () => {
       electronBuilderConfig.asarUnpack
     ).createFilter()
     for (const name of [
+      'codex-accounts/host-codex-managed-home-ownership',
+      'codex-accounts/runtime-selection',
+      'codex/codex-config-mirror',
+      'codex/codex-home-paths',
+      'codex/config-sync-stall',
       'gitlab/project-ref-parser',
       'macos-tree-clone',
       'orca-profiles/profile-index-store',
