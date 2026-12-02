@@ -92,17 +92,23 @@ export function installMacosVisibilityRepaint(window: BrowserWindow): void {
   })
 }
 
-// Prompt: center is 26 CSS px (8px card inset + 36px header / 2) × zoom; 12px traffic lights start 6px above it.
-export const TITLEBAR_CSS_CENTER = 26
-export const TRAFFIC_LIGHT_RADIUS = 6
-export const TRAFFIC_LIGHT_X = 24
+// The native buttons align with the 36px sidebar titlebar, above the inset content card.
+const TITLEBAR_CSS_CENTER = 18
+const TRAFFIC_LIGHT_RADIUS = 6
+const TRAFFIC_LIGHT_X = 24
 export const MIN_WIDTH = 600
 export const MIN_HEIGHT = 400
+
+export function getTrafficLightPosition(zoomFactor = 1): { x: number; y: number } {
+  return {
+    x: TRAFFIC_LIGHT_X,
+    y: Math.round(TITLEBAR_CSS_CENTER * zoomFactor - TRAFFIC_LIGHT_RADIUS)
+  }
+}
 
 export function syncTrafficLightPosition(win: BrowserWindow, zoomFactor: number): void {
   if (process.platform !== 'darwin' || win.isDestroyed()) {
     return
   }
-  const y = Math.round(TITLEBAR_CSS_CENTER * zoomFactor - TRAFFIC_LIGHT_RADIUS)
-  win.setWindowButtonPosition({ x: TRAFFIC_LIGHT_X, y })
+  win.setWindowButtonPosition(getTrafficLightPosition(zoomFactor))
 }

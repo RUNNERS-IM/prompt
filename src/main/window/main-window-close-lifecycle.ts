@@ -1,4 +1,4 @@
-import { ipcMain, Menu, Notification, type BrowserWindow } from 'electron'
+import { ipcMain, Menu, Notification, BrowserWindow } from 'electron'
 import { QUIT_RENDERER_ACK_TIMEOUT_MS } from '../../shared/quit-teardown-deadline'
 import { translateMain } from '../i18n/main-i18n'
 import { PROMPT_APP_NAME } from '../../shared/prompt-brand'
@@ -148,8 +148,14 @@ export function installMainWindowCloseLifecycle(args: {
     }
   }
   const trafficLightChannel = 'ui:sync-traffic-lights'
-  const onSyncTrafficLights = (_event: Electron.IpcMainEvent, zoomFactor: number): void => {
-    syncTrafficLightPosition(mainWindow, zoomFactor)
+  const onSyncTrafficLights = (event: Electron.IpcMainEvent, zoomFactor: number): void => {
+    const window =
+      event.sender === mainWindow.webContents
+        ? mainWindow
+        : BrowserWindow.fromWebContents(event.sender)
+    if (window) {
+      syncTrafficLightPosition(window, zoomFactor)
+    }
   }
   ipcMain.on(trafficLightChannel, onSyncTrafficLights)
 

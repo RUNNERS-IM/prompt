@@ -1,5 +1,6 @@
 import { app, BrowserWindow, nativeTheme } from 'electron'
 import { join } from 'node:path'
+import { uiZoomFactorFromLevel } from '../../shared/ui-zoom-level'
 import { getAppIconPath } from '../app-icon'
 import { getBrowserClientHostId } from '../browser/browser-client-host-id'
 import { formatBrowserClientHostIdArgument } from '../../shared/browser-client-host-id-argument'
@@ -8,9 +9,8 @@ import {
   installMacosVisibilityRepaint,
   MIN_HEIGHT,
   MIN_WIDTH,
-  TITLEBAR_CSS_CENTER,
-  TRAFFIC_LIGHT_RADIUS,
-  TRAFFIC_LIGHT_X
+  getTrafficLightPosition,
+  syncTrafficLightPosition
 } from '../window/main-window-visual-lifecycle'
 import { installMainWindowWebviewSecurity } from '../window/main-window-webview-security'
 import { rectHasVisibleAreaOnAnyDisplay } from '../window/window-bounds-validation'
@@ -76,10 +76,7 @@ export function createPromptBrowserWindow(
     ...(process.platform === 'linux' ? { frame: false } : {}),
     ...(process.platform === 'darwin'
       ? {
-          trafficLightPosition: {
-            x: TRAFFIC_LIGHT_X,
-            y: TITLEBAR_CSS_CENTER - TRAFFIC_LIGHT_RADIUS
-          }
+          trafficLightPosition: getTrafficLightPosition()
         }
       : {}),
     icon: getAppIconPath(store?.getSettings()?.appIcon),
@@ -96,6 +93,11 @@ export function createPromptBrowserWindow(
   installMainWindowWebviewSecurity(win)
   if (process.platform === 'darwin') {
     installMacosVisibilityRepaint(win)
+    win.webContents.on('dom-ready', () => {
+      const level = store?.getUI().uiZoomLevel ?? 0
+      win.webContents.setZoomLevel(level)
+      syncTrafficLightPosition(win, uiZoomFactorFromLevel(level))
+    })
   }
   return win
 }
