@@ -151,6 +151,26 @@ export function NotificationsPane({
       }
     />
   )
+  const agentLoginToggle = (
+    <NotificationSettingToggle
+      icon={<Bot className="size-4" />}
+      label={translate(
+        'auto.components.settings.NotificationsPane.agentLoginExpired',
+        'Agent login expired'
+      )}
+      description={translate(
+        'auto.components.settings.NotificationsPane.agentLoginExpiredDescription',
+        'Notify once when an agent account needs to sign in again.'
+      )}
+      checked={notificationSettings.agentLoginExpired !== false}
+      disabled={!notificationSettings.enabled}
+      onToggle={() =>
+        void updateNotificationSettings({
+          agentLoginExpired: notificationSettings.agentLoginExpired === false
+        })
+      }
+    />
+  )
   const terminalBellToggle = (
     <NotificationSettingToggle
       icon={<Siren className="size-4" />}
@@ -265,6 +285,7 @@ export function NotificationsPane({
           />
           {enableToggle}
           {agentTaskToggle}
+          {agentLoginToggle}
           {terminalBellToggle}
           {hostToggles}
           {hiddenWorkspacesToggle}
@@ -294,6 +315,7 @@ export function NotificationsPane({
       <Separator />
 
       {agentTaskToggle}
+      {agentLoginToggle}
 
       {terminalBellToggle}
 

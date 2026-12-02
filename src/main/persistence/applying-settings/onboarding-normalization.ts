@@ -48,6 +48,7 @@ export function normalizeNotificationSettings(value: unknown): NotificationSetti
     typeof raw === 'boolean' ? raw : fallback
   return {
     enabled: booleanOr(candidate.enabled, defaults.enabled),
+    agentLoginExpired: booleanOr(candidate.agentLoginExpired, true),
     agentTaskComplete: booleanOr(candidate.agentTaskComplete, defaults.agentTaskComplete),
     terminalBell: booleanOr(candidate.terminalBell, defaults.terminalBell),
     suppressWhenFocused: booleanOr(candidate.suppressWhenFocused, defaults.suppressWhenFocused),

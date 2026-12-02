@@ -6,6 +6,7 @@ import type { NotificationSourceId } from './notification-source'
 export type NotificationSettings = {
   enabled: boolean
   agentTaskComplete: boolean
+  agentLoginExpired?: boolean
   terminalBell: boolean
   suppressWhenFocused: boolean
   customSoundId:

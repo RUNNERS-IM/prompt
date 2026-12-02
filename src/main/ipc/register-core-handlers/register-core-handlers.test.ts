@@ -542,7 +542,7 @@ describe('registerCoreHandlers', () => {
     const museUsage = { marker: 'museUsage' }
     const codexAccounts = { marker: 'codexAccounts', runtimeHomeService: { marker: 'runtimeHome' } }
     const claudeAccounts = { marker: 'claudeAccounts' }
-    const rateLimits = { marker: 'rateLimits' }
+    const rateLimits = { marker: 'rateLimits', onStateChange: vi.fn() }
     const agentAwakeService = { marker: 'agentAwakeService' }
     const onBeforeRelaunch = vi.fn()
     const getAdditionalAiVaultCodexHomePaths = vi.fn(() => ['/runtime/codex/home'])
@@ -780,7 +780,7 @@ describe('registerCoreHandlers', () => {
     const museUsage2 = { marker: 'museUsage2' }
     const codexAccounts2 = { marker: 'codexAccounts2' }
     const claudeAccounts2 = { marker: 'claudeAccounts2' }
-    const rateLimits2 = { marker: 'rateLimits2' }
+    const rateLimits2 = { marker: 'rateLimits2', onStateChange: vi.fn() }
 
     registerCoreHandlers(
       store2 as never,

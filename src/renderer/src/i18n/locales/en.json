@@ -8391,6 +8391,8 @@
           "d4f2b65f30": "Show the Orca Mobile shortcut in the sidebar."
         },
         "NotificationsPane": {
+          "agentLoginExpired": "Agent login expired",
+          "agentLoginExpiredDescription": "Notify once when an agent account needs to sign in again.",
           "906b4afebf": "Send Test Notification",
           "2772d2f257": "Skip notifications when the triggering worktree is already visible.",
           "00cd406dbb": "Suppress while focused",

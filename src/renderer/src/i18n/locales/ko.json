@@ -7701,6 +7701,8 @@
           "androidApkLabel": "Android APK"
         },
         "NotificationsPane": {
+          "agentLoginExpired": "에이전트 로그인 만료",
+          "agentLoginExpiredDescription": "에이전트 계정에 다시 로그인해야 할 때 한 번 알립니다.",
           "906b4afebf": "테스트 알림 보내기",
           "2772d2f257": "알림을 보낸 워크트리가 이미 화면에 보이면 알림을 건너뜁니다.",
           "00cd406dbb": "보고 있는 워크트리의 알림 숨기기",
