@@ -44,7 +44,7 @@ export function PromptClaudeOldAccountHint({
     )
   })
   return oldAccountAtLimit ? (
-    <span className="mt-0.5 block break-words whitespace-normal text-[11px] leading-4">
+    <span className="col-span-full row-start-2 mt-0.5 block break-words px-2 text-2xs leading-4 text-worktree-sidebar-foreground/70">
       {translate(
         'prompt.claudeAccount.restartOldAccount',
         'This session is running on the previous account. Restart the session to continue on the new account.'

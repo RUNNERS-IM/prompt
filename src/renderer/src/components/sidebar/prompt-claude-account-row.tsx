@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/utils'
@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { useModalReturnFocus } from '@/hooks/useModalReturnFocus'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { getClaudeAccountLabel, isActiveSystemDefaultTwin } from '@/lib/claude-account-label'
 import { handleRunningClaudeSessionsAfterSwitch } from '@/lib/claude-account-switch-sessions'
 import { signInToClaudeAccount } from '@/lib/claude-account-sign-in'
@@ -24,7 +24,7 @@ import { getClaudeAccountErrorDescription } from '../settings/accounts-pane-acti
 import { getClaudeAccountSyncKey } from '../status-bar/provider-account-sync-key'
 import { formatBareUsagePercentage } from '../status-bar/usage-percentage-label'
 import { ClaudeIcon } from '../status-bar/icons'
-import { clampUsedPercent } from '../status-bar/tooltip'
+import { describeClaudeAccountChip } from './prompt-claude-account-chip-state'
 import { AccountUsage } from './prompt-claude-account-usage'
 import { PromptClaudeOldAccountHint } from './prompt-claude-old-account-hint'
 
@@ -36,15 +36,15 @@ const EMPTY: ClaudeRateLimitAccountsState = {
 }
 
 /**
- * Prompt: this Mac's Claude account right under the computer name. The menu lists each account's
- * 5-hour and weekly usage and switches accounts by hand.
+ * 이 맥의 Claude 계정과 사용량을 컴퓨터 줄에서 연다.
  */
 export function PromptClaudeAccountRow(): React.JSX.Element | null {
   const [accounts, setAccounts] = useState<ClaudeRateLimitAccountsState>(EMPTY)
+  const [loaded, setLoaded] = useState(false)
   const [switching, setSwitching] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  // Why: Radix hands focus back to the trigger on close, so the next Enter or Space reopened the menu.
-  const { skipReturnFocus } = useModalReturnFocus(menuOpen)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const navigatingToSettings = useRef(false)
   const syncKey = useAppStore((s) => getClaudeAccountSyncKey(s.settings))
   const activeUsage = useAppStore((s) =>
     s.rateLimits.claudeTarget.runtime === 'host' ? s.rateLimits.claude : null
@@ -54,14 +54,18 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
   const api = window.api?.claudeAccounts
 
   const load = useCallback(() => {
+    const api = window.api?.claudeAccounts
     if (!api) {
       return
     }
     void api
       .list()
-      .then(setAccounts)
+      .then((next) => {
+        setAccounts(next)
+        setLoaded(true)
+      })
       .catch((error: unknown) => console.error('Failed to load Claude accounts:', error))
-  }, [api])
+  }, [])
 
   useEffect(load, [load, syncKey])
 
@@ -74,8 +78,34 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
       account.managedAuthRuntime !== 'wsl' &&
       !isActiveSystemDefaultTwin(account, accounts, activeId)
   )
-  const activeLabel = getClaudeAccountLabel(accounts, activeId)
-  const activeWeekly = activeUsage?.weekly ? clampUsedPercent(activeUsage.weekly.usedPercent) : null
+  const activeAccount = hostAccounts.find((account) => account.id === activeId)
+  const activeLabel =
+    activeAccount?.email ?? accounts.systemDefaultEmail ?? getClaudeAccountLabel(accounts, activeId)
+  const chip = describeClaudeAccountChip({
+    loaded,
+    signedIn: Boolean(
+      hostAccounts.some((account) => !account.needsSignIn) ||
+      activeAccount?.needsSignIn ||
+      accounts.systemDefaultEmail ||
+      activeUsage?.status === 'ok'
+    ),
+    expired: Boolean(activeAccount?.needsSignIn),
+    limits: activeUsage
+  })
+  const weekly = chip.weekly === null ? '—' : formatBareUsagePercentage(chip.weekly, display)
+  const session = chip.session === null ? '—' : formatBareUsagePercentage(chip.session, display)
+  const title = translate('prompt.claudeAccount.title', 'Claude account')
+  const signIn = translate('prompt.claudeAccount.chipSignIn', 'Sign in')
+  const status = {
+    'signed-out': signIn,
+    expired: translate('prompt.claudeAccount.chipExpired', 'Sign-in expired'),
+    limited: translate('prompt.claudeAccount.chipLimited', 'Weekly limit reached'),
+    unknown: translate('prompt.claudeAccount.chipUnknown', 'Usage could not be read'),
+    normal: translate('prompt.claudeAccount.chipWeeklyUsed', 'Weekly usage {{percent}}', {
+      percent: chip.weekly === null ? '—' : formatBareUsagePercentage(chip.weekly, 'used')
+    })
+  }[chip.kind]
+  const warning = chip.kind === 'expired' || chip.kind === 'limited'
 
   const usageFor = (accountId: string): ProviderRateLimits | null =>
     accountId === activeId
@@ -131,137 +161,172 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
 
   const openManage = (): void => {
     // Settings takes focus itself; handing it back to the terminal would pull it away again.
-    skipReturnFocus()
+    navigatingToSettings.current = true
     const store = useAppStore.getState()
     store.openSettingsTarget({ pane: 'prompt-account', repoId: null, sectionId: 'accounts-claude' })
     store.openSettingsPage()
   }
 
   return (
-    <DropdownMenu
-      open={menuOpen}
-      onOpenChange={(open) => {
-        setMenuOpen(open)
-        if (open) {
-          load()
-          void useAppStore.getState().fetchInactiveClaudeAccountUsage()
-        }
-      }}
-    >
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="group flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left text-[12px] text-worktree-sidebar-foreground/70 transition-colors hover:bg-worktree-sidebar-foreground/8 data-[state=open]:bg-worktree-sidebar-foreground/8"
-          aria-label={translate('prompt.claudeAccount.title', 'Claude account')}
-          data-prompt-claude-account-trigger=""
-        >
-          <ClaudeIcon size={14} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate">{activeLabel}</span>
-            <PromptClaudeOldAccountHint accounts={accounts} activeId={activeId} />
-          </span>
-          {activeWeekly !== null ? (
-            <span className="shrink-0 tabular-nums text-[11px] text-worktree-sidebar-foreground/50">
-              {translate('prompt.claudeAccount.weeklyShort', 'Weekly {{percent}}', {
-                percent: formatBareUsagePercentage(activeWeekly, display)
-              })}
-            </span>
-          ) : null}
-          <ChevronDown
-            className="size-3.5 shrink-0 text-worktree-sidebar-foreground/40"
-            strokeWidth={1.5}
-          />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        sideOffset={4}
-        className="w-80"
-        data-prompt-claude-account-menu=""
-        onCloseAutoFocus={(event) => event.preventDefault()}
+    <>
+      <DropdownMenu
+        open={menuOpen}
+        onOpenChange={(open) => {
+          setMenuOpen(open)
+          if (open) {
+            navigatingToSettings.current = false
+            load()
+            void useAppStore.getState().fetchInactiveClaudeAccountUsage()
+          }
+        }}
       >
-        <DropdownMenuLabel>
-          {translate('prompt.claudeAccount.title', 'Claude account')}
-        </DropdownMenuLabel>
-        <div className="max-h-96 overflow-y-auto scrollbar-sleek">
-          {hostAccounts.map((account) => {
-            const active = account.id === activeId
-            if (account.duplicateOf) {
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger asChild>
+              <button
+                ref={trigger}
+                type="button"
+                className={cn(
+                  'z-10 col-start-2 row-start-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-worktree-sidebar-border px-1.5 py-0.5 text-2xs tabular-nums focus-visible:outline-2 focus-visible:outline-ring',
+                  'transition-colors hover:bg-worktree-sidebar-foreground/8 data-[state=open]:bg-worktree-sidebar-foreground/8',
+                  warning ? 'text-red-500' : 'text-worktree-sidebar-foreground/70'
+                )}
+                aria-label={translate('prompt.claudeAccount.chipLabel', '{{account}}, {{status}}', {
+                  account: title,
+                  status
+                })}
+                data-prompt-claude-account-trigger=""
+                data-account-status={chip.kind}
+              >
+                {chip.kind === 'signed-out' ? (
+                  signIn
+                ) : (
+                  <>
+                    <span aria-hidden>
+                      <ClaudeIcon size={12} />
+                    </span>
+                    {weekly}
+                  </>
+                )}
+              </button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          {!menuOpen ? (
+            <TooltipContent
+              side="top"
+              sideOffset={6}
+              showArrow={false}
+              className="max-w-64 text-wrap"
+            >
+              <span className="block break-all">{activeLabel}</span>
+              <span className="block">
+                {translate(
+                  'prompt.claudeAccount.chipUsage',
+                  'Weekly {{weekly}} · 5 hours {{session}}',
+                  { weekly, session }
+                )}
+              </span>
+              {chip.kind !== 'normal' ? <span className="block">{status}</span> : null}
+            </TooltipContent>
+          ) : null}
+        </Tooltip>
+        <DropdownMenuContent
+          align="end"
+          side="top"
+          sideOffset={4}
+          className="w-80"
+          data-prompt-claude-account-menu=""
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            if (!navigatingToSettings.current) {
+              trigger.current?.focus()
+            }
+          }}
+        >
+          <DropdownMenuLabel>
+            {translate('prompt.claudeAccount.title', 'Claude account')}
+          </DropdownMenuLabel>
+          <div className="max-h-96 overflow-y-auto scrollbar-sleek">
+            {hostAccounts.map((account) => {
+              const active = account.id === activeId
+              if (account.duplicateOf) {
+                return (
+                  <DropdownMenuItem
+                    key={account.id}
+                    disabled={switching || !api.forgetDuplicate}
+                    data-prompt-claude-account-row={account.id}
+                    className="items-center"
+                    onSelect={(event) => {
+                      event.preventDefault()
+                      void forgetDuplicate(account.id)
+                    }}
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-[13px]">{account.email}</span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {translate(
+                          'prompt.claudeAccount.duplicate',
+                          'This account is already listed'
+                        )}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs font-medium underline">
+                      {translate('prompt.claudeAccount.forgetDuplicate', 'Remove from list')}
+                    </span>
+                  </DropdownMenuItem>
+                )
+              }
               return (
                 <DropdownMenuItem
                   key={account.id}
-                  disabled={switching || !api.forgetDuplicate}
+                  disabled={switching || (active && !account.needsSignIn)}
+                  className={cn(
+                    'items-start data-[disabled]:opacity-100',
+                    active && 'bg-black/6 dark:bg-white/10'
+                  )}
                   data-prompt-claude-account-row={account.id}
-                  className="items-center"
                   onSelect={(event) => {
                     event.preventDefault()
-                    void forgetDuplicate(account.id)
+                    if (account.needsSignIn) {
+                      void signInToClaudeAccount(account.id).then((ok) => ok && load())
+                    } else if (!active) {
+                      void choose(account.id)
+                    }
                   }}
                 >
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13px]">{account.email}</span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {translate(
-                        'prompt.claudeAccount.duplicate',
-                        'This account is already listed'
-                      )}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-xs font-medium underline">
-                    {translate('prompt.claudeAccount.forgetDuplicate', 'Remove from list')}
-                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate text-[13px]">{account.email}</span>
+                      {active ? (
+                        <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
+                          {translate('auto.components.status.bar.StatusBar.ff0fbe9311', 'Active')}
+                        </span>
+                      ) : null}
+                    </div>
+                    {account.needsSignIn ? (
+                      <span className="text-[11px] leading-4 text-muted-foreground">
+                        {translate('prompt.claudeAccount.signInAgain', 'Sign in again to use it')}
+                      </span>
+                    ) : (
+                      <AccountUsage accountId={account.id} limits={usageFor(account.id)} />
+                    )}
+                  </div>
+                  {active ? (
+                    <Check className="mt-0.5 size-3.5 text-foreground" strokeWidth={1.5} />
+                  ) : (
+                    <span aria-hidden className="size-3.5" />
+                  )}
                 </DropdownMenuItem>
               )
-            }
-            return (
-              <DropdownMenuItem
-                key={account.id}
-                disabled={switching || (active && !account.needsSignIn)}
-                className={cn(
-                  'items-start data-[disabled]:opacity-100',
-                  active && 'bg-black/6 dark:bg-white/10'
-                )}
-                data-prompt-claude-account-row={account.id}
-                onSelect={(event) => {
-                  event.preventDefault()
-                  if (account.needsSignIn) {
-                    void signInToClaudeAccount(account.id).then((ok) => ok && load())
-                  } else if (!active) {
-                    void choose(account.id)
-                  }
-                }}
-              >
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate text-[13px]">{account.email}</span>
-                    {active ? (
-                      <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
-                        {translate('auto.components.status.bar.StatusBar.ff0fbe9311', 'Active')}
-                      </span>
-                    ) : null}
-                  </div>
-                  {account.needsSignIn ? (
-                    <span className="text-[11px] leading-4 text-muted-foreground">
-                      {translate('prompt.claudeAccount.signInAgain', 'Sign in again to use it')}
-                    </span>
-                  ) : (
-                    <AccountUsage accountId={account.id} limits={usageFor(account.id)} />
-                  )}
-                </div>
-                {active ? (
-                  <Check className="mt-0.5 size-3.5 text-foreground" strokeWidth={1.5} />
-                ) : (
-                  <span aria-hidden className="size-3.5" />
-                )}
-              </DropdownMenuItem>
-            )
-          })}
-        </div>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={openManage} data-prompt-claude-account-action="manage">
-          {translate('prompt.claudeAccount.manage', 'Add or manage accounts…')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+            })}
+          </div>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={openManage} data-prompt-claude-account-action="manage">
+            {translate('prompt.claudeAccount.manage', 'Add or manage accounts…')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <PromptClaudeOldAccountHint accounts={accounts} activeId={activeId} />
+    </>
   )
 }

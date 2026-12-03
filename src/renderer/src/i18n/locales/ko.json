@@ -23063,6 +23063,13 @@
       "now": "곧"
     },
     "claudeAccount": {
+      "chipSignIn": "로그인",
+      "chipExpired": "로그인이 만료됨",
+      "chipLimited": "주간 한도 도달",
+      "chipUnknown": "사용량을 불러오지 못함",
+      "chipWeeklyUsed": "주간 {{percent}} 사용",
+      "chipLabel": "{{account}}, {{status}}",
+      "chipUsage": "주간 {{weekly}} · 5시간 {{session}}",
       "restartOldAccount": "이 세션은 이전 계정으로 실행 중입니다. 새 계정으로 이어가려면 세션을 다시 시작하세요.",
       "duplicateConversation": "같은 대화가 두 창 이상에 열려 있습니다. ‘{{name}}’ 창을 남기고 나머지 창을 닫아 주세요.",
       "title": "Claude 계정",

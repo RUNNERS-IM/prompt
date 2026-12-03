@@ -142,27 +142,27 @@ export function PromptComputerPicker({
       className="border-t border-worktree-sidebar-border px-2 py-1.5"
       data-prompt-computer-picker=""
     >
-      {/* Accounts are kept per Mac, so the row follows only this Mac. */}
-      {selectedRow?.isLocal ? <PromptClaudeAccountRow /> : null}
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-y-1">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="group flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-semibold tracking-tight text-worktree-sidebar-foreground/85 transition-colors hover:bg-worktree-sidebar-foreground/8 data-[state=open]:bg-worktree-sidebar-foreground/8"
+              className="group col-span-3 col-start-1 row-start-1 grid min-w-0 grid-cols-subgrid items-center rounded-md py-1.5 text-left text-[13px] font-semibold tracking-tight text-worktree-sidebar-foreground/85 transition-colors hover:bg-worktree-sidebar-foreground/8 data-[state=open]:bg-worktree-sidebar-foreground/8"
               aria-label={translate('prompt.computerPicker.label', 'Computer')}
               data-prompt-computer-trigger=""
             >
-              <Laptop
-                className="size-4 shrink-0 text-worktree-sidebar-foreground/45"
-                strokeWidth={1.5}
-              />
-              <span className="min-w-0 flex-1 truncate">{triggerLabel}</span>
-              {selectedRow && selectedRow.status !== 'connected' ? (
-                <StatusDot status={selectedRow.status} />
-              ) : null}
+              <span className="flex min-w-0 items-center gap-2 px-2">
+                <Laptop
+                  className="size-4 shrink-0 text-worktree-sidebar-foreground/45"
+                  strokeWidth={1.5}
+                />
+                <span className="min-w-0 flex-1 truncate">{triggerLabel}</span>
+                {selectedRow && selectedRow.status !== 'connected' ? (
+                  <StatusDot status={selectedRow.status} />
+                ) : null}
+              </span>
               <ChevronDown
-                className="size-3.5 shrink-0 text-worktree-sidebar-foreground/40"
+                className="col-start-3 mx-2 size-3.5 shrink-0 text-worktree-sidebar-foreground/40"
                 strokeWidth={1.5}
               />
             </button>
@@ -213,7 +213,8 @@ export function PromptComputerPicker({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        {trailing}
+        {selectedRow?.isLocal ? <PromptClaudeAccountRow /> : null}
+        {trailing ? <div className="col-start-4 row-start-1 ml-1">{trailing}</div> : null}
       </div>
       <AddRemoteHostDialog
         mode={addMode}

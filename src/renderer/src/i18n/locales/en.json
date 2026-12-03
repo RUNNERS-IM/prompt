@@ -23557,6 +23557,13 @@
       "now": "now"
     },
     "claudeAccount": {
+      "chipSignIn": "Sign in",
+      "chipExpired": "Sign-in expired",
+      "chipLimited": "Weekly limit reached",
+      "chipUnknown": "Usage could not be read",
+      "chipWeeklyUsed": "Weekly usage {{percent}}",
+      "chipLabel": "{{account}}, {{status}}",
+      "chipUsage": "Weekly {{weekly}} · 5 hours {{session}}",
       "restartOldAccount": "This session is running on the previous account. Restart the session to continue on the new account.",
       "duplicateConversation": "This conversation is open in more than one window. Keep “{{name}}” and close the other window.",
       "title": "Claude account",
