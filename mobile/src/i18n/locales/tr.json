@@ -1322,15 +1322,15 @@
       "updateHint": "Güncellemek için dokunun"
     },
     "emptyState": {
-      "connectedDescription": "Masaüstünüz burada görünecek. Her şey uçtan uca şifrelenir.",
-      "connectedTitle": "Bağlandınız",
-      "description": "Ajanlarınızı takip etmek, istediğiniz terminale erişmek ve işlerinizi telefonunuzdan yönetmek için bilgisayarınızdaki Prompt ile eşleştirin.",
+      "connectedDescription": "Bağlantı kurulduğunda bilgisayarınız bu ekranda görünür.",
+      "connectedTitle": "Bağlantıyı kontrol edin",
+      "description": "Telefonunuzdan bilgisayarınızdaki kodlama ajanlarının durumunu kontrol edebilir ve terminalleri açabilirsiniz.",
       "openDesktopDescription": "Ayarlar → Mobil bölümüne gidin ve eşleştirme için bir QR kodu oluşturun.",
-      "openDesktopTitle": "Prompt masaüstü uygulamasını açın",
+      "openDesktopTitle": "Bilgisayarda Prompt’u açın",
       "pairDesktop": "Masaüstünü Eşleştir",
-      "scanCodeDescription": "Tarayıcıyı açmak için yukarıdaki düğmeye dokunun. Kamerayı ekranınızdaki QR koduna doğrultun.",
-      "scanCodeTitle": "Kodu tarayın",
-      "stepsHeading": "Nasıl çalışır",
+      "scanCodeDescription": "“Masaüstünü Eşleştir” düğmesine dokunun ve bilgisayar ekranındaki QR kodunu tarayın.",
+      "scanCodeTitle": "QR kodunu tarayın",
+      "stepsHeading": "Bağlantı adımları",
       "title": "Masaüstünüzü bağlayın"
     },
     "listFooter": {

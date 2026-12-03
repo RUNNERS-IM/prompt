@@ -1365,15 +1365,15 @@
       "updateHint": "Touchez pour mettre à jour"
     },
     "emptyState": {
-      "connectedDescription": "Votre ordinateur apparaîtra ici. Tout est chiffré de bout en bout.",
-      "connectedTitle": "Vous êtes connecté",
-      "description": "Appairez votre téléphone à Prompt sur votre ordinateur pour suivre vos agents, accéder à n'importe quel terminal et piloter votre travail depuis votre téléphone.",
+      "connectedDescription": "Une fois connecté, votre ordinateur apparaît sur cet écran.",
+      "connectedTitle": "Vérifier la connexion",
+      "description": "Depuis votre téléphone, vous pouvez consulter l’état des agents de codage sur votre ordinateur et ouvrir des terminaux.",
       "openDesktopDescription": "Allez dans Paramètres → Mobile et générez un QR code d'appairage.",
-      "openDesktopTitle": "Ouvrir Prompt sur l'ordinateur",
+      "openDesktopTitle": "Ouvrir Prompt sur votre ordinateur",
       "pairDesktop": "Appairer l'ordinateur",
-      "scanCodeDescription": "Touchez le bouton ci-dessus pour ouvrir le scanner. Visez le QR code affiché à l'écran.",
-      "scanCodeTitle": "Scanner le code",
-      "stepsHeading": "Fonctionnement",
+      "scanCodeDescription": "Touchez « Appairer l'ordinateur » et scannez le QR code affiché sur l’écran de votre ordinateur.",
+      "scanCodeTitle": "Scanner le QR code",
+      "stepsHeading": "Comment se connecter",
       "title": "Connectez votre ordinateur"
     },
     "listFooter": {

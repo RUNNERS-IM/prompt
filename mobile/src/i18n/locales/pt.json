@@ -1365,15 +1365,15 @@
       "updateHint": "Toque para atualizar"
     },
     "emptyState": {
-      "connectedDescription": "Seu desktop aparecerá aqui. Tudo é criptografado de ponta a ponta.",
-      "connectedTitle": "Você está conectado",
-      "description": "Pareie com o Prompt no seu computador para acompanhar seus agentes, acessar qualquer terminal e gerenciar o trabalho pelo celular.",
+      "connectedDescription": "Após a conexão, seu computador aparecerá nesta tela.",
+      "connectedTitle": "Verifique a conexão",
+      "description": "No celular, você pode consultar o status dos agentes de código no computador e abrir terminais.",
       "openDesktopDescription": "Vá para Configurações → Mobile e gere um código QR de pareamento.",
-      "openDesktopTitle": "Abra o Prompt no desktop",
+      "openDesktopTitle": "Abra o Prompt no computador",
       "pairDesktop": "Parear Desktop",
-      "scanCodeDescription": "Toque no botão acima para abrir o leitor. Aponte a câmera para o código QR na tela.",
-      "scanCodeTitle": "Escaneie o código",
-      "stepsHeading": "Como funciona",
+      "scanCodeDescription": "Toque em “Parear Desktop” e escaneie o código QR na tela do computador.",
+      "scanCodeTitle": "Escaneie o código QR",
+      "stepsHeading": "Como conectar",
       "title": "Conecte seu desktop"
     },
     "listFooter": {

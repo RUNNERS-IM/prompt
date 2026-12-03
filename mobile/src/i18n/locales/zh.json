@@ -1318,15 +1318,15 @@
       "updateHint": "点按更新"
     },
     "emptyState": {
-      "connectedDescription": "桌面将显示在这里。所有数据均采用端到端加密。",
-      "connectedTitle": "已连接",
-      "description": "与电脑上的 Prompt 配对，即可在手机上查看智能体、进入任意终端并推进工作。",
+      "connectedDescription": "连接完成后，电脑将显示在此页面。",
+      "connectedTitle": "确认连接",
+      "description": "你可以在手机上查看电脑上的编程代理状态，也可以打开终端。",
       "openDesktopDescription": "前往“设置” → “移动端”，生成配对二维码。",
-      "openDesktopTitle": "打开 Prompt 桌面应用",
+      "openDesktopTitle": "在电脑上打开 Prompt",
       "pairDesktop": "配对桌面",
-      "scanCodeDescription": "点按上方按钮打开扫码器，然后对准屏幕上的二维码。",
+      "scanCodeDescription": "点击“配对桌面”按钮，扫描电脑屏幕上的二维码。",
       "scanCodeTitle": "扫描二维码",
-      "stepsHeading": "使用方法",
+      "stepsHeading": "连接方法",
       "title": "连接桌面"
     },
     "listFooter": {

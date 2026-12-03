@@ -1319,15 +1319,15 @@
       "updateHint": "탭하여 업데이트하세요"
     },
     "emptyState": {
-      "connectedDescription": "컴퓨터가 여기에 표시됩니다. 모든 데이터는 종단 간 암호화로 보호됩니다.",
-      "connectedTitle": "연결 완료",
-      "description": "컴퓨터의 Prompt와 페어링하여 에이전트 상태를 확인하고, 원하는 터미널에 접속하고, 휴대폰으로 작업을 진행하세요.",
+      "connectedDescription": "연결이 끝나면 이 화면에 컴퓨터가 나타납니다.",
+      "connectedTitle": "연결 확인",
+      "description": "휴대폰에서 컴퓨터의 코딩 에이전트 상태를 보고 터미널을 열 수 있습니다.",
       "openDesktopDescription": "설정 → 모바일에서 페어링 QR 코드를 생성하세요.",
-      "openDesktopTitle": "컴퓨터의 Prompt 앱 열기",
+      "openDesktopTitle": "컴퓨터에서 Prompt 열기",
       "pairDesktop": "컴퓨터 페어링",
-      "scanCodeDescription": "위의 버튼을 탭해 스캐너를 여세요. 컴퓨터 화면의 QR 코드에 카메라를 맞추세요.",
-      "scanCodeTitle": "코드 스캔",
-      "stepsHeading": "사용 방법",
+      "scanCodeDescription": "「컴퓨터 페어링」 단추를 눌러 컴퓨터 화면의 QR 코드를 스캔하세요.",
+      "scanCodeTitle": "QR 코드 스캔",
+      "stepsHeading": "연결 방법",
       "title": "컴퓨터를 연결하세요"
     },
     "listFooter": {

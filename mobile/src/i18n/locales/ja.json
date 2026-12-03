@@ -1318,15 +1318,15 @@
       "updateHint": "タップして更新"
     },
     "emptyState": {
-      "connectedDescription": "デスクトップがここに表示されます。すべての通信はエンドツーエンドで暗号化されます。",
-      "connectedTitle": "接続完了",
-      "description": "コンピュータ上の Prompt とペアリングすると、スマートフォンから Agent の状況を確認したり、任意のターミナルを操作したりして、作業を進められます。",
+      "connectedDescription": "接続が完了すると、この画面にパソコンが表示されます。",
+      "connectedTitle": "接続を確認",
+      "description": "スマートフォンからパソコンのコーディングエージェントの状態を確認し、ターミナルを開けます。",
       "openDesktopDescription": "「設定」→「モバイル」を開き、ペアリング用の QR コードを生成してください。",
-      "openDesktopTitle": "デスクトップで Prompt を開く",
+      "openDesktopTitle": "パソコンで Prompt を開く",
       "pairDesktop": "デスクトップのペアリング",
-      "scanCodeDescription": "上のボタンをタップしてスキャナーを開いてください。画面の QR コードにカメラを向けてください。",
-      "scanCodeTitle": "コードをスキャン",
-      "stepsHeading": "使い方",
+      "scanCodeDescription": "「デスクトップのペアリング」ボタンをタップし、パソコン画面の QR コードをスキャンしてください。",
+      "scanCodeTitle": "QR コードをスキャン",
+      "stepsHeading": "接続方法",
       "title": "デスクトップに接続"
     },
     "listFooter": {

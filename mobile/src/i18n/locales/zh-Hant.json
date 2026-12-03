@@ -1318,15 +1318,15 @@
       "updateHint": "點一下即可更新"
     },
     "emptyState": {
-      "connectedDescription": "您的電腦會顯示在這裡。所有資料皆採端對端加密。",
-      "connectedTitle": "已連線",
-      "description": "與電腦上的 Prompt 配對，即可用手機查看代理程式狀態、開啟任何終端機，並推進工作。",
+      "connectedDescription": "連線完成後，電腦會顯示在這個畫面。",
+      "connectedTitle": "確認連線",
+      "description": "你可以在手機上查看電腦上的程式設計代理狀態，也可以開啟終端機。",
       "openDesktopDescription": "前往「設定」→「行動版」，產生配對用的 QR Code。",
-      "openDesktopTitle": "開啟 Prompt 桌面版",
+      "openDesktopTitle": "在電腦上開啟 Prompt",
       "pairDesktop": "配對電腦",
-      "scanCodeDescription": "點一下上方按鈕開啟掃描器，對準電腦螢幕上的 QR Code。",
+      "scanCodeDescription": "點選「配對電腦」按鈕，掃描電腦畫面上的 QR Code。",
       "scanCodeTitle": "掃描 QR Code",
-      "stepsHeading": "使用方式",
+      "stepsHeading": "連線方法",
       "title": "連線至您的電腦"
     },
     "listFooter": {

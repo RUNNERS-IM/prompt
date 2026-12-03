@@ -1365,15 +1365,15 @@
       "updateHint": "Toca para actualizar"
     },
     "emptyState": {
-      "connectedDescription": "Tu escritorio aparecerá aquí. Todo está cifrado de extremo a extremo.",
-      "connectedTitle": "Ya tienes conexión",
-      "description": "Empareja tu teléfono con Prompt en tu ordenador para supervisar a tus agentes, acceder a cualquier terminal y gestionar el trabajo desde el móvil.",
+      "connectedDescription": "Una vez conectado, tu ordenador aparecerá en esta pantalla.",
+      "connectedTitle": "Comprueba la conexión",
+      "description": "Desde el móvil puedes consultar el estado de los agentes de código de tu ordenador y abrir terminales.",
       "openDesktopDescription": "Ve a Ajustes → Móvil y genera un código QR de emparejamiento.",
-      "openDesktopTitle": "Abre Prompt en el escritorio",
+      "openDesktopTitle": "Abre Prompt en tu ordenador",
       "pairDesktop": "Emparejar escritorio",
-      "scanCodeDescription": "Toca el botón de arriba para abrir el escáner. Apunta al código QR de tu pantalla.",
-      "scanCodeTitle": "Escanea el código",
-      "stepsHeading": "Cómo funciona",
+      "scanCodeDescription": "Pulsa «Emparejar escritorio» y escanea el código QR de la pantalla del ordenador.",
+      "scanCodeTitle": "Escanea el código QR",
+      "stepsHeading": "Cómo conectarse",
       "title": "Conecta tu escritorio"
     },
     "listFooter": {

@@ -1,5 +1,5 @@
 import { QrCode } from 'lucide-react-native'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, radii, spacing } from '../theme/mobile-theme'
@@ -11,7 +11,7 @@ function onboardingSteps(t: Translate) {
   return [
     {
       id: 'open-desktop',
-      title: t('home.emptyState.openDesktopTitle', 'Open Prompt desktop'),
+      title: t('home.emptyState.openDesktopTitle', 'Open Prompt on your computer'),
       desc: t(
         'home.emptyState.openDesktopDescription',
         'Go to Settings → Mobile and generate a pairing QR code.'
@@ -19,18 +19,18 @@ function onboardingSteps(t: Translate) {
     },
     {
       id: 'scan-code',
-      title: t('home.emptyState.scanCodeTitle', 'Scan the code'),
+      title: t('home.emptyState.scanCodeTitle', 'Scan the QR code'),
       desc: t(
         'home.emptyState.scanCodeDescription',
-        'Tap the button above to open the scanner. Point at the QR code on your screen.'
+        'Tap “Pair Desktop” and scan the QR code on your computer screen.'
       )
     },
     {
       id: 'connected',
-      title: t('home.emptyState.connectedTitle', "You're connected"),
+      title: t('home.emptyState.connectedTitle', 'Check the connection'),
       desc: t(
         'home.emptyState.connectedDescription',
-        'Your desktop will appear here. Everything is encrypted end-to-end.'
+        'Once connected, your computer will appear on this screen.'
       )
     }
   ]
@@ -44,6 +44,8 @@ export function MobileHomeEmptyState(props: {
 }) {
   const t = useMobileTranslation()
   useMobileColorScheme()
+  const { height } = useWindowDimensions()
+  const compact = height < 640
   // Scrolls because a phone in landscape is shorter than the hero and the steps together.
   return (
     <ScrollView
@@ -57,12 +59,12 @@ export function MobileHomeEmptyState(props: {
         }
       ]}
     >
-      <View style={styles.emptyHero}>
+      <View style={[styles.emptyHero, compact && styles.emptyHeroCompact]}>
         <Text style={styles.emptyTitle}>{t('home.emptyState.title', 'Connect your desktop')}</Text>
         <WordText style={styles.emptyBody}>
           {t(
             'home.emptyState.description',
-            'Pair with Prompt on your computer to check on your agents, jump into any terminal, and drive work from your phone.'
+            'Check the status of coding agents on your computer and open terminals from your phone.'
           )}
         </WordText>
         <Pressable style={styles.primaryButton} onPress={props.onPairDesktop}>
@@ -74,7 +76,7 @@ export function MobileHomeEmptyState(props: {
       </View>
       <View style={styles.stepsSection}>
         <Text style={styles.sectionHeading}>
-          {t('home.emptyState.stepsHeading', 'How it works')}
+          {t('home.emptyState.stepsHeading', 'How to connect')}
         </Text>
         {onboardingSteps(t).map((step, index) => (
           <View key={step.id} style={[styles.stepRow, index > 0 && styles.stepRowBorder]}>
@@ -95,12 +97,13 @@ export function MobileHomeEmptyState(props: {
 const styles = themedStyleSheet(() => ({
   emptyContainer: { flexGrow: 1 },
   emptyHero: {
-    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,
-    paddingBottom: 40
+    paddingTop: 48,
+    paddingBottom: 96
   },
+  emptyHeroCompact: { paddingTop: 24, paddingBottom: 48 },
   emptyTitle: {
     fontSize: 22,
     fontWeight: '700',
@@ -132,8 +135,7 @@ const styles = themedStyleSheet(() => ({
     color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
-    marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xs
+    marginBottom: spacing.sm
   },
   stepRow: {
     flexDirection: 'row',

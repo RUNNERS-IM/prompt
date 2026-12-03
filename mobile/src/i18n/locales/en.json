@@ -489,16 +489,16 @@
       "weeklyWindow": "7d"
     },
     "emptyState": {
-      "openDesktopTitle": "Open Prompt desktop",
+      "openDesktopTitle": "Open Prompt on your computer",
       "openDesktopDescription": "Go to Settings → Mobile and generate a pairing QR code.",
-      "scanCodeTitle": "Scan the code",
-      "scanCodeDescription": "Tap the button above to open the scanner. Point at the QR code on your screen.",
-      "connectedTitle": "You're connected",
-      "connectedDescription": "Your desktop will appear here. Everything is encrypted end-to-end.",
+      "scanCodeTitle": "Scan the QR code",
+      "scanCodeDescription": "Tap “Pair Desktop” and scan the QR code on your computer screen.",
+      "connectedTitle": "Check the connection",
+      "connectedDescription": "Once connected, your computer will appear on this screen.",
       "title": "Connect your desktop",
-      "description": "Pair with Prompt on your computer to check on your agents, jump into any terminal, and drive work from your phone.",
+      "description": "Check the status of coding agents on your computer and open terminals from your phone.",
       "pairDesktop": "Pair Desktop",
-      "stepsHeading": "How it works"
+      "stepsHeading": "How to connect"
     },
     "listFooter": {
       "resumeHeading": "Resume",
