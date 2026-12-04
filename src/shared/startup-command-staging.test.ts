@@ -9,13 +9,16 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   STAGED_STARTUP_COMMAND_STALE_MS,
   discardStagedStartupCommand,
   stageStartupCommand,
+  startupStagingFailureNotice,
   sweepStaleStagedStartupCommands
 } from './startup-command-staging'
+
+import { TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES } from './startup-line-prompt-carry'
 
 let directory: string
 
@@ -35,6 +38,49 @@ describe('stageStartupCommand', () => {
   it('types exactly 512 bytes, stages 513', () => {
     expect(stage('a'.repeat(512)).delivery).toBe('typed')
     expect(stage('a'.repeat(513)).delivery).toBe('staged')
+  })
+
+  it('types the line-clearing prefix and a command at the byte budget directly', () => {
+    const command = `\x15${'a'.repeat(TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES)}`
+    expect(stage(command)).toEqual({ command, delivery: 'typed' })
+    expect(readdirSync(directory)).toEqual([])
+  })
+
+  it.each([
+    ['/bin/zsh', (path: string) => `. '${path}'`],
+    ['/bin/fish', (path: string) => `eval (string collect < '${path}')`]
+  ] as const)(
+    'keeps the line-clearing prefix outside the script in %s',
+    (shellPath, invocation) => {
+      const body = `claude '${'x'.repeat(TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES)}'`
+      const staged = stage(`\x15${body}`, shellPath)
+      expect(staged.delivery).toBe('staged')
+      expect(staged.scriptPath).toBeDefined()
+      const scriptPath = staged.scriptPath!
+      expect(staged.command).toBe(`\x15${invocation(scriptPath)}`)
+      expect(readFileSync(scriptPath, 'utf8')).toBe(`command rm -f -- '${scriptPath}'\n${body}\n`)
+    }
+  )
+
+  it('reports a leading script control byte without disclosing the command', () => {
+    const onLeadingControlByte = vi.fn(() => expect(readdirSync(directory)).toEqual([]))
+    const body = `\x1bclaude 'sensitive\x15argument'\x15`
+    const staged = stageStartupCommand({
+      command: `\x15${body}`,
+      shellPath: '/bin/zsh',
+      platform: 'darwin',
+      directory,
+      onLeadingControlByte
+    })
+    expect(onLeadingControlByte.mock.calls).toEqual([[]])
+    const scriptPath = staged.scriptPath!
+    expect(readFileSync(scriptPath, 'utf8')).toBe(`command rm -f -- '${scriptPath}'\n${body}\n`)
+  })
+
+  it('does not stage or change the command on Windows', () => {
+    const command = `\x15claude '${'a'.repeat(TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES)}'`
+    expect(stage(command, '/bin/bash', 'win32')).toEqual({ command, delivery: 'typed' })
+    expect(readdirSync(directory)).toEqual([])
   })
 
   it('measures bytes, not characters', () => {
@@ -159,7 +205,7 @@ describe('stageStartupCommand', () => {
   )
 
   it('types the full command and says so when the script cannot be written', () => {
-    const command = 'a'.repeat(600)
+    const command = `\x15${'a'.repeat(600)}`
     const staged = stageStartupCommand({
       command,
       shellPath: '/bin/bash',
@@ -169,6 +215,7 @@ describe('stageStartupCommand', () => {
     expect(staged.command).toBe(command)
     expect(staged.delivery).toBe('typed-after-stage-failed')
     expect(staged.failure).toMatch(/ENOENT/)
+    expect(startupStagingFailureNotice(staged)).toContain('typed it in full')
     expect(staged.scriptPath).toBeUndefined()
   })
 })

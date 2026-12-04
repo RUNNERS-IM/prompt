@@ -190,7 +190,9 @@ export function activateLocalPtySession(args: {
     staging = stageStartupCommand({
       command: spawn.command,
       shellPath: plan.shellPath,
-      orcaBuiltLine: spawn.launchAgent !== undefined
+      orcaBuiltLine: spawn.launchAgent !== undefined,
+      onLeadingControlByte: () =>
+        console.warn('[pty] Staged startup command starts with a control byte', { sessionId: id })
     })
     const notice = startupStagingFailureNotice(staging)
     if (notice) {
