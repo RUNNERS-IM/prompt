@@ -31,6 +31,7 @@ import { applyTerminalTheme } from './terminal-theme'
 import { attachWebglAddon, cancelWebglContextRecovery } from './webgl-recovery'
 import { afterWritesDrained, enqueueWrite, pumpWrites, resetWriteQueue } from './write-queue'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from '../../../../src/shared/terminal-scrollback-policy'
+import { DEFAULT_TERMINAL_LINE_HEIGHT } from '../../../../src/shared/terminal-line-height-settings'
 import { activateOrcaTerminalUnicodeProvider } from '../../../../src/shared/terminal-unicode-provider'
 
 function openTerminal(scope: TerminalDocumentScope, cols: number, rows: number) {
@@ -41,6 +42,7 @@ function openTerminal(scope: TerminalDocumentScope, cols: number, rows: number) 
     minimumContrastRatio: scope.terminalMinimumContrastRatio,
     fontFamily: scope.terminalFontFamily,
     fontSize: fontPxForScale(scope.currentTextScale),
+    lineHeight: DEFAULT_TERMINAL_LINE_HEIGHT,
     fontWeight: '300',
     fontWeightBold: '500',
     scrollback: DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT,

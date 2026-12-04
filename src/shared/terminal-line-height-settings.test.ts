@@ -6,11 +6,11 @@ import {
 
 describe('normalizeTerminalLineHeight', () => {
   it.each([
-    [undefined, MIN_TERMINAL_LINE_HEIGHT],
-    [Number.NaN, MIN_TERMINAL_LINE_HEIGHT],
+    [undefined, 1.3],
+    [Number.NaN, 1.3],
     [0.85, MIN_TERMINAL_LINE_HEIGHT],
     [1, 1],
-    [1.35, 1.35],
+    [1.5, 1.5],
     [3, 3],
     [4, 3]
   ])('normalizes %s to %s', (input, expected) => {
