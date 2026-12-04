@@ -1,8 +1,5 @@
-// Prompt 의 Windows 정식 판은 코드 서명 인증서 없이 낸다. 원래 설정(config/electron-builder.config.cjs)은
-// 서명 인증서 이름으로 publisherName 'Runners Co., Ltd' 를 넣고, 앱이 업데이트 파일의
-// 서명자를 확인하게(verifyUpdateCodeSignature 기본값 true) 둔다. 서명 없는 설치 파일로 그대로 내면
-// 설치된 앱이 다음 업데이트를 "서명이 다르다"며 거부한다.
-// 그래서 원래 설정을 그대로 불러와 Windows 의 이 두 가지만 끈다. upstream 을 병합해도 원래 파일과 충돌하지 않게 따로 둔다.
+// 정식 윈도 판에는 운영체제 인증서가 없다. 자동 업데이트는 앱 안의 공개 키로 별도로 검사한다.
+// 서명값이 들어간 업데이트 목록은 설치 파일을 만든 뒤 prompt-release.yml에서 쓴다.
 const base = require('../electron-builder.config.cjs')
 
 const { publisherName: _publisherName, ...signtoolOptions } = base.win?.signtoolOptions ?? {}

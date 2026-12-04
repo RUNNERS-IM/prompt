@@ -160,6 +160,7 @@ function installSpan(): CapturedSpan | undefined {
 async function reachDownloaded(): Promise<typeof UpdaterModule> {
   const mainWindow = updaterMainWindow(vi.fn())
   autoUpdaterMock.checkForUpdates.mockResolvedValue(undefined)
+  autoUpdaterMock.downloadUpdate.mockResolvedValue([])
   // Install the sink on the fresh tracer instance the updater will import.
   tracer = await import('./observability/tracer')
   tracer.setActiveSink(capturingSink())
@@ -173,7 +174,6 @@ async function reachDownloaded(): Promise<typeof UpdaterModule> {
   autoUpdaterMock.emit('checking-for-update')
   autoUpdaterMock.emit('update-available', { version: '1.4.163' })
   await vi.advanceTimersByTimeAsync(0)
-  autoUpdaterMock.downloadUpdate.mockResolvedValue([])
   updater.downloadUpdate()
   autoUpdaterMock.emit('update-downloaded', { version: '1.4.163' })
   expect(updater.getUpdateStatus().state).toBe('downloaded')
