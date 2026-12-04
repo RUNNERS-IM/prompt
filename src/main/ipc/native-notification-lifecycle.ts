@@ -14,7 +14,8 @@ export const activeNotificationsById = new Map<
 
 export function retainNotificationUntilRelease(
   notification: Notification,
-  onRelease?: () => void
+  onRelease?: () => void,
+  retainInNotificationCenter = false
 ): () => void {
   activeNotifications.add(notification)
   let released = false
@@ -37,7 +38,10 @@ export function retainNotificationUntilRelease(
 
   function onClose(details?: Electron.NotificationCloseEventParams): void {
     // Windows hides the banner before the notification leaves Action Center.
-    if (process.platform === 'win32' && details?.reason === 'timedOut') {
+    if (
+      (process.platform === 'win32' || retainInNotificationCenter) &&
+      details?.reason === 'timedOut'
+    ) {
       return
     }
     release()
@@ -54,7 +58,7 @@ export function retainNotificationUntilRelease(
         oldest[1]()
       }
     }
-  } else {
+  } else if (!retainInNotificationCenter) {
     releaseTimer = setTimeout(release, NOTIFICATION_RELEASE_FALLBACK_MS)
     if (typeof releaseTimer.unref === 'function') {
       releaseTimer.unref()

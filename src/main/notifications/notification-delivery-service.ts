@@ -27,6 +27,11 @@ export type NotificationDeliveryDependencies = {
     options: ReturnType<typeof buildNotificationOptions>,
     settings: NotificationSettings
   ) => NotificationDispatchResult | Promise<NotificationDispatchResult>
+  queueBlocked?: (
+    request: NotificationDispatchRequest & { paneKey: string },
+    options: ReturnType<typeof buildNotificationOptions>,
+    settings: NotificationSettings
+  ) => Promise<NotificationDispatchResult>
   platform: NodeJS.Platform
   now: () => number
   /** Called for each actual desktop banner or mobile alert. */
@@ -161,6 +166,18 @@ export function createNotificationDeliveryService(
 
       if (deps.platform !== 'darwin') {
         return deliverNativeAndRecord(request, notificationOptions, settings)
+      }
+      if (
+        deps.queueBlocked &&
+        request.source === 'agent-task-complete' &&
+        (request.agentState === 'blocked' || request.agentState === 'waiting') &&
+        request.paneKey
+      ) {
+        return deps.queueBlocked(
+          { ...request, paneKey: request.paneKey },
+          notificationOptions,
+          settings
+        )
       }
       // macOS swallows denied/undecided notifications; allow the renderer fallback instead.
       return deps.readAuthorizationStatus().then((authorization) => {

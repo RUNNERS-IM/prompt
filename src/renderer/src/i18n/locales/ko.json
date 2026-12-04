@@ -20160,6 +20160,9 @@
     }
   },
   "notifications": {
+    "blockedBatch": {
+      "title": "세션 {{count}}개가 답을 기다립니다"
+    },
     "agentStatus": {
       "needsInput": "입력 필요",
       "working": "작업 중",

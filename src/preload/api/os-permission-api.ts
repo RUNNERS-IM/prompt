@@ -30,6 +30,13 @@ export type NotificationsApi = {
     paneKeys?: string[],
     reads?: StructuredNotificationRead[]
   ) => Promise<NotificationDismissResult>
+  closeBlockedPanes: (paneKeys: string[]) => Promise<void>
+  settleBlockedTerminal: (id: string) => Promise<void>
+  settleBlockedPrompt: (
+    scope: AgentSessionExecutionLocation,
+    sessionId: string,
+    through: number
+  ) => Promise<void>
   /** The remote host owning this session reports no prompt pending; retires relayed prompt alerts. */
   settleStructuredPrompts: (
     scope: AgentSessionExecutionLocation,

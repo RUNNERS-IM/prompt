@@ -52,7 +52,7 @@ function StructuredAgentSessionOwnedAttention({
   const readFrontier = useRef<StructuredSubjectRead | undefined>(undefined)
   // Where the newest edge this tab was handed sits in the journal: what lit its row.
   const surfaced = useRef<AgentJournalCursor | undefined>(undefined)
-  // A remote prompt this desktop relayed to its phones, until the host says none is pending.
+  // Match a live settlement to the latest prompt that could be in Notification Center.
   const relayedPrompt = useRef<
     { scope: AgentSessionExecutionLocation; raisedAt: number } | undefined
   >(undefined)
@@ -147,11 +147,9 @@ function StructuredAgentSessionOwnedAttention({
         }
         if (edge.type === 'prompt') {
           if (edge.prompt.sessionId === tab.entityId) {
-            if (target.kind === 'environment') {
-              relayedPrompt.current = {
-                scope: edge.prompt.scope,
-                raisedAt: Math.max(edge.prompt.raisedAt, relayedPrompt.current?.raisedAt ?? 0)
-              }
+            relayedPrompt.current = {
+              scope: edge.prompt.scope,
+              raisedAt: Math.max(edge.prompt.raisedAt, relayedPrompt.current?.raisedAt ?? 0)
             }
             dispatchStructuredPromptAttention(tab, edge.prompt, target, () => {
               const read = readFrontier.current
@@ -170,9 +168,6 @@ function StructuredAgentSessionOwnedAttention({
     [feed, tab, target]
   )
   useEffect(() => {
-    if (target.kind !== 'environment') {
-      return undefined
-    }
     // Separate sockets: settle on a live row dated after the prompt; updatedAt only rises per epoch.
     const status = getStructuredAgentSessionStatusFeed(target)
     let settling = false
@@ -193,9 +188,12 @@ function StructuredAgentSessionOwnedAttention({
         return
       }
       settling = true
-      void Promise.resolve(
-        window.api?.notifications?.settleStructuredPrompts?.(owed.scope, tab.entityId)
-      )
+      void Promise.all([
+        window.api?.notifications?.settleBlockedPrompt?.(owed.scope, tab.entityId, owed.raisedAt),
+        target.kind === 'environment'
+          ? window.api?.notifications?.settleStructuredPrompts?.(owed.scope, tab.entityId)
+          : undefined
+      ])
         .then(
           () => {
             // A prompt relayed meanwhile keeps its own claim.

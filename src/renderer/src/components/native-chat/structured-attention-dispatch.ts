@@ -121,6 +121,7 @@ function dispatchStructuredAttention(
           isActiveWorktree: request.workspaceIsActive,
           ...(row?.agentType ? { agentType: row.agentType } : {}),
           agentState: news.agentState,
+          ...(edge.type === 'prompt' ? { blockedAt: edge.prompt.raisedAt } : {}),
           ...(news.outcome ? { agentTurnOutcome: news.outcome } : {}),
           ...(row?.prompt ? { agentPrompt: row.prompt } : {}),
           ...(row?.lastAssistantMessage
