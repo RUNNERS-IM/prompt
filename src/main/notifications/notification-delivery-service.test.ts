@@ -302,7 +302,7 @@ it("tells the phone which server and pane raised it, through the gateway's push"
   }
 })
 
-it('queues only macOS blocked desktop alerts after the existing cooldown and mobile fanout', async () => {
+it('delegates macOS blocked desktop deduplication after independent mobile fanout', async () => {
   const { deps, deliverNative, dispatchMobileNotification } = makeHarness(makeSettings())
   const queueBlocked = vi.fn().mockResolvedValue({ delivered: true })
   const service = createNotificationDeliveryService({ ...deps, platform: 'darwin', queueBlocked })
@@ -314,8 +314,9 @@ it('queues only macOS blocked desktop alerts after the existing cooldown and mob
   await service.dispatch(blocked)
   expect(queueBlocked).toHaveBeenCalledOnce()
   expect(dispatchMobileNotification).toHaveBeenCalledOnce()
-  expect(await service.dispatch(blocked)).toMatchObject({ reason: 'cooldown' })
+  await service.dispatch(blocked)
+  expect(dispatchMobileNotification).toHaveBeenCalledOnce()
   await service.dispatch(makeRequest({ attentionKey: 'completion', agentState: 'done' }))
   expect(deliverNative).toHaveBeenCalledOnce()
-  expect(queueBlocked).toHaveBeenCalledOnce()
+  expect(queueBlocked).toHaveBeenCalledTimes(2)
 })

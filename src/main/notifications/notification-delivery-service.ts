@@ -146,6 +146,21 @@ export function createNotificationDeliveryService(
         return { delivered: false, reason: 'suppressed-focus' }
       }
 
+      if (
+        deps.platform === 'darwin' &&
+        deps.isNotificationSupported() &&
+        deps.queueBlocked &&
+        request.source === 'agent-task-complete' &&
+        (request.agentState === 'blocked' || request.agentState === 'waiting') &&
+        request.paneKey
+      ) {
+        return deps.queueBlocked(
+          { ...request, paneKey: request.paneKey },
+          notificationOptions,
+          settings
+        )
+      }
+
       // Explicit Settings tests bypass burst deduplication.
       if (request.source !== 'test') {
         // Collapse unkeyed worktree events across sources; attention keys isolate their own repeats.
@@ -166,18 +181,6 @@ export function createNotificationDeliveryService(
 
       if (deps.platform !== 'darwin') {
         return deliverNativeAndRecord(request, notificationOptions, settings)
-      }
-      if (
-        deps.queueBlocked &&
-        request.source === 'agent-task-complete' &&
-        (request.agentState === 'blocked' || request.agentState === 'waiting') &&
-        request.paneKey
-      ) {
-        return deps.queueBlocked(
-          { ...request, paneKey: request.paneKey },
-          notificationOptions,
-          settings
-        )
       }
       // macOS swallows denied/undecided notifications; allow the renderer fallback instead.
       return deps.readAuthorizationStatus().then((authorization) => {

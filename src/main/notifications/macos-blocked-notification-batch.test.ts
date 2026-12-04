@@ -51,10 +51,10 @@ describe('macOS blocked session notifications', () => {
 
   it('coalesces three sessions at the first deadline and counts a repeat once', async () => {
     const batch = setup()
-    void batch.enqueue(request('처음'), options, settings)
+    void batch.enqueue({ ...request('처음'), agentPrompt: '같은 질문' }, options, settings)
     await vi.advanceTimersByTimeAsync(10_000)
     void batch.enqueue(request('둘째'), options, settings)
-    void batch.enqueue(request('처음', '반복'), options, settings)
+    void batch.enqueue({ ...request('처음', '반복'), agentPrompt: '같은 질문' }, options, settings)
     await vi.advanceTimersByTimeAsync(14_000)
     void batch.enqueue(request('셋째'), options, settings)
     await vi.advanceTimersByTimeAsync(6_000)
@@ -65,8 +65,6 @@ describe('macOS blocked session notifications', () => {
     })
     const { getClickTarget, id } = batch.show.mock.calls[0]![3]
     expect(getClickTarget()?.paneKey).toBe('처음')
-    batch.read(new Set(['처음']))
-    expect(getClickTarget()?.paneKey).toBe('처음')
     batch.read(new Set(['반복']))
     expect(getClickTarget()?.paneKey).toBe('둘째')
     batch.closePanes(['둘째'])
@@ -76,6 +74,28 @@ describe('macOS blocked session notifications', () => {
     expect(batch.remove).toHaveBeenCalledWith(id)
     expect(getClickTarget()).toBeUndefined()
     expect(batch.show).toHaveBeenCalledOnce()
+  })
+
+  it('keeps a dismissed notification quiet until the same block is processed', async () => {
+    const batch = setup()
+    const first = { ...request('세션', 'first'), agentToolName: 'tool', agentToolInput: 'first' }
+    void batch.enqueue(first, options, settings)
+    await vi.advanceTimersByTimeAsync(30_000)
+    batch.show.mock.calls[0]![3].onClose()
+    await expect(
+      batch.enqueue({ ...first, notificationId: 'repeat' }, options, settings)
+    ).resolves.toMatchObject({ reason: 'batched' })
+    void batch.enqueue(
+      { ...first, notificationId: 'other', agentToolInput: 'different' },
+      options,
+      settings
+    )
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(batch.show).toHaveBeenCalledTimes(2)
+    batch.read(new Set(['repeat']))
+    void batch.enqueue({ ...first, notificationId: 'new' }, options, settings)
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(batch.show).toHaveBeenCalledTimes(3)
   })
 
   it('starts a separate batch at exactly 30 seconds and ignores retired pending entries', async () => {
