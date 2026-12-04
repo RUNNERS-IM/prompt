@@ -1,3 +1,5 @@
+import { structuredWorkerTerminalRefusal } from '../../structured-worker-terminal-refusal'
+import { recognizeAgentProcess } from '../../../../shared/agent-process-recognition'
 import { OrcaRuntimeWithVisibleSnapshotPreview } from './terminal-visible-state'
 import type { TerminalOscLinkRange } from '../../../../shared/terminal-osc-link-ranges'
 import { parseTerminalKittyKeyboardFlags } from '../../../../shared/terminal-kitty-keyboard-flags'
@@ -101,6 +103,32 @@ export abstract class OrcaRuntimeWithSerializeHeadlessTerminalBuffer extends Orc
       return null
     }
     return { ptyId: leaf.ptyId }
+  }
+
+  async assertLiveForegroundInputAgent(handle: string, expectedPtyId?: string): Promise<void> {
+    const controller = this.ptyController
+    const ptyId = this.resolveLiveLeafForHandle(handle)?.ptyId
+    if (!ptyId) {
+      const refusal = structuredWorkerTerminalRefusal(handle, this._orchestrationDb)
+      if ('code' in refusal) {
+        throw refusal
+      }
+    }
+    if (!ptyId || (expectedPtyId && ptyId !== expectedPtyId) || !controller?.inspectProcess) {
+      throw new Error('agent_not_running')
+    }
+    const generation = this.getPtyLifecycleGeneration(ptyId)
+    const inspection = await controller
+      .inspectProcess(ptyId, { freshInputAgent: true })
+      .catch(() => null)
+    if (
+      !recognizeAgentProcess(inspection?.freshInputAgent ?? null) ||
+      this.ptyController !== controller ||
+      this.getPtyLifecycleGeneration(ptyId) !== generation ||
+      this.resolveLiveLeafForHandle(handle)?.ptyId !== ptyId
+    ) {
+      throw new Error('agent_not_running')
+    }
   }
 
   // Concrete-PTY handles cannot adopt later pane occupants; only pre-spawn handles may bind their first PTY (#7718).

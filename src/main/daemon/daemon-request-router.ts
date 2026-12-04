@@ -127,6 +127,7 @@ export class DaemonRequestRouter {
           ...(request.payload.expectedIncarnationId
             ? { expectedIncarnationId: request.payload.expectedIncarnationId }
             : {}),
+          ...(request.payload.freshInputAgent === true ? { freshInputAgent: true as const } : {}),
           ...(request.payload.steadyState === true ? { steadyState: true } : {}),
           ...(request.payload.ignoreDetached === true ? { ignoreDetached: true } : {})
         }

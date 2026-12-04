@@ -16,6 +16,7 @@ export type ClientOnlyUnverifiableInspection = {
   hasChildProcesses: false
   verdict: 'unverifiable'
   reason: string
+  freshInputAgent?: never
   foregroundProcessEvidence?: never
   childProcessEvidence?: never
   authorityGeneration?: never
@@ -30,6 +31,7 @@ export type HostProcessInspection = {
   foregroundProcess: string | null
   hasChildProcesses: boolean
   /** Optional on old hosts; the renderer treats an omitted field as old-host unverifiable. */
+  freshInputAgent?: string | null
   foregroundProcessEvidence?: RemoteForegroundEvidence
   /** Absent on hosts that predate the member, and on answers the host did not pay to observe. */
   childProcessEvidence?: PtyChildProcessVerdict

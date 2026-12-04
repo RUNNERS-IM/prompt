@@ -19,6 +19,7 @@ type CompletionSensitivePtyProvider = IPtyProvider & {
 export type PtyProcessInspectionOptions = {
   expectedIncarnationId?: PtyIncarnationId
   scanChildProcesses?: boolean
+  freshInputAgent?: true
   /** Adoption only: ignore members outside both shell ancestry and console; close still reaches the whole job. */
   ignoreDetached?: boolean
   /** Name-only cadence polls may use cheap captures and omit evidence; evidence consumers must never set this. */

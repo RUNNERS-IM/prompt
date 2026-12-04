@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -56,6 +56,48 @@ describe('sendToHost', () => {
     await expect(
       sendToHost(flags([['ssh-host', 'm2-pro-1']]), '/tmp', async () => reply)
     ).rejects.toThrow('No session matches "x".')
+  })
+
+  it('preserves a rejected remote CLI reply and removes the uploaded attachment', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'prompt-guard-attach-'))
+    const file = join(dir, 'example.png')
+    writeFileSync(file, 'x')
+    try {
+      const run = vi
+        .fn<CommandRunner>()
+        .mockResolvedValueOnce('')
+        .mockResolvedValueOnce('')
+        .mockRejectedValueOnce(
+          Object.assign(new Error('ssh exited 1'), {
+            stdout: JSON.stringify({
+              ok: false,
+              error: {
+                code: 'agent_not_running',
+                message: '받는 에이전트를 확인하지 못했습니다.'
+              }
+            })
+          })
+        )
+        .mockResolvedValueOnce('removed')
+      await expect(
+        sendToHost(
+          flags([
+            ['ssh-host', 'm2-pro-1'],
+            ['attach', file]
+          ]),
+          dir,
+          run
+        )
+      ).rejects.toMatchObject({
+        code: 'agent_not_running',
+        message: '받는 에이전트를 확인하지 못했습니다.'
+      })
+      expect(run.mock.calls[3]?.[1].at(-1)).toMatch(
+        /^rm -f -- ~\/prompt-inbox\/example-[0-9a-f]{6}\.png && printf removed$/
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('does not call an unreadable reply a success', async () => {
