@@ -23304,6 +23304,12 @@
       "restartSession": "Opnieuw starten",
       "resumeFailed": "Kan deze sessie niet opnieuw openen",
       "retryResume": "Opnieuw proberen",
+      "resumeFailedReason": {
+        "launchCommandError": "Startopdracht mislukt",
+        "conversationMissing": "Gesprek niet gevonden",
+        "agentExited": "Direct na het starten afgesloten",
+        "didNotStart": "Niet binnen 45 seconden gestart"
+      },
       "resumedInTabFolder": "[Prompt] Gaat verder in deze map, niet in {{folder}} waar het laatst draaide",
       "interruptedByUser": "Onderbroken door gebruiker",
       "interrupted": "Onderbroken",

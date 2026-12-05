@@ -23695,6 +23695,12 @@
       "restartSession": "Riavvia",
       "resumeFailed": "Impossibile riaprire questa sessione",
       "retryResume": "Riprova",
+      "resumeFailedReason": {
+        "launchCommandError": "Comando di avvio non riuscito",
+        "conversationMissing": "Conversazione non trovata",
+        "agentExited": "Chiuso subito dopo l'avvio",
+        "didNotStart": "Non avviato entro 45 secondi"
+      },
       "resumedInTabFolder": "[Prompt] Si continua in questa cartella, non in {{folder}} dove era in esecuzione",
       "interruptedByUser": "Interrotto dall’utente",
       "interrupted": "Interrotto",

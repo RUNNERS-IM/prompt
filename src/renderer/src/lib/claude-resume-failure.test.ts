@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { inspect, toastError, state } = vi.hoisted(() => ({
+const { inspect, toastError, state, readScreen, findTerminal } = vi.hoisted(() => ({
   inspect: vi.fn(),
   toastError: vi.fn(),
+  readScreen: vi.fn(),
+  findTerminal: vi.fn(),
   state: {
     terminalLayoutsByTabId: { tab: { ptyIdsByLeafId: { leaf: 'pty' } } },
-    tabsByWorktree: {},
+    tabsByWorktree: {} as Record<string, { id: string; title: string }[]>,
     queuePaneAccountRestarts: vi.fn()
   }
 }))
@@ -19,6 +21,14 @@ vi.mock('@/store', () => ({ useAppStore: { getState: () => state } }))
 vi.mock('@/runtime/runtime-terminal-inspection', () => ({
   inspectRuntimeTerminalProcess: inspect
 }))
+vi.mock('@/runtime/runtime-rpc-client', () => ({ callRuntimeRpc: readScreen }))
+vi.mock('@/runtime/runtime-client-target', () => ({
+  runtimeTargetForOwnerEnvironment: () => ({ kind: 'local' })
+}))
+vi.mock('@/lib/worktree-runtime-owner', () => ({
+  runtimeEnvironmentIdOrLocalUnlessTwin: () => null
+}))
+vi.mock('./active-agent-note-target', () => ({ findActiveRuntimeTerminal: findTerminal }))
 
 import {
   getClaudeResumeFailures,
@@ -114,6 +124,32 @@ describe('watchClaudeResumeStart', () => {
     await vi.advanceTimersByTimeAsync(10_000)
     expect(getClaudeResumeFailures()).toHaveLength(1)
     expect(isClaudeResumeStartPending('tab', 'leaf')).toBe(false)
+  })
+
+  it('names a shell that could not run the launch command', async () => {
+    state.tabsByWorktree = { wt: [{ id: 'tab', title: 'Claude' }] }
+    findTerminal.mockResolvedValue({ handle: 'term_1' })
+    readScreen.mockResolvedValue({
+      terminal: {
+        tail: ['/tmp/prompt-launch-1.sh:2: command not found: \u0015claude', 'runners@mac sense %']
+      }
+    })
+    foregroundSequence(['zsh'])
+    watchClaudeResumeStart(pane)
+    await vi.advanceTimersByTimeAsync(50_000)
+    expect(getClaudeResumeFailures()[0]?.reason).toBe('launch-command-error')
+    expect(recordAgentResume).toHaveBeenLastCalledWith(
+      expect.objectContaining({ stage: 'resume-failed', reason: 'launch-command-error' })
+    )
+    expect(toastError.mock.calls[0]?.[1]?.description).toBe('Claude · Launch command failed')
+    state.tabsByWorktree = {}
+  })
+
+  it('falls back to whether Claude appeared when the screen cannot be read', async () => {
+    foregroundSequence(['zsh', 'claude', 'zsh'])
+    watchClaudeResumeStart(pane)
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(getClaudeResumeFailures()[0]?.reason).toBe('agent-exited')
   })
 
   it('retries with the startup that failed', async () => {

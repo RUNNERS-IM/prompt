@@ -22913,6 +22913,12 @@
       "restartSession": "Khởi động lại",
       "resumeFailed": "Không thể mở lại phiên này",
       "retryResume": "Thử lại",
+      "resumeFailedReason": {
+        "launchCommandError": "Lệnh khởi động bị lỗi",
+        "conversationMissing": "Không tìm thấy cuộc trò chuyện",
+        "agentExited": "Thoát ngay sau khi khởi động",
+        "didNotStart": "Không khởi động trong 45 giây"
+      },
       "resumedInTabFolder": "[Prompt] Tiếp tục trong thư mục này, không phải {{folder}} nơi chạy lần trước",
       "interruptedByUser": "Người dùng đã dừng",
       "interrupted": "Bị gián đoạn",

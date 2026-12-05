@@ -329,6 +329,12 @@
       "restartSession": "Redémarrer",
       "resumeFailed": "Impossible de rouvrir cette session",
       "retryResume": "Réessayer",
+      "resumeFailedReason": {
+        "launchCommandError": "La commande de lancement a échoué",
+        "conversationMissing": "Conversation introuvable",
+        "agentExited": "Fermé juste après le démarrage",
+        "didNotStart": "N'a pas démarré en 45 secondes"
+      },
       "resumedInTabFolder": "[Prompt] Reprise dans ce dossier, et non dans {{folder}} où la session tournait",
       "interruptedByUser": "Interrompu par l’utilisateur",
       "interrupted": "Interrompu",

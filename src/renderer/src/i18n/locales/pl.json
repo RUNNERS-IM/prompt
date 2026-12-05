@@ -24086,6 +24086,12 @@
       "restartSession": "Uruchom ponownie",
       "resumeFailed": "Nie udało się ponownie otworzyć tej sesji",
       "retryResume": "Spróbuj ponownie",
+      "resumeFailedReason": {
+        "launchCommandError": "Polecenie uruchomienia nie powiodło się",
+        "conversationMissing": "Nie znaleziono rozmowy",
+        "agentExited": "Zamknięto zaraz po uruchomieniu",
+        "didNotStart": "Nie uruchomiono w ciągu 45 sekund"
+      },
       "resumedInTabFolder": "[Prompt] Kontynuacja w tym folderze, a nie w {{folder}}, gdzie działało ostatnio",
       "interruptedByUser": "Przerwane przez użytkownika",
       "interrupted": "Przerwane",

@@ -24868,6 +24868,12 @@
       "restartSession": "إعادة التشغيل",
       "resumeFailed": "تعذّرت إعادة فتح هذه الجلسة",
       "retryResume": "إعادة المحاولة",
+      "resumeFailedReason": {
+        "launchCommandError": "تعذّر تشغيل أمر البدء",
+        "conversationMissing": "لم يتم العثور على المحادثة",
+        "agentExited": "أُغلق فور بدء التشغيل",
+        "didNotStart": "لم يبدأ خلال 45 ثانية"
+      },
       "resumedInTabFolder": "[Prompt] المتابعة في هذا المجلد، وليس في {{folder}} حيث كانت تعمل آخر مرة",
       "interruptedByUser": "أوقفه المستخدم",
       "interrupted": "تمت المقاطعة",

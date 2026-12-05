@@ -11,6 +11,15 @@ import { isExpectedAgentProcess } from '../../../shared/agent-process-recognitio
 import { isShellProcess } from '../../../shared/shell-process-detection'
 import { TUI_AGENT_CONFIG } from '../../../shared/tui-agent-config'
 import type { AgentResumeDiagnosticStage } from '../../../shared/agent-resume-diagnostics'
+import {
+  classifyAgentResumeFailure,
+  type AgentResumeFailureReason
+} from '../../../shared/agent-resume-failure-reason'
+import type { RuntimeTerminalRead } from '../../../shared/runtime-types'
+import { callRuntimeRpc } from '@/runtime/runtime-rpc-client'
+import { runtimeTargetForOwnerEnvironment } from '@/runtime/runtime-client-target'
+import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/worktree-runtime-owner'
+import { findActiveRuntimeTerminal } from './active-agent-note-target'
 import type { AgentAccountRestartStartup } from './agent-account-restart-startup'
 
 export type ClaudeResumeFailure = {
@@ -19,6 +28,7 @@ export type ClaudeResumeFailure = {
   ptyId: string
   startup: AgentAccountRestartStartup
   failedAt: number
+  reason?: AgentResumeFailureReason
 }
 
 const POLL_INTERVAL_MS = 1000
@@ -26,6 +36,8 @@ const RUNNING_POLLS_TO_CONFIRM = 5
 // One empty read can span a process handoff.
 const SHELL_POLLS_TO_CONFIRM = 2
 const START_DEADLINE_MS = 45_000
+const SCREEN_LINES = 12
+const SCREEN_READ_TIMEOUT_MS = 3_000
 
 let failures: readonly ClaudeResumeFailure[] = []
 const listeners = new Set<() => void>()
@@ -76,14 +88,16 @@ function boundPtyId(pane: Pick<ClaudeResumeFailure, 'tabId' | 'leafId'>): string
 function recordResumeDiagnostic(
   stage: AgentResumeDiagnosticStage,
   startedAt: number,
-  agent: AgentAccountRestartStartup['launchAgent']
+  agent: AgentAccountRestartStartup['launchAgent'],
+  reason?: AgentResumeFailureReason
 ): void {
   try {
     void window.api?.diagnostics
       ?.recordAgentResume?.({
         stage,
         agent,
-        elapsedMs: Date.now() - startedAt
+        elapsedMs: Date.now() - startedAt,
+        ...(reason ? { reason } : {})
       })
       ?.catch(() => {})
   } catch {
@@ -91,7 +105,7 @@ function recordResumeDiagnostic(
   }
 }
 
-type ResumeOutcome = 'running' | 'failed' | 'unknown'
+type ResumeOutcome = { kind: 'running' | 'failed' | 'unknown'; agentSeen: boolean }
 
 /** Why the shell decides: a resume that can't find its conversation prints an error and returns to the prompt. */
 async function readResumeOutcome(
@@ -105,7 +119,7 @@ async function readResumeOutcome(
     await new Promise((resolve) => window.setTimeout(resolve, POLL_INTERVAL_MS))
     const bound = boundPtyId(pane)
     if (bound !== undefined && bound !== pane.ptyId) {
-      return 'unknown'
+      return { kind: 'unknown', agentSeen: runningPolls > 0 }
     }
     const inspection = await inspectRuntimeTerminalProcess(pane.ptyId).catch(() => null)
     atShell = inspection !== null && showsBareShell(inspection)
@@ -119,16 +133,16 @@ async function readResumeOutcome(
       runningPolls += 1
       shellPolls = 0
       if (runningPolls >= RUNNING_POLLS_TO_CONFIRM) {
-        return 'running'
+        return { kind: 'running', agentSeen: true }
       }
       continue
     }
     shellPolls = atShell ? shellPolls + 1 : 0
     if (runningPolls > 0 && shellPolls >= SHELL_POLLS_TO_CONFIRM) {
-      return 'failed'
+      return { kind: 'failed', agentSeen: true }
     }
   }
-  return atShell ? 'failed' : 'unknown'
+  return { kind: atShell ? 'failed' : 'unknown', agentSeen: runningPolls > 0 }
 }
 
 /** Why evidence too: a host that verified its table reports a bare shell as no process at all. */
@@ -136,6 +150,73 @@ function showsBareShell(inspection: RuntimeTerminalProcessInspection): boolean {
   return inspection.foregroundProcess
     ? isShellProcess(inspection.foregroundProcess)
     : inspection.foregroundProcessEvidence?.verdict === 'live'
+}
+
+function worktreeIdOfTab(tabId: string): string | undefined {
+  for (const [worktreeId, tabs] of Object.entries(useAppStore.getState().tabsByWorktree)) {
+    if (tabs.some((tab) => tab.id === tabId)) {
+      return worktreeId
+    }
+  }
+  return undefined
+}
+
+/** 실패한 탭 화면의 끝 몇 줄. 읽지 못하면 null 이고, 그때 까닭은 에이전트가 떴었는지로만 정한다. */
+async function readFailedPaneScreen(
+  pane: Pick<ClaudeResumeFailure, 'tabId' | 'leafId'>
+): Promise<string[] | null> {
+  try {
+    const worktreeId = worktreeIdOfTab(pane.tabId)
+    if (!worktreeId) {
+      return null
+    }
+    const runtimeTarget = runtimeTargetForOwnerEnvironment(
+      runtimeEnvironmentIdOrLocalUnlessTwin(useAppStore.getState(), worktreeId)
+    )
+    const terminal = await findActiveRuntimeTerminal(
+      runtimeTarget,
+      worktreeId,
+      { tabId: pane.tabId, leafId: pane.leafId },
+      SCREEN_READ_TIMEOUT_MS
+    )
+    if (!terminal) {
+      return null
+    }
+    const { terminal: screen } = await callRuntimeRpc<{ terminal: RuntimeTerminalRead }>(
+      runtimeTarget,
+      'terminal.read',
+      { terminal: terminal.handle, screen: true, limit: SCREEN_LINES },
+      { timeoutMs: SCREEN_READ_TIMEOUT_MS }
+    )
+    return screen.tail
+  } catch {
+    return null
+  }
+}
+
+export function claudeResumeFailureReasonLabel(reason: AgentResumeFailureReason): string {
+  switch (reason) {
+    case 'launch-command-error':
+      return translate(
+        'prompt.sessionRow.resumeFailedReason.launchCommandError',
+        'Launch command failed'
+      )
+    case 'conversation-missing':
+      return translate(
+        'prompt.sessionRow.resumeFailedReason.conversationMissing',
+        'Conversation not found'
+      )
+    case 'agent-exited':
+      return translate(
+        'prompt.sessionRow.resumeFailedReason.agentExited',
+        'Quit right after starting'
+      )
+    case 'did-not-start':
+      return translate(
+        'prompt.sessionRow.resumeFailedReason.didNotStart',
+        "Didn't start within 45 seconds"
+      )
+  }
 }
 
 function tabTitle(tabId: string): string | undefined {
@@ -156,7 +237,10 @@ function reportFailure(failure: ClaudeResumeFailure): void {
   publish([...failures.filter((other) => other.ptyId !== failure.ptyId), failure])
   toast.error(translate('prompt.sessionRow.resumeFailed', "Couldn't reopen this session"), {
     id: toastId(failure.ptyId),
-    description: tabTitle(failure.tabId),
+    description:
+      [tabTitle(failure.tabId), failure.reason && claudeResumeFailureReasonLabel(failure.reason)]
+        .filter(Boolean)
+        .join(' · ') || undefined,
     classNames: INLINE_ACTION_CLASS_NAMES,
     action: {
       label: translate('prompt.sessionRow.retryResume', 'Try again'),
@@ -176,15 +260,23 @@ export function watchClaudeResumeStart(
   watching.add(key)
   notify()
   void readResumeOutcome(pane)
-    .then((outcome) => {
-      if (outcome === 'failed' && boundPtyId(pane) === pane.ptyId) {
+    .then(async (outcome) => {
+      if (outcome.kind === 'failed' && boundPtyId(pane) === pane.ptyId) {
+        const reason = classifyAgentResumeFailure(
+          await readFailedPaneScreen(pane),
+          outcome.agentSeen
+        )
+        if (boundPtyId(pane) !== pane.ptyId) {
+          return
+        }
         recordResumeDiagnostic(
           wasAutoRetry ? 'auto-retry-failed' : 'resume-failed',
           startedAt,
-          pane.startup.launchAgent
+          pane.startup.launchAgent,
+          reason
         )
-        reportFailure({ ...pane, failedAt: Date.now() })
-      } else if (outcome === 'running' && wasAutoRetry) {
+        reportFailure({ ...pane, failedAt: Date.now(), reason })
+      } else if (outcome.kind === 'running' && wasAutoRetry) {
         recordResumeDiagnostic('auto-retry-recovered', startedAt, pane.startup.launchAgent)
       }
     })
@@ -206,7 +298,7 @@ export function watchBareShellClaudeRestore(
   const startedAt = Date.now()
   void readResumeOutcome(pane).then((outcome) => {
     // 셸에 머문 경우만 다시 연다. 사용자가 직접 Claude 나 다른 프로그램을 켰으면 손대지 않는다.
-    if (outcome !== 'failed' || boundPtyId(pane) !== pane.ptyId) {
+    if (outcome.kind !== 'failed' || boundPtyId(pane) !== pane.ptyId) {
       return
     }
     recordResumeDiagnostic('bare-shell-auto-retry', startedAt, pane.startup.launchAgent)

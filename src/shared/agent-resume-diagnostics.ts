@@ -1,3 +1,8 @@
+import {
+  isAgentResumeFailureReason,
+  type AgentResumeFailureReason
+} from './agent-resume-failure-reason'
+
 // 재부팅 · 다시 붙기 뒤 Claude 대화를 다시 열지 못한 일을 이 맥 진단 기록(logs/main.trace.ndjson)에 남길 때 쓰는 모양.
 // 대화 id · 폴더 경로 · 명령은 싣지 않는다. 어느 단계에서 얼마 만에 어떻게 끝났는지만 남긴다.
 
@@ -19,6 +24,8 @@ export type AgentResumeDiagnostic = {
   agent: 'claude' | 'codex'
   /** 감시를 시작한 뒤 결과가 날 때까지 걸린 시간. */
   elapsedMs: number
+  /** 실패한 단계에서만: 화면 끝 글로 가른 까닭. */
+  reason?: AgentResumeFailureReason
 }
 
 const MAX_ELAPSED_MS = 10 * 60 * 1000
@@ -28,7 +35,7 @@ export function parseAgentResumeDiagnostic(value: unknown): AgentResumeDiagnosti
   if (!value || typeof value !== 'object') {
     return null
   }
-  const { stage, agent, elapsedMs } = value as Record<string, unknown>
+  const { stage, agent, elapsedMs, reason } = value as Record<string, unknown>
   if (
     typeof stage !== 'string' ||
     !(AGENT_RESUME_DIAGNOSTIC_STAGES as readonly string[]).includes(stage) ||
@@ -41,6 +48,7 @@ export function parseAgentResumeDiagnostic(value: unknown): AgentResumeDiagnosti
   return {
     stage: stage as AgentResumeDiagnosticStage,
     agent,
-    elapsedMs: Math.max(0, Math.min(MAX_ELAPSED_MS, Math.round(elapsedMs)))
+    elapsedMs: Math.max(0, Math.min(MAX_ELAPSED_MS, Math.round(elapsedMs))),
+    ...(isAgentResumeFailureReason(reason) ? { reason } : {})
   }
 }

@@ -329,6 +329,12 @@
       "restartSession": "Reiniciar",
       "resumeFailed": "No se pudo reabrir esta sesión",
       "retryResume": "Reintentar",
+      "resumeFailedReason": {
+        "launchCommandError": "Falló el comando de inicio",
+        "conversationMissing": "No se encontró la conversación",
+        "agentExited": "Se cerró justo después de iniciar",
+        "didNotStart": "No se inició en 45 segundos"
+      },
       "resumedInTabFolder": "[Prompt] Continúa en esta carpeta, no en {{folder}}, donde se ejecutó por última vez",
       "interruptedByUser": "Interrumpido por el usuario",
       "interrupted": "Interrumpido",

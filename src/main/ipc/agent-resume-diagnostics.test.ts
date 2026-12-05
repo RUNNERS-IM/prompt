@@ -34,6 +34,14 @@ describe('parseAgentResumeDiagnostic', () => {
     ).toBe(600_000)
   })
 
+  it('keeps a known failure reason and drops an unknown one', () => {
+    const base = { stage: 'resume-failed', agent: 'claude', elapsedMs: 1 }
+    expect(parseAgentResumeDiagnostic({ ...base, reason: 'launch-command-error' })?.reason).toBe(
+      'launch-command-error'
+    )
+    expect(parseAgentResumeDiagnostic({ ...base, reason: '/Users/me' })).toEqual(base)
+  })
+
   it('rejects unknown shapes', () => {
     expect(parseAgentResumeDiagnostic(null)).toBeNull()
     expect(

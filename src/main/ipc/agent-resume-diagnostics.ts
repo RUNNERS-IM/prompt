@@ -16,7 +16,8 @@ export function recordAgentResumeDiagnostic(value: unknown): boolean {
     attributes: {
       stage: diagnostic.stage,
       agent: diagnostic.agent,
-      elapsedMs: diagnostic.elapsedMs
+      elapsedMs: diagnostic.elapsedMs,
+      ...(diagnostic.reason ? { reason: diagnostic.reason } : {})
     }
   })
   if (diagnostic.stage === 'auto-retry-recovered') {
