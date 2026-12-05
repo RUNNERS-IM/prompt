@@ -248,7 +248,13 @@ export class DaemonPtyRouter implements IPtyProvider {
     id: string,
     options?: Parameters<DaemonPtyAdapter['inspectProcess']>[1]
   ): Promise<PtyProcessInspection> {
-    return this.adapterForInspection(id).inspectProcess(id, options)
+    // 창이 아직 다시 붙지 않은 세션은 어느 adapter 의 hasPty 에도 없다. 글 쓰기와 같은 adapter 에 묻는다.
+    const adapter = options?.includeUnattached
+      ? (this.sessionAdapters.get(id) ??
+        this.allAdapters().find((candidate) => candidate.hasPty(id)) ??
+        this.adapterFor(id))
+      : this.adapterForInspection(id)
+    return adapter.inspectProcess(id, options)
   }
 
   async confirmForegroundProcess(id: string): Promise<string | null> {
