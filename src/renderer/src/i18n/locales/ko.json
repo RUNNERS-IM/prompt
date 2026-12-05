@@ -22957,6 +22957,12 @@
       "restartSession": "재시작",
       "resumeFailed": "세션을 다시 열지 못함",
       "retryResume": "다시 시도",
+      "resumeFailedReason": {
+        "launchCommandError": "시작 명령 오류",
+        "conversationMissing": "대화 기록을 찾지 못함",
+        "agentExited": "시작 직후 꺼짐",
+        "didNotStart": "45초 안에 시작되지 않음"
+      },
       "resumedInTabFolder": "[Prompt] 일하던 폴더({{folder}})가 아니라 이 폴더에서 이어 갑니다",
       "interruptedByUser": "사용자가 멈춤",
       "interrupted": "중단됨",

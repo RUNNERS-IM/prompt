@@ -322,6 +322,12 @@
       "restartSession": "重新啟動",
       "resumeFailed": "無法重新開啟此工作階段",
       "retryResume": "重試",
+      "resumeFailedReason": {
+        "launchCommandError": "啟動指令失敗",
+        "conversationMissing": "找不到對話",
+        "agentExited": "啟動後立即結束",
+        "didNotStart": "45 秒內未啟動"
+      },
       "resumedInTabFolder": "[Prompt] 在此資料夾中繼續，而不是上次執行的 {{folder}}",
       "interruptedByUser": "已被使用者中斷",
       "interrupted": "已中斷",

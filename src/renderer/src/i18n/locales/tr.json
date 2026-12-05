@@ -326,6 +326,12 @@
       "restartSession": "Yeniden başlat",
       "resumeFailed": "Bu oturum yeniden açılamadı",
       "retryResume": "Yeniden dene",
+      "resumeFailedReason": {
+        "launchCommandError": "Başlatma komutu başarısız oldu",
+        "conversationMissing": "Konuşma bulunamadı",
+        "agentExited": "Başladıktan hemen sonra kapandı",
+        "didNotStart": "45 saniye içinde başlamadı"
+      },
       "resumedInTabFolder": "[Prompt] En son çalıştığı {{folder}} yerine bu klasörde devam ediliyor",
       "interruptedByUser": "Kullanıcı tarafından durduruldu",
       "interrupted": "Durduruldu",

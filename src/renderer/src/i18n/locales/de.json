@@ -326,6 +326,12 @@
       "restartSession": "Neu starten",
       "resumeFailed": "Sitzung konnte nicht wieder geöffnet werden",
       "retryResume": "Erneut versuchen",
+      "resumeFailedReason": {
+        "launchCommandError": "Startbefehl fehlgeschlagen",
+        "conversationMissing": "Unterhaltung nicht gefunden",
+        "agentExited": "Direkt nach dem Start beendet",
+        "didNotStart": "Nicht innerhalb von 45 Sekunden gestartet"
+      },
       "resumedInTabFolder": "[Prompt] Wird in diesem Ordner fortgesetzt, nicht in {{folder}}, wo zuletzt gearbeitet wurde",
       "interruptedByUser": "Vom Benutzer unterbrochen",
       "interrupted": "Unterbrochen",

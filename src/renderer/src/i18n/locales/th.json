@@ -22913,6 +22913,12 @@
       "restartSession": "เริ่มใหม่",
       "resumeFailed": "เปิดเซสชันนี้อีกครั้งไม่ได้",
       "retryResume": "ลองอีกครั้ง",
+      "resumeFailedReason": {
+        "launchCommandError": "คำสั่งเริ่มทำงานล้มเหลว",
+        "conversationMissing": "ไม่พบบทสนทนา",
+        "agentExited": "ปิดทันทีหลังเริ่มทำงาน",
+        "didNotStart": "ไม่เริ่มทำงานภายใน 45 วินาที"
+      },
       "resumedInTabFolder": "[Prompt] ทำต่อในโฟลเดอร์นี้ ไม่ใช่ {{folder}} ที่ทำงานครั้งล่าสุด",
       "interruptedByUser": "ผู้ใช้หยุดไว้",
       "interrupted": "ถูกขัดจังหวะ",

@@ -1,6 +1,7 @@
 import React, { useSyncExternalStore } from 'react'
 import { translate } from '@/i18n/i18n'
 import {
+  claudeResumeFailureReasonLabel,
   getClaudeResumeFailures,
   retryClaudeResume,
   subscribeClaudeResumeFailures
@@ -43,7 +44,10 @@ export function ClaudeResumeFailedLine({
   return (
     <SessionRowNoticeLine
       tone="error"
-      message={translate('prompt.sessionRow.resumeFailed', "Couldn't reopen this session")}
+      message={[
+        translate('prompt.sessionRow.resumeFailed', "Couldn't reopen this session"),
+        ...(failure.reason ? [claudeResumeFailureReasonLabel(failure.reason)] : [])
+      ].join(' · ')}
       actionLabel={translate('prompt.sessionRow.retryResume', 'Try again')}
       onAction={() => retryClaudeResume(failure.ptyId)}
     />

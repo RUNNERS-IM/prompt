@@ -73,9 +73,8 @@ function handleTerminalFileLink(
   target: typeof deps & { runtimeEnvironmentId?: string; sourceTabId?: string },
   actionContext: ReturnType<typeof context>
 ): boolean {
-  actionContext.recordActions(
-    buildFileLinkActions(filePath, line, column, target, actionContext.sourceOwner)
-  )
+  const record = actionContext.recordActions as unknown as (actions: unknown) => void
+  record(buildFileLinkActions(filePath, line, column, target, actionContext.sourceOwner))
   return true
 }
 

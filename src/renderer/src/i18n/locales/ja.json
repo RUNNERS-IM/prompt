@@ -322,6 +322,12 @@
       "restartSession": "再起動",
       "resumeFailed": "セッションを再度開けませんでした",
       "retryResume": "再試行",
+      "resumeFailedReason": {
+        "launchCommandError": "起動コマンドが失敗しました",
+        "conversationMissing": "会話が見つかりません",
+        "agentExited": "起動直後に終了しました",
+        "didNotStart": "45秒以内に起動しませんでした"
+      },
       "resumedInTabFolder": "[Prompt] 前回の作業フォルダ（{{folder}}）ではなく、このフォルダで続けます",
       "interruptedByUser": "ユーザーが中断",
       "interrupted": "中断",

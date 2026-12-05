@@ -22913,6 +22913,12 @@
       "restartSession": "Mulai ulang",
       "resumeFailed": "Tidak dapat membuka kembali sesi ini",
       "retryResume": "Coba lagi",
+      "resumeFailedReason": {
+        "launchCommandError": "Perintah mulai gagal",
+        "conversationMissing": "Percakapan tidak ditemukan",
+        "agentExited": "Keluar tepat setelah dimulai",
+        "didNotStart": "Tidak dimulai dalam 45 detik"
+      },
       "resumedInTabFolder": "[Prompt] Melanjutkan di folder ini, bukan di {{folder}} tempat terakhir berjalan",
       "interruptedByUser": "Dihentikan oleh pengguna",
       "interrupted": "Terhenti",

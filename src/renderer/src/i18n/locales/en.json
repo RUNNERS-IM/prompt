@@ -23314,6 +23314,12 @@
       "restartSession": "Restart",
       "resumeFailed": "Couldn't reopen this session",
       "retryResume": "Try again",
+      "resumeFailedReason": {
+        "launchCommandError": "Launch command failed",
+        "conversationMissing": "Conversation not found",
+        "agentExited": "Quit right after starting",
+        "didNotStart": "Didn't start within 45 seconds"
+      },
       "resumedInTabFolder": "[Prompt] Continuing in this folder, not {{folder}} where it last ran",
       "interruptedByUser": "Interrupted by user",
       "interrupted": "Interrupted",

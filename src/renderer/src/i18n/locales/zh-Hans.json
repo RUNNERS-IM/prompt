@@ -322,6 +322,12 @@
       "restartSession": "重新启动",
       "resumeFailed": "无法重新打开此会话",
       "retryResume": "重试",
+      "resumeFailedReason": {
+        "launchCommandError": "启动命令失败",
+        "conversationMissing": "未找到对话",
+        "agentExited": "启动后立即退出",
+        "didNotStart": "45 秒内未启动"
+      },
       "resumedInTabFolder": "[Prompt] 在此文件夹中继续，而不是上次运行的 {{folder}}",
       "interruptedByUser": "已被用户中断",
       "interrupted": "已中断",

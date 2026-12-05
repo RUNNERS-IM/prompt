@@ -23304,6 +23304,12 @@
       "restartSession": "Käynnistä uudelleen",
       "resumeFailed": "Istunnon avaaminen uudelleen epäonnistui",
       "retryResume": "Yritä uudelleen",
+      "resumeFailedReason": {
+        "launchCommandError": "Käynnistyskomento epäonnistui",
+        "conversationMissing": "Keskustelua ei löytynyt",
+        "agentExited": "Sulkeutui heti käynnistyksen jälkeen",
+        "didNotStart": "Ei käynnistynyt 45 sekunnissa"
+      },
       "resumedInTabFolder": "[Prompt] Jatketaan tässä kansiossa, ei kansiossa {{folder}}, jossa istunto viimeksi toimi",
       "interruptedByUser": "Käyttäjä keskeytti",
       "interrupted": "Keskeytetty",

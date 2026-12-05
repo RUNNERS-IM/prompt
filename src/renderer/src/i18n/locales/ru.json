@@ -331,6 +331,12 @@
       "restartSession": "Перезапустить",
       "resumeFailed": "Не удалось снова открыть этот сеанс",
       "retryResume": "Повторить",
+      "resumeFailedReason": {
+        "launchCommandError": "Не удалось выполнить команду запуска",
+        "conversationMissing": "Разговор не найден",
+        "agentExited": "Закрылся сразу после запуска",
+        "didNotStart": "Не запустился за 45 секунд"
+      },
       "resumedInTabFolder": "[Prompt] Продолжаем в этой папке, а не в {{folder}}, где сеанс работал в последний раз",
       "interruptedByUser": "Прервано пользователем",
       "interrupted": "Прервано",
