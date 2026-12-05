@@ -13,7 +13,6 @@ import { isPaneOwnerRecoveryError, TerminalErrorToast } from './TerminalErrorToa
 import { openTerminalBesideTab } from './open-terminal-beside-tab'
 import { AgentLaunchPaneNoticePortal } from './AgentLaunchPaneNotice'
 import { TerminalSessionStateSaveFailureDialog } from './TerminalSessionStateSaveFailureDialog'
-import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import { TerminalAgentSessionForkDialog } from './TerminalAgentSessionForkDialog'
 import { SessionRestoredBannerPortals } from './SessionRestoredBannerPortals'
 import { handleInternalTerminalFileDrop } from './terminal-drop-handler'
@@ -49,7 +48,6 @@ export function TerminalPaneSurface({
     agentSessionContinuation,
     agentSessionFork,
     beginPaneDragFromHeader,
-    closeTerminalLinkActions,
     contextMenu,
     contextMenuCanContinueInNewSession,
     contextMenuCanToggleChat,
@@ -117,7 +115,6 @@ export function TerminalPaneSurface({
     tabId,
     terminalContainerStyle,
     terminalContentVisible,
-    terminalLinkActionRequest,
     titleUsesLightSurface,
     visibleQuickCommandHosts,
     visibleLaunchRefusal,
@@ -313,7 +310,6 @@ export function TerminalPaneSurface({
         canCopyAgentSessionId={menuAgentSessionId !== null}
         onCopyAgentSessionId={() => void contextMenu.onCopyAgentSessionId()}
       />
-      <LinkActionPopover request={terminalLinkActionRequest} onClose={closeTerminalLinkActions} />
       {quickCommandEditorOpen ? (
         <TerminalQuickCommandEditorDialog
           command={quickCommandDraft}

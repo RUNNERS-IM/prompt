@@ -9946,15 +9946,6 @@
               "focus": "focus",
               "tab": "tabblad"
             },
-            "terminalLinkActions": {
-              "terminal": "terminal",
-              "chat": "chat",
-              "click": "klikken",
-              "actions": "acties",
-              "popover": "popover",
-              "menu": "menu",
-              "disable": "uitschakelen"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "links",
@@ -11942,19 +11933,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Links op de achtergrond openen",
           "description": "Links uit de terminal, chat en markdown worden aan de browser toegevoegd zonder de focus te verplaatsen van waar is geklikt."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Klikken op terminal-URL's",
-          "descriptionV2": "Control-klikken op gedetecteerde URL's in terminal-deelvensters en chattranscripties.",
-          "plainClickLabel": "Gewone klik",
-          "plainClickDescription": "Kies of een linkerklik acties toont, de URL opent of het aan de terminal overlaat. Cmd/Ctrl-klik opent altijd direct.",
-          "plainClickAriaLabel": "Gedrag van gewone klik op URL",
-          "middleClickLabel": "Middelste klik",
-          "middleClickDescription": "Kies wat een klik met het muiswiel doet op een gedetecteerde terminal-URL.",
-          "middleClickAriaLabel": "Middelste klik",
-          "actionsLabel": "Acties",
-          "openUrlLabel": "URL openen",
-          "leaveToTerminalLabel": "Aan terminal overlaten"
         },
         "PluginConsentDialog": {
           "reconsent": "Gewijzigd sinds goedkeuring",

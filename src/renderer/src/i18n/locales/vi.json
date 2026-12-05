@@ -9759,15 +9759,6 @@
               "focus": "focus",
               "tab": "tab"
             },
-            "terminalLinkActions": {
-              "terminal": "terminal",
-              "chat": "chat",
-              "click": "nhấp",
-              "actions": "actions",
-              "popover": "popover",
-              "menu": "menu",
-              "disable": "tắt"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "liên kết",
@@ -11754,19 +11745,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Mở liên kết ở nền",
           "description": "Liên kết từ terminal, chat và markdown được thêm vào trình duyệt mà không chiếm tiêu điểm khỏi nơi bạn đã nhấp."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Nhấp URL trong terminal",
-          "descriptionV2": "Control-click vào các URL được phát hiện trong pane terminal và bản ghi chat.",
-          "plainClickLabel": "Nhấp thường",
-          "plainClickDescription": "Chọn việc nhấp chuột trái sẽ hiển thị hành động, mở URL hay để terminal xử lý. Cmd/Ctrl-click luôn mở trực tiếp.",
-          "plainClickAriaLabel": "Hành vi khi nhấp thường vào URL",
-          "middleClickLabel": "Nhấp chuột giữa",
-          "middleClickDescription": "Chọn việc nhấp con lăn chuột sẽ làm gì với URL terminal được phát hiện.",
-          "middleClickAriaLabel": "Nhấp chuột giữa",
-          "actionsLabel": "Hành động",
-          "openUrlLabel": "Mở URL",
-          "leaveToTerminalLabel": "Để terminal xử lý"
         },
         "PluginConsentDialog": {
           "reconsent": "Đã thay đổi kể từ khi bạn phê duyệt",

@@ -31,7 +31,10 @@ vi.mock('./terminal-worktree-path-link', () => ({
   resolveKnownWorktreeRootPathLink: () => (mocks.worktreeRoot ? { id: 'wt-2' } : null)
 }))
 
-import { handleTerminalFileLink } from './terminal-file-link-actions'
+import {
+  buildFileLinkActions,
+  handleTerminalFileLink as openLink
+} from './terminal-file-link-actions'
 
 const deps = { worktreeId: 'wt-1', worktreePath: '/repo' }
 
@@ -51,15 +54,29 @@ function plainEvent(): MouseEvent {
 function context(
   request: ReturnType<typeof vi.fn>,
   sourceOwner: TerminalLinkActionContext['sourceOwner'] = { kind: 'local' }
-): TerminalLinkActionContext {
+): TerminalLinkActionContext & { recordActions: ReturnType<typeof vi.fn> } {
   return {
     paneId: 3,
     pointerGesture: { canRequestAction: () => true, dispose: vi.fn() },
     claimPtyMouse: vi.fn(() => true),
-    request: request as TerminalLinkActionContext['request'],
+    recordActions: request,
     focusTerminal: vi.fn(),
     sourceOwner
   }
+}
+
+function handleTerminalFileLink(
+  filePath: string,
+  line: number | null,
+  column: number | null,
+  _event: MouseEvent,
+  target: typeof deps & { runtimeEnvironmentId?: string; sourceTabId?: string },
+  actionContext: ReturnType<typeof context>
+): boolean {
+  actionContext.recordActions(
+    buildFileLinkActions(filePath, line, column, target, actionContext.sourceOwner)
+  )
+  return true
 }
 
 const shellApi = {
@@ -81,28 +98,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('terminal file link actions', () => {
-  it('offers Orca and system-default actions for a local file', () => {
+  it('opens a path through the system-first route without rendering a menu', () => {
     const request = vi.fn()
-    expect(
-      handleTerminalFileLink('/repo/src/main.ts', 12, 4, plainEvent(), deps, context(request))
-    ).toBe(true)
-
-    const actionRequest = request.mock.calls[0][0]
-    expect(actionRequest).toEqual(
-      expect.objectContaining({
-        destination: '/repo/src/main.ts',
-        kind: 'file',
-        primary: expect.objectContaining({ label: 'Open file' }),
-        alternate: expect.objectContaining({ label: 'Open with default app' })
-      })
-    )
-    actionRequest.primary.run()
-    actionRequest.alternate.run()
-    expect(mocks.openDetectedFilePath).toHaveBeenNthCalledWith(1, '/repo/src/main.ts', 12, 4, deps)
-    expect(mocks.openDetectedFilePath).toHaveBeenNthCalledWith(2, '/repo/src/main.ts', 12, 4, {
+    expect(openLink('/repo/src/main.ts', 12, 4, plainEvent(), deps, context(request))).toBe(true)
+    expect(mocks.openDetectedFilePath).toHaveBeenCalledWith('/repo/src/main.ts', 12, 4, {
       ...deps,
-      openWithSystemDefault: true
+      preferSystemDefault: true
     })
+    expect(request).not.toHaveBeenCalled()
   })
 
   it('offers a local HTML file the link-routing browsers, primary first', () => {

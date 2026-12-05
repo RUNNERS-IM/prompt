@@ -10835,15 +10835,6 @@
               "focus": "фокус",
               "tab": "вкладка"
             },
-            "terminalLinkActions": {
-              "terminal": "терминал",
-              "chat": "чат",
-              "click": "щелчок",
-              "actions": "действия",
-              "popover": "всплывающее окно",
-              "menu": "меню",
-              "disable": "выключить"
-            },
             "72c58f7792": "веб-просмотр",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "ссылки",
@@ -12833,19 +12824,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Открывать ссылки в фоне",
           "description": "Ссылки из терминала, чата и Markdown открываются в браузере без переноса фокуса с места щелчка."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Щелчки по URL в терминале",
-          "descriptionV2": "Настройте щелчки по обнаруженным URL в панелях терминала и записях чатов.",
-          "plainClickLabel": "Обычный щелчок",
-          "plainClickDescription": "Выберите действие левого щелчка: показать действия, открыть URL или передать щелчок терминалу. Cmd/Ctrl + щелчок всегда открывает ссылку напрямую.",
-          "plainClickAriaLabel": "Поведение обычного щелчка по URL",
-          "middleClickLabel": "Средний щелчок",
-          "middleClickDescription": "Выберите действие нажатия колеса мыши по обнаруженному URL терминала.",
-          "middleClickAriaLabel": "Средний щелчок",
-          "actionsLabel": "Действия",
-          "openUrlLabel": "Открыть URL",
-          "leaveToTerminalLabel": "Передать терминалу"
         },
         "PluginConsentDialog": {
           "reconsent": "После последней проверки изменились разрешения, уровень доверия фонового процесса или инструкции плагина. Проверьте плагин снова перед запуском.",

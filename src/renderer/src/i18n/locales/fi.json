@@ -9946,15 +9946,6 @@
               "focus": "kohdistus",
               "tab": "välilehti"
             },
-            "terminalLinkActions": {
-              "terminal": "pääte",
-              "chat": "chat",
-              "click": "napsauta",
-              "actions": "toiminnot",
-              "popover": "ponnahdusikkuna",
-              "menu": "valikko",
-              "disable": "poista käytöstä"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "linkit",
@@ -11942,19 +11933,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Avaa linkit taustalla",
           "description": "Päätteen, chatin ja markdownin linkit avautuvat selaimeen viemättä kohdistusta pois napsauttamastasi paikasta."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Päätteen URL-napsautukset",
-          "descriptionV2": "Päätteen ruuduissa ja chat-transkripteissa näkyvien tunnistettujen URL-osoitteiden Control-napsautukset.",
-          "plainClickLabel": "Tavallinen napsautus",
-          "plainClickDescription": "Valitse, näyttääkö vasen napsautus toiminnot, avaako se URL-osoitteen vai jättääkö se asian päätteelle. Cmd/Ctrl-napsautus avaa aina suoraan.",
-          "plainClickAriaLabel": "Tavallisen napsautuksen URL-toiminto",
-          "middleClickLabel": "Keskipainike",
-          "middleClickDescription": "Valitse, mitä hiiren rullan napsautus tekee tunnistetulle päätteen URL-osoitteelle.",
-          "middleClickAriaLabel": "Keskipainike",
-          "actionsLabel": "Toiminnot",
-          "openUrlLabel": "Avaa URL",
-          "leaveToTerminalLabel": "Jätä päätteelle"
         },
         "PluginConsentDialog": {
           "reconsent": "Muuttunut hyväksymisesi jälkeen",

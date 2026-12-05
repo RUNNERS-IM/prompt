@@ -10320,15 +10320,6 @@
               "focus": "focus",
               "tab": "karta"
             },
-            "terminalLinkActions": {
-              "terminal": "terminal",
-              "chat": "czat",
-              "click": "kliknięcie",
-              "actions": "akcje",
-              "popover": "popover",
-              "menu": "menu",
-              "disable": "wyłącz"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "linki",
@@ -12318,19 +12309,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Otwieraj linki w tle",
           "description": "Linki z terminala, czatu i markdownu trafiają do przeglądarki bez odbierania fokusu miejscu, w którym kliknięto."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Kliknięcia adresów URL w terminalu",
-          "descriptionV2": "Kliknięcia z klawiszem Control na wykrytych adresach URL wypisanych w panelach terminala i transkrypcjach czatu.",
-          "plainClickLabel": "Zwykłe kliknięcie",
-          "plainClickDescription": "Wybierz, czy kliknięcie lewym przyciskiem pokazuje akcje, otwiera URL, czy pozostawia go terminalowi. Cmd/Ctrl+kliknięcie zawsze otwiera bezpośrednio.",
-          "plainClickAriaLabel": "Zachowanie zwykłego kliknięcia URL",
-          "middleClickLabel": "Kliknięcie środkowym przyciskiem",
-          "middleClickDescription": "Wybierz, co robi kliknięcie kółkiem myszy na wykrytym adresie URL w terminalu.",
-          "middleClickAriaLabel": "Kliknięcie środkowym przyciskiem",
-          "actionsLabel": "Akcje",
-          "openUrlLabel": "Otwórz adres URL",
-          "leaveToTerminalLabel": "Pozostaw terminalowi"
         },
         "PluginConsentDialog": {
           "reconsent": "Zmieniono od momentu zatwierdzenia",

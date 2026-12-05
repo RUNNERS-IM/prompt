@@ -27,7 +27,8 @@ vi.mock('@/lib/connection-context', () => ({
   getConnectionId: vi.fn(() => null)
 }))
 
-vi.mock('./terminal-remote-file-download-open', () => ({
+vi.mock('./terminal-remote-file-download-open', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./terminal-remote-file-download-open')>()),
   downloadAndOpenRemoteTerminalFile: vi.fn()
 }))
 
@@ -171,7 +172,8 @@ describe('a paired-server link outside its own workspace', () => {
     expect(openFilePathMock).not.toHaveBeenCalled()
     expect(downloadAndOpenRemoteTerminalFile).toHaveBeenCalledWith(
       expect.objectContaining({ worktreeId: 'wt-main', worktreePath: '/repo' }),
-      '/repo/src/index.ts'
+      '/repo/src/index.ts',
+      undefined
     )
   })
 

@@ -10088,15 +10088,6 @@
             "c3903322d2": "Página de inicio predeterminada",
             "19ea5607cf": "Etiquetas de localhost para worktrees",
             "4e0fdf0a3f": "Abre los puertos del workspace como URL localhost de Orca específicas del worktree para que las pestañas del navegador sean más fáciles de distinguir.",
-            "terminalLinkActions": {
-              "terminal": "Terminal",
-              "chat": "chat",
-              "click": "clic",
-              "actions": "acciones",
-              "popover": "popover",
-              "menu": "menú",
-              "disable": "desactivar"
-            },
             "6f5199381e": "puertos",
             "8f036ea11f": "árbol de trabajo",
             "c4e3bf3282": "pestañas",
@@ -12788,19 +12779,6 @@
           "title": "¿Detener la limpieza?",
           "description": "La máquina virtual puede permanecer en funcionamiento e incurrir en cargos. Puede volver a intentar la limpieza más tarde.",
           "cancel": "seguir limpiando"
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Clics en la URL del terminal",
-          "descriptionV2": "Controle los clics en las URL detectadas impresas en paneles de terminales y transcripciones de chat.",
-          "plainClickLabel": "clic simple",
-          "plainClickDescription": "Elija si un clic izquierdo muestra acciones, abre la URL o la deja en el terminal. Cmd/Ctrl-clic siempre se abre directamente.",
-          "plainClickAriaLabel": "Comportamiento de URL de clic simple",
-          "middleClickLabel": "clic medio",
-          "middleClickDescription": "Elija lo que hace un clic con la rueda del mouse en una URL de terminal detectada.",
-          "middleClickAriaLabel": "clic medio",
-          "actionsLabel": "Comportamiento",
-          "openUrlLabel": "Abrir URL",
-          "leaveToTerminalLabel": "Salir a la terminal"
         },
         "ReleaseChannelSection": {
           "switchFailed": "No se pudo cambiar a esa versión.",

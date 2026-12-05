@@ -49,7 +49,6 @@ import {
 } from './use-native-chat-context-menu'
 import { createNativeChatRuntimeSelector } from './native-chat-runtime-owner'
 import { useNativeChatPasteBridge } from './use-native-chat-paste-bridge'
-import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import { useNativeChatLinkActions } from './use-native-chat-link-actions'
 import type { NativeChatResolvedViewProps } from './native-chat-view-types'
 import { useNativeChatFileLinkContext } from './use-native-chat-file-link-context'
@@ -287,11 +286,7 @@ export function NativeChatResolvedView({
     clear()
     interactiveSend.cancel()
   }, [interactiveSend, clear])
-  const { onLinkClick, linkActionRequest, closeLinkActions } = useNativeChatLinkActions(
-    fileLinkContext,
-    rootRef,
-    { sessionId, isVisible }
-  )
+  const onLinkClick = useNativeChatLinkActions(fileLinkContext)
 
   useNativeChatFontSize(isConversation && isVisible && isFocusedGroup, rootRef)
   const find = useNativeChatFind(isVisible && isFocusedGroup, rootRef, composerRef, messageListRef)
@@ -418,7 +413,6 @@ export function NativeChatResolvedView({
         />
       </div>
       {contextMenu.menu}
-      <LinkActionPopover request={linkActionRequest} onClose={closeLinkActions} />
     </div>
   )
 }

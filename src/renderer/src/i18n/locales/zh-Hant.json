@@ -10294,15 +10294,6 @@
               "focus": "焦點",
               "tab": "分頁"
             },
-            "terminalLinkActions": {
-              "terminal": "終端機",
-              "chat": "聊天",
-              "click": "點選",
-              "actions": "操作",
-              "popover": "彈出式視窗",
-              "menu": "選單",
-              "disable": "停用"
-            },
             "72c58f7792": "網頁檢視",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "連結",
@@ -12290,19 +12281,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "在背景開啟連結",
           "description": "終端機、聊天和 Markdown 中的連結會在瀏覽器中開啟，焦點仍保留在點選的位置。"
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "終端機 URL 點選行為",
-          "descriptionV2": "設定終端機窗格和聊天記錄中偵測到的 URL 的點選行為。",
-          "plainClickLabel": "一般點選",
-          "plainClickDescription": "選擇按一下滑鼠左鍵時要顯示操作、開啟 URL，還是交由終端機處理。Cmd/Ctrl-click 一律直接開啟。",
-          "plainClickAriaLabel": "一般點選 URL 的行為",
-          "middleClickLabel": "中鍵點選",
-          "middleClickDescription": "選擇以滑鼠滾輪點選終端機中偵測到的 URL 時要執行的操作。",
-          "middleClickAriaLabel": "中鍵點選",
-          "actionsLabel": "操作",
-          "openUrlLabel": "開啟網址",
-          "leaveToTerminalLabel": "交由終端機處理"
         },
         "PluginConsentDialog": {
           "reconsent": "權限、工作行程信任層級或指令內容自您上次審查此外掛以來已變更。在執行之前請再次審查。",

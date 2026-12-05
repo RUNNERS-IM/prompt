@@ -4,7 +4,6 @@ import { useRef, type ComponentProps } from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   invalidateLocalImageSrcCacheForTests,
@@ -112,11 +111,7 @@ function Transcript({
   variant?: 'document' | 'compact'
 }): React.JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null)
-  const { onLinkClick, linkActionRequest, closeLinkActions } = useNativeChatLinkActions(
-    owner.fileLinkContext,
-    rootRef,
-    { sessionId: 'session-1', isVisible: owner.isVisible }
-  )
+  const onLinkClick = useNativeChatLinkActions(owner.fileLinkContext)
   return (
     <TooltipProvider>
       <NativeChatMarkdownImageOwnerContext.Provider value={owner}>
@@ -128,7 +123,6 @@ function Transcript({
             onLinkClick={onLinkClick}
             allowFileUriLinks
           />
-          <LinkActionPopover request={linkActionRequest} onClose={closeLinkActions} />
         </div>
       </NativeChatMarkdownImageOwnerContext.Provider>
     </TooltipProvider>
@@ -469,7 +463,7 @@ describe('native chat Markdown image preview', () => {
   })
 
   it.each(['actions', 'open', 'none'] as const)(
-    'opens a table image immediately with %s link behavior and leaves text links unchanged',
+    'opens a table image immediately with %s link behavior and opens text links without a popover',
     async (terminalLinkClickBehavior) => {
       useAppStore.setState({
         settings: { ...getDefaultSettings('/tmp'), terminalLinkClickBehavior }
@@ -489,19 +483,13 @@ describe('native chat Markdown image preview', () => {
       )
       fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
       fireEvent.click(screen.getByRole('link', { name: 'Source' }))
-      if (terminalLinkClickBehavior === 'actions') {
-        expect(screen.getByText('Open file')).toBeInTheDocument()
-      } else if (terminalLinkClickBehavior === 'open') {
-        expect(mocks.openDetectedFilePath).toHaveBeenCalledWith(
-          '/repo/worktree/src/app.ts',
-          null,
-          null,
-          expect.anything()
-        )
-      } else {
-        expect(screen.queryByText('Open file')).not.toBeInTheDocument()
-        expect(mocks.openDetectedFilePath).not.toHaveBeenCalled()
-      }
+      expect(screen.queryByText('Open file')).not.toBeInTheDocument()
+      expect(mocks.openDetectedFilePath).toHaveBeenCalledWith(
+        '/repo/worktree/src/app.ts',
+        null,
+        null,
+        expect.objectContaining({ preferSystemDefault: true })
+      )
     }
   )
 
@@ -545,7 +533,12 @@ describe('native chat Markdown image preview', () => {
     expect(screen.queryByText('Open file')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     fireEvent.click(screen.getByRole('link', { name: 'caption' }))
-    expect(screen.getByText('/repo/worktree/details.md')).toBeInTheDocument()
+    expect(mocks.openDetectedFilePath).toHaveBeenCalledWith(
+      '/repo/worktree/details.md',
+      null,
+      null,
+      expect.objectContaining({ preferSystemDefault: true })
+    )
   })
 
   it.each([

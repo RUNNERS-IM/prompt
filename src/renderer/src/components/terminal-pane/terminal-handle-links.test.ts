@@ -345,7 +345,7 @@ describe('createTerminalHandleLinkProvider', () => {
     })
   })
 
-  it('defers a plain terminal-handle click to the action popover', async () => {
+  it('handles a plain terminal-handle click directly', async () => {
     const request = vi.fn()
     const links = await collectLinks([makeBufferLine('Worker: term_worker')], 1, null, {
       paneId: 4,
@@ -369,14 +369,8 @@ describe('createTerminalHandleLinkProvider', () => {
       links[0].text
     )
 
-    expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({
-        destination: 'term_worker',
-        kind: 'terminal',
-        primary: expect.objectContaining({ label: 'Switch terminal' })
-      })
-    )
-    expect(window.api.runtime.call).not.toHaveBeenCalled()
+    expect(request).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(window.api.runtime.call).toHaveBeenCalled())
   })
 
   it('uses the owning runtime for terminal links when a renderer match belongs to another runtime', async () => {

@@ -9780,15 +9780,6 @@
             "c3903322d2": "默认主页",
             "19ea5607cf": "localhost 工作树标签",
             "4e0fdf0a3f": "将工作区端口作为工作树专属的 Orca localhost URL 打开，便于区分浏览器标签页。",
-            "terminalLinkActions": {
-              "terminal": "终端",
-              "chat": "聊天",
-              "click": "点击",
-              "actions": "操作",
-              "popover": "弹出窗口",
-              "menu": "菜单",
-              "disable": "禁用"
-            },
             "6f5199381e": "端口",
             "8f036ea11f": "工作树",
             "c4e3bf3282": "选项卡",
@@ -12210,19 +12201,6 @@
         "TerminalAdvancedTypographyControls": {
           "f5fa1a08f1": "粗体字体粗细",
           "0e0d1ee15a": "独立于字体粗细进行调整。某些字体会将多个值映射到一个面，因此如果粗体看起来没有变化，请降低字体粗细或选择另一种字体。"
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "终端 URL 点击次数",
-          "descriptionV2": "控制点击终端窗格和聊天记录中打印的已检测的 URL。",
-          "plainClickLabel": "简单的点击",
-          "plainClickDescription": "选择左键单击是显示操作、打开 URL 还是将其留给终端。 Cmd/Ctrl-单击始终直接打开。",
-          "plainClickAriaLabel": "普通点击 URL 行为",
-          "middleClickLabel": "中键单击",
-          "middleClickDescription": "选择鼠标滚轮单击对已检测的终端 URL 执行的操作。",
-          "middleClickAriaLabel": "中键单击",
-          "actionsLabel": "操作",
-          "openUrlLabel": "打开网址",
-          "leaveToTerminalLabel": "交给终端"
         },
         "ReleaseChannelSection": {
           "switchFailed": "无法切换到该版本。",

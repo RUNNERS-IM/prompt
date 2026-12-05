@@ -19,6 +19,7 @@ import {
 } from '@/lib/http-link-destinations'
 import {
   isTerminalLinkActionActivation,
+  isTerminalMiddleClickActivation,
   isTerminalOwnedLinkGesture
 } from './terminal-link-activation'
 import {
@@ -99,21 +100,17 @@ export function handleTerminalHttpLink(
   )
   const context = deps.linkActionContext
   // Prompt: a plain click on a web link opens the system browser at once, with no destination popover or first-click prompt.
-  if (context && context.plainClickBehavior !== 'none' && isTerminalLinkActionActivation(event)) {
-    return requestTerminalLinkAction(
-      event,
-      { ...context, plainClickBehavior: 'open' },
-      {
-        destination: deps.actionDestination ?? url,
-        kind: 'url',
-        primary: {
-          external: true,
-          label: httpLinkDestinationLabel('system'),
-          run: () =>
-            openRoutedHttpLink(url, { ...deps, modifierHeld: false, forceDestination: 'system' })
-        }
+  if (context && isTerminalLinkActionActivation(event)) {
+    return requestTerminalLinkAction(event, context, {
+      destination: deps.actionDestination ?? url,
+      kind: 'url',
+      primary: {
+        external: true,
+        label: httpLinkDestinationLabel('system'),
+        run: () =>
+          openRoutedHttpLink(url, { ...deps, modifierHeld: false, forceDestination: 'system' })
       }
-    )
+    })
   }
   return requestTerminalLinkAction(event, context, {
     destination: deps.actionDestination ?? url,
@@ -166,7 +163,11 @@ export function installHttpLinkClickFallback(
   }
   const ptyMouseSuppression = installTerminalLinkPtyMouseSuppression(
     terminal,
-    isLinkMouseEvent,
+    (event) =>
+      !(
+        isTerminalMiddleClickActivation(event) &&
+        deps.getLinkActionContext?.()?.middleClickBehavior === 'none'
+      ) && isLinkMouseEvent(event),
     (event) => {
       const context = deps.getLinkActionContext?.()
       return Boolean(context?.pointerGesture.canRequestAction(event) && isLinkMouseEvent(event))

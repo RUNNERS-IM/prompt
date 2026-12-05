@@ -10133,15 +10133,6 @@
               "focus": "focus",
               "tab": "scheda"
             },
-            "terminalLinkActions": {
-              "terminal": "terminale",
-              "chat": "chat",
-              "click": "clic",
-              "actions": "azioni",
-              "popover": "popover",
-              "menu": "menu",
-              "disable": "disabilita"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "link",
@@ -12130,19 +12121,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Apri i link in background",
           "description": "I link da terminale, chat e markdown si aprono nel browser senza togliere il focus da dove hai fatto clic."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Clic sugli URL nel terminale",
-          "descriptionV2": "Controlla i clic sugli URL rilevati stampati nei riquadri del terminale e nelle trascrizioni delle chat.",
-          "plainClickLabel": "Clic semplice",
-          "plainClickDescription": "Scegli se un clic sinistro mostra le azioni, apre l'URL o lascia la gestione al terminale. Cmd/Ctrl+clic apre sempre direttamente.",
-          "plainClickAriaLabel": "Comportamento del clic semplice sugli URL",
-          "middleClickLabel": "Clic centrale",
-          "middleClickDescription": "Scegli cosa fa il clic con la rotellina del mouse su un URL rilevato nel terminale.",
-          "middleClickAriaLabel": "Clic centrale",
-          "actionsLabel": "Azioni",
-          "openUrlLabel": "Apri URL",
-          "leaveToTerminalLabel": "Lascia al terminale"
         },
         "PluginConsentDialog": {
           "reconsent": "Modificato dopo la tua approvazione",

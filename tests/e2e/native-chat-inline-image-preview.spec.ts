@@ -82,15 +82,7 @@ test('opens a native-chat Markdown table image in the image dialog without a fil
 
     await ordinaryFileLink.click()
     const ordinaryFilePopup = orcaPage.locator('[data-link-action-popover]')
-    await expect(ordinaryFilePopup).toBeVisible()
-    await expect(ordinaryFilePopup).toContainText(imagePath)
-    await expect(ordinaryFilePopup.getByRole('button', { name: 'Open file' })).toBeVisible()
-    await ordinaryFilePopup.screenshot({
-      path: testInfo.outputPath('02-ordinary-file-popup-light.png')
-    })
-    await orcaPage.keyboard.press('Escape')
     await expect(ordinaryFilePopup).toHaveCount(0)
-    await expect(ordinaryFileLink).toBeFocused()
 
     await image.click()
     const dialog = orcaPage.getByRole('dialog', { name: 'Inline chat screenshot' })

@@ -165,35 +165,29 @@ test('a managed SSH terminal link opens in the Orca Browser through the SSH host
     await page.evaluate(() =>
       window.__store?.getState().updateSettings({
         openLinksInApp: true,
-        terminalLinkClickBehavior: 'actions'
+        terminalLinkClickBehavior: 'actions',
+        terminalUrlMiddleClickBehavior: 'actions'
       })
     )
     const tabId = await openTerminalTab(page, seeded.worktreeId)
 
-    // The link action popover offers the Orca Browser for a managed server's pane.
-    const popoverUrl = `${SSH_REMOTE_ONLY_ORIGIN}/echo/popover`
-    await printLink(page, tabId, SSH_REMOTE_ONLY_ORIGIN, '/echo/popover')
-    const popoverPoint = await terminalLinkPoint(page, tabId, popoverUrl)
-    await page.mouse.move(popoverPoint.x, popoverPoint.y)
-    await page.mouse.click(popoverPoint.x, popoverPoint.y)
-    const popover = page.locator('[data-terminal-link-action-popover]')
-    await expect(popover).toBeVisible()
-    await expect(popover.getByRole('button').filter({ hasText: 'System Browser' })).toBeVisible()
-    const orcaBrowser = popover.getByRole('button').filter({ hasText: 'Orca Browser' })
-    await expect(orcaBrowser).toBeVisible()
-    await page.screenshot({ path: testInfo.outputPath('managed-terminal-link-popover.png') })
-    await orcaBrowser.click()
+    const directUrl = `${SSH_REMOTE_ONLY_ORIGIN}/echo/direct`
+    await printLink(page, tabId, SSH_REMOTE_ONLY_ORIGIN, '/echo/direct')
+    const directPoint = await terminalLinkPoint(page, tabId, directUrl)
+    await page.mouse.move(directPoint.x, directPoint.y)
+    await page.mouse.click(directPoint.x, directPoint.y, { button: 'middle' })
+    await expect(page.locator('[data-terminal-link-action-popover]')).toHaveCount(0)
     await expect
       .poll(() => browserTabUrls(page, seeded.worktreeId), { timeout: 30_000 })
-      .toContain(popoverUrl)
+      .toContain(directUrl)
     // Only the SSH host resolves this origin, so the request proves the page egressed there.
     await expect
       .poll(() => readSshRemoteOnlyRequests(target).map((request) => request.path), {
         timeout: 60_000,
         message: 'the Orca Browser page never reached the SSH host'
       })
-      .toContain('/echo/popover')
-    await expectRenderedLink(page, seeded.worktreeId, popoverUrl)
+      .toContain('/echo/direct')
+    await expectRenderedLink(page, seeded.worktreeId, directUrl)
 
     // Cmd/Ctrl-click opens a remote localhost dev-server URL straight into the Orca Browser.
     const modifierUrl = `http://localhost:${SSH_REMOTE_ONLY_PORT}/echo/modifier`

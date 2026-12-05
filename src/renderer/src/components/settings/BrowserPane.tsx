@@ -13,7 +13,6 @@ import { BrowserSearchEngineSetting } from './BrowserSearchEngineSetting'
 import { BrowserLinkRoutingSetting } from './BrowserLinkRoutingSetting'
 import { BrowserLinkRoutingModifierSetting } from './BrowserLinkRoutingModifierSetting'
 import { BrowserLinkRoutingBackgroundSetting } from './BrowserLinkRoutingBackgroundSetting'
-import { BrowserTerminalLinkActionsSetting } from './BrowserTerminalLinkActionsSetting'
 import { BrowserLocalhostWorktreeLabelsSetting } from './BrowserLocalhostWorktreeLabelsSetting'
 import { BrowserClientHostedRemoteSetting } from './BrowserClientHostedRemoteSetting'
 import { BrowserSshWorkspaceRoutingSetting } from './BrowserSshWorkspaceRoutingSetting'
@@ -117,19 +116,18 @@ export function BrowserPane({
   const showDefaultZoom = matchesSettingsSearch(searchQuery, [browserSearchEntries[2]])
   const showLinkRouting = matchesSettingsSearch(searchQuery, [browserSearchEntries[3]])
   const showLinkRoutingModifier = matchesSettingsSearch(searchQuery, [browserSearchEntries[4]])
-  const showTerminalLinkActions = matchesSettingsSearch(searchQuery, [browserSearchEntries[5]])
-  const showLocalhostLabels = matchesSettingsSearch(searchQuery, [browserSearchEntries[6]])
-  const showCookies = matchesSettingsSearch(searchQuery, [browserSearchEntries[7]])
+  const showLocalhostLabels = matchesSettingsSearch(searchQuery, [browserSearchEntries[5]])
+  const showCookies = matchesSettingsSearch(searchQuery, [browserSearchEntries[6]])
   // Prompt has no remote server workspaces, so where their pages render has nothing to set.
   const showClientHostedRemote =
-    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[8]])
-  const showSshWorkspaceRouting = matchesSettingsSearch(searchQuery, [browserSearchEntries[9]])
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[7]])
+  const showSshWorkspaceRouting = matchesSettingsSearch(searchQuery, [browserSearchEntries[8]])
   // Prompt: the browser identity override is a niche web-compat switch.
   const showUserAgent =
-    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[10]])
-  const showSitePermissions = matchesSettingsSearch(searchQuery, [browserSearchEntries[11]])
-  const showProfileScope = matchesSettingsSearch(searchQuery, [browserSearchEntries[12]])
-  const showLinkRoutingBackground = matchesSettingsSearch(searchQuery, [browserSearchEntries[13]])
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[9]])
+  const showSitePermissions = matchesSettingsSearch(searchQuery, [browserSearchEntries[10]])
+  const showProfileScope = matchesSettingsSearch(searchQuery, [browserSearchEntries[11]])
+  const showLinkRoutingBackground = matchesSettingsSearch(searchQuery, [browserSearchEntries[12]])
   const showBrowserUse = matchesSettingsSearch(searchQuery, getBrowserUsePaneSearchEntries())
   const isMac = isMacUserAgent()
   const linkRoutingDescription = getBrowserLinkRoutingDescription(
@@ -292,14 +290,6 @@ export function BrowserPane({
 
       {showLinkRoutingBackground ? (
         <BrowserLinkRoutingBackgroundSetting settings={settings} updateSettings={updateSettings} />
-      ) : null}
-
-      {showTerminalLinkActions ? (
-        <BrowserTerminalLinkActionsSetting
-          settings={settings}
-          isMac={isMac}
-          updateSettings={updateSettings}
-        />
       ) : null}
 
       {showLocalhostLabels ? (

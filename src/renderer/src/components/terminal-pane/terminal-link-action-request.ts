@@ -24,7 +24,7 @@ export type TerminalLinkActionContext = {
   paneId: number
   pointerGesture: TerminalLinkPointerGesture
   claimPtyMouse: () => boolean
-  request: TerminalLinkActionRequester
+  request?: TerminalLinkActionRequester
   focusTerminal: () => void
   plainClickBehavior?: TerminalLinkClickBehavior
   middleClickBehavior?: TerminalLinkClickBehavior
@@ -53,7 +53,7 @@ export function requestTerminalLinkAction(
     !event ||
     !context ||
     !(
-      (isTerminalLinkActionActivation(event) && context.plainClickBehavior !== 'none') ||
+      isTerminalLinkActionActivation(event) ||
       (isTerminalMiddleClickActivation(event) && context.middleClickBehavior !== 'none')
     ) ||
     !context.pointerGesture.canRequestAction(event)
@@ -65,21 +65,7 @@ export function requestTerminalLinkAction(
     return false
   }
   event.preventDefault()
-  const middleClick = isTerminalMiddleClickActivation(event)
-  if ((middleClick ? context.middleClickBehavior : context.plainClickBehavior) === 'open') {
-    context.focusTerminal()
-    details.primary?.run()
-    return true
-  }
-  if (middleClick && context.middleClickBehavior !== 'actions') {
-    return false
-  }
-  context.request({
-    ...details,
-    paneId: context.paneId,
-    anchorX: event.clientX,
-    anchorY: event.clientY,
-    restoreFocus: context.focusTerminal
-  })
+  context.focusTerminal()
+  details.primary?.run()
   return true
 }

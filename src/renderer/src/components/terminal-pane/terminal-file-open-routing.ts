@@ -1,4 +1,8 @@
-import { downloadAndOpenRemoteTerminalFile } from './terminal-remote-file-download-open'
+import {
+  downloadAndOpenRemoteTerminalFile,
+  openLocalFileWithSystemDefault,
+  type FileOpenFailure
+} from './terminal-remote-file-download-open'
 import { findWorkspaceFileRoute } from '@/lib/runtime-workspace-file-route'
 import { isPathInsideWorktree, toWorktreeRelativePath } from '../../../../shared/terminal-links'
 import { isMissingRuntimePathError } from '@/runtime/runtime-file-metadata-client'
@@ -43,17 +47,13 @@ export {
   type TerminalFileContext
 } from './terminal-file-path-mapping'
 import { runtimeTargetEnvironmentId } from '@/runtime/runtime-client-target'
+import type { HttpLinkDestination } from '@/lib/http-link-destinations'
 import {
-  httpLinkDirectClickDestination,
-  type HttpLinkDestination
-} from '@/lib/http-link-destinations'
-import { isHtmlFilePath, localHtmlFileDestinations } from './local-html-file-destinations'
+  isHtmlFilePath,
+  shouldOpenLocalHtmlWithSystemDefault
+} from './local-html-file-destinations'
 
-export type FileOpenFailure = {
-  /** `missing` is a verified absence; `unverifiable` means the host could not answer (dropped SSH, timeout, denied path). */
-  verdict: 'missing' | 'unverifiable'
-  error: unknown
-}
+export type { FileOpenFailure } from './terminal-remote-file-download-open'
 
 type TerminalFileOpenDeps = {
   worktreeId: string
@@ -62,6 +62,8 @@ type TerminalFileOpenDeps = {
   wslDistro?: string | null
   /** Shift+modifier: the OS default app, or the other link-routing browser for a local HTML file. */
   openWithSystemDefault?: boolean
+  /** Plain clicks keep workspace root routing and prefer the system app for files. */
+  preferSystemDefault?: boolean
   /** Where a local HTML file opens, chosen from its popover; otherwise link routing decides. */
   browserDestination?: HttpLinkDestination
   /** The paired-server terminal that printed the link; lets its host grant a file outside workspaces. */
@@ -83,7 +85,8 @@ export function openDetectedFilePath(
   column: number | null,
   deps: TerminalFileOpenDeps
 ): void {
-  const { openWithSystemDefault = false, runtimeEnvironmentId } = deps
+  const { preferSystemDefault = false, runtimeEnvironmentId } = deps
+  const openWithSystemDefault = deps.openWithSystemDefault || preferSystemDefault
   let { worktreeId, worktreePath } = deps
   let mappedFilePath = mapTerminalFilePath(
     filePath,
@@ -129,7 +132,7 @@ export function openDetectedFilePath(
       })
       return
     }
-    if (!openWithSystemDefault) {
+    if (!openWithSystemDefault || preferSystemDefault) {
       const worktreeRootLink = resolveKnownWorktreeRootPathLink(
         mappedFilePath,
         useAppStore.getState(),
@@ -194,24 +197,19 @@ export function openDetectedFilePath(
       refuseExplicitNonEditorRoute()
       return
     }
-    // Remote hints promise Orca before resolution; explicit group requests must reach HTML branch to be refused.
-    const pageDestination =
+    const opensWithSystemDefault =
+      !preferSystemDefault &&
       canOpenWithSystemDefault &&
       !clientLocal &&
       hostGrant === null &&
       !explicitGroupRequest &&
       isHtmlFilePath(mappedFilePath)
-        ? (deps.browserDestination ??
-          httpLinkDirectClickDestination(localHtmlFileDestinations(), openWithSystemDefault))
-        : null
-    const opensWithSystemDefault = pageDestination
-      ? pageDestination === 'system'
-      : openWithSystemDefault
+        ? shouldOpenLocalHtmlWithSystemDefault(openWithSystemDefault, deps.browserDestination)
+        : openWithSystemDefault
     if (opensWithSystemDefault && canOpenWithSystemDefault) {
-      // Shift+Cmd/Ctrl follows URL-link behavior and OS file associations without new editor settings.
-      const openedWithSystemDefault = await window.api.shell.openFilePath(
+      const openedWithSystemDefault = await openLocalFileWithSystemDefault(
         mappedFilePath,
-        LOCAL_EXECUTION_HOST_ID
+        preferSystemDefault ? deps.onOpenFailure : undefined
       )
       if (openedWithSystemDefault || statResult.isDirectory) {
         return
@@ -228,14 +226,15 @@ export function openDetectedFilePath(
       return
     }
 
-    // Why: a granted file is readable only through its grant, so it opens in Orca, never as a download.
     if (openWithSystemDefault && !canOpenWithSystemDefault && hostGrant === null) {
-      // Shift+Cmd/Ctrl must match popover’s Download & open with default app; OS cannot directly launch remote paths.
-      await downloadAndOpenRemoteTerminalFile(fileContext, mappedFilePath)
+      await downloadAndOpenRemoteTerminalFile(
+        fileContext,
+        mappedFilePath,
+        preferSystemDefault ? deps.onOpenFailure : undefined
+      )
       return
     }
 
-    // Route local HTML to Orca browser, including system-browser opens OS could not launch.
     if (isHtmlFilePath(mappedFilePath) && hostGrant === null) {
       if (deps.openInSourceGroup) {
         refuseExplicitNonEditorRoute()

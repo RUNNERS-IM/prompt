@@ -9759,15 +9759,6 @@
               "focus": "โฟกัส",
               "tab": "แท็บ"
             },
-            "terminalLinkActions": {
-              "terminal": "terminal",
-              "chat": "แชต",
-              "click": "คลิก",
-              "actions": "การดำเนินการ",
-              "popover": "popover",
-              "menu": "เมนู",
-              "disable": "ปิดใช้งาน"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "ลิงก์",
@@ -11754,19 +11745,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "เปิดลิงก์เบื้องหลัง",
           "description": "ลิงก์จาก terminal แชต และ markdown จะเข้าไปในเบราว์เซอร์โดยไม่ดึงโฟกัสจากจุดที่คุณคลิก"
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "การคลิก URL ใน terminal",
-          "descriptionV2": "ควบคุมการคลิกบน URL ที่ตรวจพบซึ่งแสดงอยู่ในบานหน้าต่าง terminal และบันทึกแชต",
-          "plainClickLabel": "คลิกปกติ",
-          "plainClickDescription": "เลือกว่าการคลิกซ้ายจะแสดงการทำงาน เปิด URL หรือปล่อยให้ terminal จัดการ Cmd/Ctrl+คลิก จะเปิดโดยตรงเสมอ",
-          "plainClickAriaLabel": "พฤติกรรมเมื่อคลิก URL ปกติ",
-          "middleClickLabel": "คลิกกลาง",
-          "middleClickDescription": "เลือกว่าการคลิกล้อเมาส์จะทำอะไรกับ URL ที่ตรวจพบใน terminal",
-          "middleClickAriaLabel": "คลิกกลาง",
-          "actionsLabel": "การดำเนินการ",
-          "openUrlLabel": "เปิด URL",
-          "leaveToTerminalLabel": "ให้ terminal จัดการ"
         },
         "PluginConsentDialog": {
           "reconsent": "เปลี่ยนแปลงหลังจากคุณอนุมัติ",

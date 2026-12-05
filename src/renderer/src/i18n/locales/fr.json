@@ -10339,15 +10339,6 @@
               "focus": "focus",
               "tab": "onglet"
             },
-            "terminalLinkActions": {
-              "terminal": "terminal",
-              "click": "clic",
-              "actions": "actions",
-              "popover": "popover",
-              "menu": "menu",
-              "disable": "désactiver",
-              "chat": "chat"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "liens",
@@ -12336,19 +12327,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Ouvrir les liens en arrière-plan",
           "description": "Les liens du terminal, du chat et du markdown s'ouvrent dans le navigateur sans retirer le focus de l'endroit où vous avez cliqué."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Afficher les actions de lien du terminal",
-          "descriptionV2": "Contrôlez les clics sur les URL détectées imprimées dans les volets du terminal et les transcriptions de discussion.",
-          "plainClickLabel": "Clic simple",
-          "plainClickDescription": "Choisissez si un clic gauche affiche les actions, ouvre l'URL ou la laisse au terminal. Cmd/Ctrl-clic s'ouvre toujours directement.",
-          "plainClickAriaLabel": "Comportement de l'URL de clic simple",
-          "middleClickLabel": "Clic du milieu",
-          "middleClickDescription": "Choisissez ce que fait un clic avec la molette de la souris sur une URL de terminal détectée.",
-          "middleClickAriaLabel": "Clic du milieu",
-          "actionsLabel": "Actions",
-          "openUrlLabel": "Ouvrir l'URL",
-          "leaveToTerminalLabel": "Départ au terminal"
         },
         "PluginConsentDialog": {
           "reconsent": "Modifié depuis votre approbation",
