@@ -39,12 +39,15 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
       const { foregroundProcess } = await this.client.request<{
         foregroundProcess: string | null
       }>('getForegroundProcess', { sessionId: id })
-      return {
-        foregroundProcess,
-        hasChildProcesses: this.hasChildProcessesFromForeground(foregroundProcess)
-      }
+      return withLegacyFreshInputAgent(
+        {
+          foregroundProcess,
+          hasChildProcesses: this.hasChildProcessesFromForeground(foregroundProcess)
+        },
+        options
+      )
     }
-    return this.client.request<PtyProcessInspection>('inspectProcess', {
+    const inspection = await this.client.request<PtyProcessInspection>('inspectProcess', {
       sessionId: id,
       ...(options?.expectedIncarnationId
         ? { expectedIncarnationId: options.expectedIncarnationId }
@@ -54,6 +57,7 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
       ...(options?.steadyState === true ? { steadyState: true } : {}),
       ...(options?.ignoreDetached === true ? { ignoreDetached: true } : {})
     })
+    return withLegacyFreshInputAgent(inspection, options)
   }
 
   async getForegroundProcess(id: string): Promise<string | null> {
@@ -244,4 +248,21 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
       }
     })
   }
+}
+
+/** 앱 업데이트 뒤에도 앞서 뜬 daemon 이 세션을 계속 맡는다. 그 daemon 은 freshInputAgent 를 몰라
+ *  값을 비워 돌려주므로, 그대로 두면 모든 세션이 「입력 받는 에이전트 없음」으로 거절된다.
+ *  값이 빠졌을 때만 같은 답의 앞 프로세스 이름으로 판정한다. */
+export function withLegacyFreshInputAgent(
+  inspection: PtyProcessInspection,
+  options: PtyProcessInspectionOptions | undefined
+): PtyProcessInspection {
+  if (
+    !options?.freshInputAgent ||
+    inspection.verdict === 'unverifiable' ||
+    inspection.freshInputAgent !== undefined
+  ) {
+    return inspection
+  }
+  return { ...inspection, freshInputAgent: inspection.foregroundProcess }
 }
