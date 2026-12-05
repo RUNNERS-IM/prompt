@@ -13,6 +13,7 @@ import type {
 } from '../providers/pty-process-inspection'
 import { clientOnlyUnverifiableInspection } from '../../shared/terminal-process-inspection'
 import { remainingDaemonRequestTimeoutMs } from './daemon-request-deadline'
+import { readFreshForegroundInputAgent } from '../providers/fresh-foreground-input-agent'
 
 export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshots {
   // Detached daemon PTYs can host agents; cleanup must not treat every foreground process as an idle shell.
@@ -39,13 +40,13 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
       const { foregroundProcess } = await this.client.request<{
         foregroundProcess: string | null
       }>('getForegroundProcess', { sessionId: id })
-      return withLegacyFreshInputAgent(
-        {
-          foregroundProcess,
-          hasChildProcesses: this.hasChildProcessesFromForeground(foregroundProcess)
-        },
-        options
-      )
+      const inspection = {
+        foregroundProcess,
+        hasChildProcesses: this.hasChildProcessesFromForeground(foregroundProcess)
+      }
+      return options?.freshInputAgent
+        ? { ...inspection, freshInputAgent: await this.readLegacyFreshInputAgent(id) }
+        : inspection
     }
     const inspection = await this.client.request<PtyProcessInspection>('inspectProcess', {
       sessionId: id,
@@ -57,7 +58,26 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
       ...(options?.steadyState === true ? { steadyState: true } : {}),
       ...(options?.ignoreDetached === true ? { ignoreDetached: true } : {})
     })
-    return withLegacyFreshInputAgent(inspection, options)
+    if (
+      options?.freshInputAgent &&
+      inspection.verdict !== 'unverifiable' &&
+      inspection.freshInputAgent === undefined
+    ) {
+      return { ...inspection, freshInputAgent: await this.readLegacyFreshInputAgent(id) }
+    }
+    return inspection
+  }
+
+  /** 앱 업데이트 뒤에도 앞서 뜬 daemon 이 세션을 계속 맡는다. 그 daemon 은 freshInputAgent 를 몰라
+   *  값을 비워 돌려주고, 대신 주는 앞 프로세스 이름은 같은 묶음의 MCP 보조 프로그램(node 등)일 수 있다.
+   *  daemon 은 이 맥에서 돌므로 세션의 셸 pid 로 프로세스 표를 직접 읽어 판정한다. */
+  private async readLegacyFreshInputAgent(id: string): Promise<string | null> {
+    try {
+      const { sessions } = await this.client.request<ListSessionsResult>('listSessions', undefined)
+      return await readLegacyFreshInputAgentFromSessions(sessions, id)
+    } catch {
+      return null
+    }
   }
 
   async getForegroundProcess(id: string): Promise<string | null> {
@@ -250,19 +270,15 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
   }
 }
 
-/** 앱 업데이트 뒤에도 앞서 뜬 daemon 이 세션을 계속 맡는다. 그 daemon 은 freshInputAgent 를 몰라
- *  값을 비워 돌려주므로, 그대로 두면 모든 세션이 「입력 받는 에이전트 없음」으로 거절된다.
- *  값이 빠졌을 때만 같은 답의 앞 프로세스 이름으로 판정한다. */
-export function withLegacyFreshInputAgent(
-  inspection: PtyProcessInspection,
-  options: PtyProcessInspectionOptions | undefined
-): PtyProcessInspection {
-  if (
-    !options?.freshInputAgent ||
-    inspection.verdict === 'unverifiable' ||
-    inspection.freshInputAgent !== undefined
-  ) {
-    return inspection
+
+export async function readLegacyFreshInputAgentFromSessions(
+  sessions: readonly SessionInfo[],
+  id: string,
+  read: typeof readFreshForegroundInputAgent = readFreshForegroundInputAgent
+): Promise<string | null> {
+  const session = sessions.find((candidate) => candidate.sessionId === id)
+  if (!session?.isAlive || !session.pid) {
+    return null
   }
-  return { ...inspection, freshInputAgent: inspection.foregroundProcess }
+  return read(session.pid, id, session.incarnationId ?? id)
 }
