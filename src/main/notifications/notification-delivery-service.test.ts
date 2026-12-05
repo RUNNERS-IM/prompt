@@ -301,3 +301,22 @@ it("tells the phone which server and pane raised it, through the gateway's push"
     expect(push.sends[0]?.notification.executionHost).toBe(executionHost)
   }
 })
+
+it('delegates macOS blocked desktop deduplication after independent mobile fanout', async () => {
+  const { deps, deliverNative, dispatchMobileNotification } = makeHarness(makeSettings())
+  const queueBlocked = vi.fn().mockResolvedValue({ delivered: true })
+  const service = createNotificationDeliveryService({ ...deps, platform: 'darwin', queueBlocked })
+  const blocked = makeRequest({
+    paneKey: `tab:${LEAF}`,
+    attentionKey: 'prompt',
+    agentState: 'blocked'
+  })
+  await service.dispatch(blocked)
+  expect(queueBlocked).toHaveBeenCalledOnce()
+  expect(dispatchMobileNotification).toHaveBeenCalledOnce()
+  await service.dispatch(blocked)
+  expect(dispatchMobileNotification).toHaveBeenCalledOnce()
+  await service.dispatch(makeRequest({ attentionKey: 'completion', agentState: 'done' }))
+  expect(deliverNative).toHaveBeenCalledOnce()
+  expect(queueBlocked).toHaveBeenCalledTimes(2)
+})

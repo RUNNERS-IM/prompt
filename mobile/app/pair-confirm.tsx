@@ -149,9 +149,7 @@ function PairConfirmContent({ routeState }: { routeState: PairConfirmRouteState 
               "Couldn't connect within {{seconds}}s — see log below for where it stalled",
               { seconds: PAIRING_OVERALL_TIMEOUT_MS / 1000 }
             )
-          : t('app.pairConfirm.pairingFailed', 'Pairing failed: {{error}}', {
-              error: err instanceof Error ? err.message : String(err)
-            })
+          : t('app.pairingConnectFailed', 'Could not connect to the computer. Please try again.')
       )
     }
   }

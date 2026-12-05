@@ -252,6 +252,15 @@ html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip {
   border-right-color: transparent;
 }
 
+/* Align the controls to the padded tab contents while keeping each hit area in its row. */
+html.prompt-mac-vibrancy [data-tab-group-strip-id] :is([data-prompt-runners-account], [data-prompt-new-tab]) {
+  translate: 0 2px;
+}
+
+html.prompt-mac-vibrancy [data-prompt-workspace-tab-row] [data-prompt-sidebar-toggle] {
+  translate: 0 4.5px;
+}
+
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip [data-active] {
   border-color: transparent;
   border-radius: 6px 6px 0 0;

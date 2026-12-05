@@ -1450,6 +1450,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminal.restoreFit': TerminalHandle,
   'terminal.reveal': TerminalReveal,
   'terminal.send': TerminalSend,
+  'terminal.sendToAgent': TerminalSend,
   'terminal.setAutoRestoreFit': TerminalSetAutoRestoreFit,
   'terminal.setDisplayMode': TerminalSetDisplayMode,
   'terminal.setPaneTitle': TerminalSetPaneTitle,

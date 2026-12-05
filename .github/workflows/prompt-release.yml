@@ -281,8 +281,7 @@ jobs:
           name: orcad-template
           path: out/orcad-template
 
-      # 서명 없이 묶는다. prompt-win-unsigned 설정은 원래 설정에서 SignPath 서명자 이름과
-      # "업데이트 파일 서명 확인"만 끈 것이다. 이걸 안 끄면 설치된 앱이 다음 업데이트를 거부한다.
+      # 윈도 인증서 없이 묶고, 자동 업데이트 서명은 다음 단계에서 붙인다.
       - name: Package (Windows, unsigned)
         uses: nick-fields/retry@v4
         with:
@@ -293,8 +292,7 @@ jobs:
           command: |
             node config/scripts/ensure-native-runtime.mjs --runtime=electron
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $mode = if ($env:PUBLISH -eq 'true') { 'always' } else { 'never' }
-            pnpm exec electron-builder --config config/scripts/prompt-win-unsigned.electron-builder.config.cjs --win --publish $mode
+            pnpm exec electron-builder --config config/scripts/prompt-win-unsigned.electron-builder.config.cjs --win --publish never
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         env:
           GH_TOKEN: ${{ github.token }}
@@ -312,6 +310,18 @@ jobs:
               throw "Missing Windows node-pty runtime file: $file"
             }
           }
+
+      - name: 윈도 업데이트 설치 파일에 서명하고 초안에 올리기
+        if: env.PUBLISH == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNNERS_UPDATE_SIGNING_KEY: ${{ secrets.RUNNERS_UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          src=src/main/windows-update
+          node --experimental-strip-types "$src/sign-windows-update.mjs" "$src/windows-update-signature.ts" dist "$src/public-keys.json" im.runners.prompt "$VERSION" stable x64
+          gh release upload "v$VERSION" dist/prompt-windows-setup.exe dist/prompt-windows-setup.exe.blockmap dist/latest.yml
 
       - name: Keep the files of a test run
         if: env.PUBLISH != 'true'

@@ -6,6 +6,9 @@ export function createNotificationsApi(): NonNullable<Partial<PreloadApi>['notif
     getDesktopAwayState: async () => undefined,
     dispatch: () => Promise.resolve({ delivered: false, reason: 'not-supported' }),
     dismiss: () => Promise.resolve({ dismissed: 0 }),
+    closeBlockedPanes: () => Promise.resolve(),
+    settleBlockedTerminal: () => Promise.resolve(),
+    settleBlockedPrompt: () => Promise.resolve(),
     // The browser client relays nothing to phones, so there is nothing to settle.
     settleStructuredPrompts: () => Promise.resolve(),
     openSystemSettings: () => Promise.resolve(),

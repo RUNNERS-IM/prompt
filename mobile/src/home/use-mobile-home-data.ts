@@ -34,7 +34,18 @@ import { useMobileHomeHostConnections } from './use-mobile-home-host-connections
 
 export function useMobileHomeData() {
   const router = useRouter()
-  const [hostCatalog, setHostCatalog] = useState<HostCatalogEntry[]>([])
+  const [hostCatalog, updateHostCatalog] = useState<HostCatalogEntry[]>([])
+  const [hostCatalogStatus, setHostCatalogStatus] = useState<'loading' | 'ready' | 'failed'>(
+    'loading'
+  )
+  const [catalogRetry, setCatalogRetry] = useState(0)
+  const catalogRevision = useRef(0)
+  const setHostCatalog = useCallback((catalog: HostCatalogEntry[]) => {
+    catalogRevision.current += 1
+    updateHostCatalog(catalog)
+    setHostCatalogStatus('ready')
+  }, [])
+  const retryHostCatalog = useCallback(() => setCatalogRetry((previous) => previous + 1), [])
   const [statsByHost, setStatsByHost] = useState<Record<string, HomeStatsRow>>({})
   const [worktreeInfo, setWorktreeInfo] = useState<Record<string, HostWorktreeInfo>>({})
   const [accountsByHost, setAccountsByHost] = useState<Record<string, AccountsSnapshot>>({})
@@ -93,20 +104,45 @@ export function useMobileHomeData() {
   useFocusEffect(
     useCallback(() => {
       let stale = false
-      void loadHostCatalog().then(async (catalog) => {
-        if (stale) {
-          return
+      const revision = catalogRevision.current
+      setHostCatalogStatus((status) => (status === 'failed' ? 'loading' : status))
+      void loadHostCatalog().then(
+        (catalog) => {
+          if (stale || revision !== catalogRevision.current) {
+            return
+          }
+          setHostCatalog(catalog)
+          if (catalog.length === 0 || onboardingCheckedRef.current) {
+            return
+          }
+          void loadMobileOnboardingSteps()
+            .then((steps) => {
+              if (stale || onboardingCheckedRef.current) {
+                return
+              }
+              onboardingCheckedRef.current = true
+              if (steps.length > 0) {
+                router.replace(mobileOnboardingDestination(steps))
+              }
+            })
+            .catch((error) => console.warn('[home] loading onboarding failed', error))
+        },
+        (error) => {
+          if (!stale && revision === catalogRevision.current) {
+            console.warn('[home] loading host catalog failed', error)
+            setHostCatalogStatus('failed')
+          }
         }
-        setHostCatalog(catalog)
-        if (catalog.length === 0 || onboardingCheckedRef.current) {
-          return
-        }
-        onboardingCheckedRef.current = true
-        const steps = await loadMobileOnboardingSteps()
-        if (!stale && steps.length > 0) {
-          router.replace(mobileOnboardingDestination(steps))
-        }
-      })
+      )
+      return () => {
+        stale = true
+      }
+    }, [catalogRetry, router, setHostCatalog])
+  )
+
+  useFocusEffect(
+    useCallback(() => {
+      let stale = false
       void AsyncStorage.getItem(LAST_VISITED_WORKTREE_STORAGE_KEY).then((raw) => {
         if (!stale) {
           setLastVisited(readLastVisitedWorktreeRecord(raw))
@@ -128,7 +164,7 @@ export function useMobileHomeData() {
       return () => {
         stale = true
       }
-    }, [router])
+    }, [])
   )
 
   const sortedHosts = useMemo(() => sortHostsByLastConnected(hosts), [hosts])
@@ -174,8 +210,10 @@ export function useMobileHomeData() {
     accountsHosts,
     connectedHosts,
     hostCatalog,
+    hostCatalogStatus,
     hostConnections,
     resumeCard,
+    retryHostCatalog,
     router,
     setHostCatalog,
     sortedHostCatalog,

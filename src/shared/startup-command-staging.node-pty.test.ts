@@ -74,10 +74,14 @@ const PROMPTS: [string, string][] = [
 
 type AgentRun = { argv: string; pgid: number; foregroundPgid: number; shellPid: number }
 
-async function launchInRealShell(shell: LiveShell, prompt: string): Promise<AgentRun | null> {
+async function launchInRealShell(
+  shell: LiveShell,
+  prompt: string,
+  clearInput = false
+): Promise<AgentRun | null> {
   const caseDir = mkdtempSync(join(SANDBOX, `${shell.name}-`))
   const capture = join(caseDir, 'argv')
-  const command = `${quoteStartupArg(AGENT, 'posix')} ${quoteStartupArg(prompt, 'posix')}`
+  const command = `${clearInput ? '\x15' : ''}${quoteStartupArg(AGENT, 'posix')} ${quoteStartupArg(prompt, 'posix')}`
   const staging = stageStartupCommand({
     command,
     shellPath: shell.path,
@@ -98,11 +102,17 @@ async function launchInRealShell(shell: LiveShell, prompt: string): Promise<Agen
       ORCA_TEST_CAPTURE: capture
     }
   })
-  const typeLine = (): void =>
+  let output = ''
+  const typeLine = (): void => {
+    if (clearInput) {
+      proc.write('discard_this_pretyped_prefix ')
+    }
     proc.write(buildStartupCommandSubmission(staging.command, { bracketedPasteSafe: false }))
+  }
   // Fish drops input during startup queries; await its ready marker while other shells receive input at spawn.
   let typed = false
   const onData = proc.onData((data) => {
+    output += data
     if (shell.name !== 'fish') {
       return
     }
@@ -122,6 +132,9 @@ async function launchInRealShell(shell: LiveShell, prompt: string): Promise<Agen
       if (existsSync(capture)) {
         // Redirect creates the file before printf fills it.
         await new Promise((resolve) => setTimeout(resolve, 100))
+        if (clearInput) {
+          expect(output).not.toMatch(/command not found|unknown command/i)
+        }
         const [pgid, foregroundPgid] = readFileSync(`${capture}.job`, 'utf8').trim().split(/\s+/)
         return {
           argv: readFileSync(capture, 'utf8'),
@@ -153,6 +166,22 @@ describeShells('a staged launch line in a real shell', () => {
         // Separate foreground job control is required for Ctrl-Z and shell-in-front detection.
         expect(run?.pgid).not.toBe(run?.shellPid)
         expect(run?.pgid).toBe(run?.foregroundPgid)
+      },
+      20_000
+    )
+  }
+})
+
+describeShells('a startup line clearing pretyped input in a real shell', () => {
+  for (const shell of SHELLS.filter(({ name }) => ['bash', 'zsh', 'fish'].includes(name))) {
+    it.each([
+      ['short', 'one argument'],
+      ['staged', `a long ${'x'.repeat(600)} argument`]
+    ])(
+      `clears input before the %s launch in ${shell.name}`,
+      async (_, prompt) => {
+        const run = await launchInRealShell(shell, prompt, true)
+        expect(run?.argv).toBe(`${prompt}\0`)
       },
       20_000
     )

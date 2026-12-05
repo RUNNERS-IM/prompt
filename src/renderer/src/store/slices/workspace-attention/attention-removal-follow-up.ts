@@ -140,4 +140,14 @@ export function settleAttentionRemovedBy(
     }
   }
   dismissReadNotifications(removed.paneKeys)
+  if (typeof window !== 'undefined') {
+    const state = get()
+    const closed = [...removed.paneKeys].filter((key) => {
+      const tabId = paneKeyTabId(key)
+      return tabId !== null && !findTabOwner(state, tabId)
+    })
+    if (closed.length > 0) {
+      void window.api?.notifications?.closeBlockedPanes?.(closed)?.catch(() => {})
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@orca/process-host'
 import { randomBytes } from 'node:crypto'
 import { statSync } from 'node:fs'
 import { parse, resolve } from 'node:path'
@@ -34,23 +34,21 @@ const LOCAL_ONLY_FLAGS = new Set(['ssh-host', 'attach', 'environment', 'pairing-
 
 export type CommandRunner = (file: string, args: string[], timeoutMs: number) => Promise<string>
 
-export const runCommand: CommandRunner = (file, args, timeoutMs) =>
-  new Promise((done, fail) => {
-    execFile(
-      file,
-      args,
-      { timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 },
-      (error, stdout, stderr) => {
-        if (error) {
-          // The CLI reports its failures on stdout under --json; ssh reports on stderr.
-          const detail = String(stderr).trim() || String(stdout).trim() || error.message
-          fail(Object.assign(new Error(detail), { code: error.code }))
-          return
-        }
-        done(String(stdout))
-      }
-    )
+export const runCommand: CommandRunner = async (file, args, timeoutMs) => {
+  const result = await runProcess({
+    program: file,
+    args,
+    timeoutMs,
+    maxOutputBytes: 32 * 1024 * 1024
   })
+  if (result.code !== 0 || result.timedOut) {
+    // CLI failures are printed on stdout under --json; SSH transport failures go to stderr.
+    const detail =
+      result.stderr.trim() || result.stdout.trim() || `${file} exited with code ${result.code}`
+    throw Object.assign(new Error(detail), { stdout: result.stdout })
+  }
+  return result.stdout
+}
 
 export function assertMacHostCommands(flag: string): void {
   if (process.platform !== 'darwin') {
@@ -179,12 +177,44 @@ export async function sendToHost(
   const note = remotePath ? `(사진: ${remotePath})` : undefined
   const message = note ? (text ? `${text} ${note}` : note) : text
   const waitSubmitSeconds = Number(flags.get('wait-submit')) || 0
-  const output = await run(
-    'ssh',
-    [...SSH_OPTIONS, host, remoteCommand(forwardedSendArgs(flags, message))],
-    SEND_TIMEOUT_MS + waitSubmitSeconds * 1000
-  )
-  return readRemoteSendReply(output, host, flags.has('json'))
+  try {
+    const output = await run(
+      'ssh',
+      [...SSH_OPTIONS, host, remoteCommand(forwardedSendArgs(flags, message))],
+      SEND_TIMEOUT_MS + waitSubmitSeconds * 1000
+    ).catch((error: unknown) => {
+      if (
+        error instanceof Error &&
+        'stdout' in error &&
+        typeof error.stdout === 'string' &&
+        parseRemoteReply(error.stdout)?.ok === false
+      ) {
+        return error.stdout
+      }
+      throw error
+    })
+    return readRemoteSendReply(output, host, flags.has('json'))
+  } catch (error) {
+    if (remotePath && error instanceof RuntimeClientError && error.code === 'agent_not_running') {
+      try {
+        const removed = await run(
+          'ssh',
+          [...SSH_OPTIONS, host, `rm -f -- ${remotePath} && printf removed`],
+          SEND_TIMEOUT_MS
+        )
+        if (removed !== 'removed') {
+          throw new Error('attachment_cleanup_unconfirmed')
+        }
+      } catch {
+        const detail =
+          resolveCliLocale() === 'ko'
+            ? `첨부 파일 정리를 확인하지 못했습니다. ${host}:${remotePath}`
+            : `Could not confirm removal of the attachment at ${host}:${remotePath}.`
+        throw new RuntimeClientError(error.code, `${error.message} ${detail}`)
+      }
+    }
+    throw error
+  }
 }
 
 export type TailscaleMac = { name: string; self: boolean }
@@ -249,11 +279,7 @@ export async function readRemoteCompact(
   args: readonly string[],
   run: CommandRunner = runCommand
 ): Promise<unknown> {
-  const output = await run(
-    'ssh',
-    [...SSH_OPTIONS, host, remoteCommand(args)],
-    COMPACT_TIMEOUT_MS
-  )
+  const output = await run('ssh', [...SSH_OPTIONS, host, remoteCommand(args)], COMPACT_TIMEOUT_MS)
   return asRecord(asRecord(JSON.parse(output))?.result)?.items
 }
 

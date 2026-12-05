@@ -31,9 +31,7 @@ import {
   installMacosVisibilityRepaint,
   MIN_HEIGHT,
   MIN_WIDTH,
-  TITLEBAR_CSS_CENTER,
-  TRAFFIC_LIGHT_RADIUS,
-  TRAFFIC_LIGHT_X
+  getTrafficLightPosition
 } from './main-window-visual-lifecycle'
 import { installMainWindowWebviewSecurity } from './main-window-webview-security'
 import { rectHasVisibleAreaOnAnyDisplay } from './window-bounds-validation'
@@ -129,10 +127,7 @@ export function createMainWindow(
     // Start at 1x traffic-light position; syncTrafficLightPosition follows zoom.
     ...(process.platform === 'darwin'
       ? {
-          trafficLightPosition: {
-            x: TRAFFIC_LIGHT_X,
-            y: TITLEBAR_CSS_CENTER - TRAFFIC_LIGHT_RADIUS
-          }
+          trafficLightPosition: getTrafficLightPosition()
         }
       : {}),
     icon: getAppIconPath(settings?.appIcon),

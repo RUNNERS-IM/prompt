@@ -33,6 +33,51 @@ function terminalClient(
   return client
 }
 
+describe('Prompt session send', () => {
+  it.each([['개발'], [undefined]])('guards a named or current session (%s)', async (selector) => {
+    const handle = 'term-1'
+    const call = vi
+      .fn()
+      .mockResolvedValueOnce({
+        id: 'lookup',
+        ok: true,
+        result: selector
+          ? {
+              terminals: [
+                { handle, tabName: '개발', worktreePath: '/tmp/worktree', agentIdentity: 'claude' }
+              ]
+            }
+          : { handle },
+        _meta: { runtimeId: 'runtime' }
+      })
+      .mockRejectedValue(new RuntimeClientError('agent_not_running', 'agent_not_running'))
+    const client = terminalClient(call)
+    vi.spyOn(client, 'isRemote', 'get').mockReturnValue(true)
+    const { PROMPT_SESSION_HANDLERS } = await import('./prompt-session.js')
+    const flags = new Map<string, string | boolean>([
+      ['text', '시험 메시지'],
+      ['interrupt', true],
+      ['enter', true]
+    ])
+    if (selector) {
+      flags.set('session', selector)
+    }
+    await expect(
+      PROMPT_SESSION_HANDLERS['prompt session send']({
+        flags,
+        client,
+        cwd: '/tmp/worktree',
+        json: true
+      })
+    ).rejects.toMatchObject({ code: 'agent_not_running' })
+    expect(call).toHaveBeenCalledWith(
+      'terminal.sendToAgent',
+      expect.objectContaining({ terminal: handle })
+    )
+    expect(call.mock.calls.map(([method]) => method)).not.toContain('terminal.send')
+  })
+})
+
 describe('terminal close CLI', () => {
   afterEach(() => {
     vi.restoreAllMocks()

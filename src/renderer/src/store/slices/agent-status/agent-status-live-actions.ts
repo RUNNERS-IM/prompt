@@ -1,3 +1,4 @@
+import { buildAgentNotificationId } from '../../../../../shared/agent-notification-id'
 import { resolvePaneKey } from '../../../lib/agent-status-pane-ownership'
 import type { AgentStatusSlice } from './agent-status-slice-contract'
 import type { AgentStatusRuntime } from './agent-status-runtime'
@@ -143,6 +144,23 @@ export function createAgentStatusLiveActions(
       return
     }
     const { entry } = builtResult
+    const previous = current.agentStatusByPaneKey[paneKey]
+    if (
+      previous &&
+      (previous.state === 'blocked' || previous.state === 'waiting') &&
+      (entry.state === 'working' || entry.state === 'done') &&
+      entry.stateStartedAt > previous.stateStartedAt &&
+      previous.connectionId === entry.connectionId
+    ) {
+      const id = buildAgentNotificationId({
+        worktreeId: previous.worktreeId,
+        paneKey,
+        stateStartedAt: previous.stateStartedAt
+      })
+      if (id && typeof window !== 'undefined') {
+        void window.api?.notifications?.settleBlockedTerminal?.(id)?.catch(() => {})
+      }
+    }
     const shouldReplaceGeneratedTitle = generatedTitleReplacesExisting(entry)
     const mayWriteGeneratedTitle =
       get().settings?.tabAutoGenerateTitle === true &&

@@ -1,3 +1,4 @@
+import type { BlockedNotificationPresentation } from '../notifications/macos-blocked-notification-batch'
 import { app, Notification } from 'electron'
 import type {
   NotificationDispatchRequest,
@@ -23,17 +24,19 @@ import { getTrustedUIRendererWindow } from './ui'
 export function deliverNativeNotification(
   args: NotificationDispatchRequest,
   notificationOptions: ReturnType<typeof buildNotificationOptions>,
-  settings: NotificationSettings
+  settings: NotificationSettings,
+  presentation?: BlockedNotificationPresentation
 ): NotificationDispatchResult | Promise<NotificationDispatchResult> {
   if (getEffectiveNotificationSoundId(settings) !== 'system') {
     notificationOptions.silent = true
   }
   const notification = new Notification({
     ...notificationOptions,
-    ...macosNotificationIdentity(args)
+    ...(presentation ? { id: presentation.id } : macosNotificationIdentity(args))
   })
-  if (args.notificationId) {
-    const previous = activeNotificationsById.get(args.notificationId)
+  const notificationId = presentation?.id ?? args.notificationId
+  if (notificationId) {
+    const previous = activeNotificationsById.get(notificationId)
     if (previous) {
       previous.notification.close()
       previous.release()
@@ -43,25 +46,30 @@ export function deliverNativeNotification(
   // Retain the notification and click handler through display lifetime.
   let clickHandler: (() => void) | null = null
   let failedHandler: ((_event: unknown, error?: string) => void) | null = null
-  const entryForId: { notification: Notification; release: () => void } | null = args.notificationId
+  const entryForId: { notification: Notification; release: () => void } | null = notificationId
     ? { notification, release: () => {} }
     : null
-  const release = retainNotificationUntilRelease(notification, () => {
-    if (clickHandler) {
-      notification.removeListener('click', clickHandler)
-      clickHandler = null
-    }
-    if (failedHandler) {
-      notification.removeListener('failed', failedHandler)
-      failedHandler = null
-    }
-    if (args.notificationId && activeNotificationsById.get(args.notificationId) === entryForId) {
-      activeNotificationsById.delete(args.notificationId)
-    }
-  })
-  if (entryForId && args.notificationId) {
+  const release = retainNotificationUntilRelease(
+    notification,
+    () => {
+      if (clickHandler) {
+        notification.removeListener('click', clickHandler)
+        clickHandler = null
+      }
+      if (failedHandler) {
+        notification.removeListener('failed', failedHandler)
+        failedHandler = null
+      }
+      if (notificationId && activeNotificationsById.get(notificationId) === entryForId) {
+        activeNotificationsById.delete(notificationId)
+      }
+      presentation?.onClose()
+    },
+    Boolean(presentation)
+  )
+  if (entryForId && notificationId) {
     entryForId.release = release
-    activeNotificationsById.set(args.notificationId, entryForId)
+    activeNotificationsById.set(notificationId, entryForId)
   }
 
   failedHandler = (_event, error) => {
@@ -73,15 +81,15 @@ export function deliverNativeNotification(
   }
   notification.on('failed', failedHandler)
 
-  const worktreeId = args.worktreeId
-  const paneTarget = args.paneKey ? parsePaneKey(args.paneKey) : null
-  // Structured chat keys have synthetic leaves; reveal their unified tab instead of a nonexistent PTY pane.
-  const chatTarget = args.surface === 'agent-session' ? paneTarget : null
-  // Repo-less folder/floating workspaces still bind clicks through their pane target.
-  const repoId = worktreeId?.includes('::') ? getRepoIdFromWorktreeId(worktreeId) : null
-  if (worktreeId && (repoId !== null || paneTarget)) {
+  const hasClickTarget =
+    args.worktreeId &&
+    (args.worktreeId.includes('::') || (args.paneKey && parsePaneKey(args.paneKey)))
+  if (presentation || hasClickTarget) {
     clickHandler = () => {
-      release()
+      const target = presentation ? presentation.getClickTarget() : args
+      if (!presentation) {
+        release()
+      }
       const win = getTrustedUIRendererWindow()
       if (!win || win.isDestroyed()) {
         return
@@ -90,6 +98,13 @@ export function deliverNativeNotification(
         app.focus({ steal: true })
       }
       safelyRevealWindow(win)
+      if (!target?.worktreeId) {
+        return
+      }
+      const worktreeId = target.worktreeId
+      const paneTarget = target.paneKey ? parsePaneKey(target.paneKey) : null
+      const chatTarget = target.surface === 'agent-session' ? paneTarget : null
+      const repoId = worktreeId.includes('::') ? getRepoIdFromWorktreeId(worktreeId) : null
       if (repoId !== null) {
         win.webContents.send('ui:activateWorktree', { repoId, worktreeId })
       }
@@ -109,7 +124,7 @@ export function deliverNativeNotification(
         tabId: paneTarget.tabId,
         worktreeId,
         leafId: paneTarget.leafId,
-        ackPaneKeyOnSuccess: args.paneKey,
+        ackPaneKeyOnSuccess: target.paneKey,
         flashFocusedPane: true,
         scrollToBottomIfOutputSinceLastView: true
       })

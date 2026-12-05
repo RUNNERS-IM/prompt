@@ -43,7 +43,8 @@ async function sessionHandle(ctx: HandlerContext): Promise<string> {
 /** Run a terminal command against the session's terminal, keeping every other flag. */
 function onSessionTerminal(
   terminalCommand: string,
-  adapt: (flags: Map<string, string | boolean>) => void = () => {}
+  adapt: (flags: Map<string, string | boolean>) => void = () => {},
+  handler?: CommandHandler
 ): CommandHandler {
   return async (ctx) => {
     const flags = new Map(ctx.flags)
@@ -59,7 +60,9 @@ function onSessionTerminal(
       )
     }
     adapt(flags)
-    await dispatch(['terminal', terminalCommand], { ...ctx, flags })
+    await (handler
+      ? handler({ ...ctx, flags })
+      : dispatch(['terminal', terminalCommand], { ...ctx, flags }))
   }
 }
 
@@ -270,7 +273,8 @@ export const PROMPT_SESSION_HANDLERS: Record<string, CommandHandler> = {
       return
     }
     assertNoAttachWithoutHost(ctx.flags)
-    await onSessionTerminal('send')(ctx)
+    const { guardedSessionSendHandler } = await import('./terminal-send.js')
+    await onSessionTerminal('send', undefined, guardedSessionSendHandler)(ctx)
   },
   'prompt session wait': onSessionTerminal('wait'),
   'prompt session compact': compactSessions,

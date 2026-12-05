@@ -108,10 +108,10 @@ describe('createMainWindow', () => {
 
     expect(syncListener).toBeTypeOf('function')
 
-    syncListener?.({} as never, 1.2)
+    syncListener?.({ sender: webContents } as never, 1.2)
 
     if (process.platform === 'darwin') {
-      expect(browserWindowInstance.setWindowButtonPosition).toHaveBeenCalledWith({ x: 24, y: 25 })
+      expect(browserWindowInstance.setWindowButtonPosition).toHaveBeenCalledWith({ x: 24, y: 16 })
       return
     }
 

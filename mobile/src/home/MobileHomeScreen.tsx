@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react'
-import { Alert } from 'react-native'
+import { Alert, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useOpenMobileAccounts } from '../accounts/use-open-mobile-accounts'
 import { getProvenCachedWorktrees } from '../cache/worktree-cache'
 import { ActionSheetModal } from '../components/ActionSheetModal'
 import { ConfirmModal } from '../components/ConfirmModal'
+import { LoadingSpinner } from '../components/LoadingSpinner'
+import { MobileLoadErrorState } from '../components/MobileLoadErrorState'
 import { getHostListActionSheetActions } from '../host-list-action-sheet-actions'
 import { hostRouteWithNotice } from '../host-route-notice'
 import { useResponsiveLayout } from '../layout/responsive-layout'
@@ -117,7 +119,16 @@ export function MobileHomeScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <MobileHomeTopBar onOpenSettings={() => data.router.push('/settings')} />
-      {data.hostCatalog.length === 0 ? (
+      {data.hostCatalogStatus === 'loading' ? (
+        <View style={styles.loading} accessibilityRole="progressbar">
+          <LoadingSpinner size={24} color={colors.textSecondary} />
+        </View>
+      ) : data.hostCatalogStatus === 'failed' ? (
+        <MobileLoadErrorState
+          message={t('home.screen.hostCatalogLoadFailed', 'Could not load your computers.')}
+          onRetry={data.retryHostCatalog}
+        />
+      ) : data.hostCatalog.length === 0 ? (
         <MobileHomeEmptyState
           bottomInset={insets.bottom}
           contentMaxWidth={contentMaxWidth}
@@ -204,5 +215,6 @@ export function MobileHomeScreen() {
 }
 
 const styles = themedStyleSheet(() => ({
-  container: { flex: 1, backgroundColor: colors.bgBase }
+  container: { flex: 1, backgroundColor: colors.bgBase },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' }
 }))

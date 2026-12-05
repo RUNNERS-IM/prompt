@@ -16,6 +16,8 @@ import { isMainWindowVisible } from '../window/main-window-visibility'
 import { activeNotificationsById } from './native-notification-lifecycle'
 import { deliverNativeNotification } from './native-notification-delivery'
 import { removeReadMacosNotifications } from './macos-notification-center'
+import { translateMain } from '../i18n/main-i18n'
+import { createMacosBlockedNotificationBatch } from '../notifications/macos-blocked-notification-batch'
 import { createNotificationDeliveryService } from '../notifications/notification-delivery-service'
 import { createAnnouncedNotificationRegistry } from '../notifications/announced-notification-registry'
 import { registerNotificationSoundHandlers } from './notification-sound-ipc'
@@ -91,6 +93,34 @@ export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntime
   )
 
   const announced = createAnnouncedNotificationRegistry()
+  const blockedBatch =
+    process.platform === 'darwin'
+      ? createMacosBlockedNotificationBatch({
+          now: Date.now,
+          title: (count) =>
+            translateMain(
+              'notifications.blockedBatch.title',
+              '{{count}} sessions are waiting for an answer'
+            ).replace('{{count}}', String(count)),
+          show: async (request, options, settings, presentation) => {
+            const authorization = await readNotificationAuthorizationStatus()
+            if (!presentation.getClickTarget()) {
+              return { delivered: false, reason: 'processed' }
+            }
+            if (authorization === 'denied' || authorization === 'not-determined') {
+              recordNotificationDeliveryOutcome('failed')
+              return { delivered: false, reason: 'blocked-by-system' }
+            }
+            return deliverNativeNotification(request, options, settings, presentation)
+          },
+          remove: (id) => {
+            const entry = activeNotificationsById.get(id)
+            entry?.notification.close()
+            entry?.release()
+            Notification.remove([id])
+          }
+        })
+      : undefined
 
   ipcMain.removeHandler('notifications:dismiss')
   ipcMain.handle(
@@ -110,6 +140,7 @@ export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntime
             !announced.isBounded(id)
         )
       )
+      blockedBatch?.read(uniqueIds)
       const genericMobileIds = new Set(uniqueIds)
       // Positioned structured alerts need the journal boundary; pane-wide reads retire the rest.
       for (const paneKey of Array.isArray(paneKeys) ? paneKeys : []) {
@@ -117,6 +148,7 @@ export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntime
           const read = Array.isArray(reads)
             ? reads.find((item) => isStructuredAttentionRead(item) && item.paneKey === paneKey)
             : undefined
+          blockedBatch?.read(uniqueIds, paneKey, read)
           const retired = announced.take(paneKey, read)
           for (const entry of retired) {
             uniqueIds.add(entry.id)
@@ -159,6 +191,7 @@ export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntime
     readAuthorizationStatus: readNotificationAuthorizationStatus,
     recordDeliveryOutcome: recordNotificationDeliveryOutcome,
     deliverNative: deliverNativeNotification,
+    queueBlocked: blockedBatch?.enqueue,
     platform: process.platform,
     now: () => Date.now(),
     recordAnnounced: (request) => {
@@ -175,6 +208,33 @@ export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntime
     (_event, scope: unknown, sessionId: unknown): void => {
       if (isAgentSessionExecutionLocation(scope) && typeof sessionId === 'string' && sessionId) {
         runtime?.reconcileStructuredPromptAttention({ scope, sessionId, pendingPromptIds: [] })
+      }
+    }
+  )
+
+  ipcMain.removeHandler('notifications:closeBlockedPanes')
+  ipcMain.handle('notifications:closeBlockedPanes', (_event, paneKeys: unknown) => {
+    if (Array.isArray(paneKeys)) {
+      blockedBatch?.closePanes(paneKeys.filter((key): key is string => typeof key === 'string'))
+    }
+  })
+  ipcMain.removeHandler('notifications:settleBlockedTerminal')
+  ipcMain.handle('notifications:settleBlockedTerminal', (_event, id: unknown) => {
+    if (typeof id === 'string') {
+      blockedBatch?.read(new Set([id]))
+    }
+  })
+  ipcMain.removeHandler('notifications:settleBlockedPrompt')
+  ipcMain.handle(
+    'notifications:settleBlockedPrompt',
+    (_event, scope: unknown, sessionId: unknown, through: unknown) => {
+      if (
+        isAgentSessionExecutionLocation(scope) &&
+        typeof sessionId === 'string' &&
+        typeof through === 'number' &&
+        Number.isFinite(through)
+      ) {
+        blockedBatch?.settleStructured(scope, sessionId, through)
       }
     }
   )

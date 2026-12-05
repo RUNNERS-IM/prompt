@@ -36,6 +36,7 @@ const STAGING_SHELLS = new Set(['bash', 'zsh', 'sh', 'dash', 'fish', 'ksh', 'mks
 const SOURCING_SHELLS = new Set(['bash', 'zsh', 'sh', 'dash', 'fish'])
 
 const encoder = new TextEncoder()
+const CLEAR_INPUT_LINE = '\x15'
 
 export function stagingShellName(shellPath: string | undefined): string | null {
   const name = shellPath?.split('/').pop()?.replace(/^-/, '').toLowerCase()
@@ -44,6 +45,11 @@ export function stagingShellName(shellPath: string | undefined): string | null {
 
 function stripSubmitTerminator(command: string): string {
   return command.replace(/(\r\n|\r|\n)$/, '')
+}
+
+function startupScriptBody(command: string): string {
+  const line = stripSubmitTerminator(command)
+  return line.startsWith(CLEAR_INPUT_LINE) ? line.slice(1) : line
 }
 
 export function shouldStageStartupCommand(args: {
@@ -57,7 +63,7 @@ export function shouldStageStartupCommand(args: {
     return false
   }
   const shellName = stagingShellName(args.shellPath)
-  const body = stripSubmitTerminator(args.command)
+  const body = startupScriptBody(args.command)
   const needsStaging =
     hasControlByte(body) || encoder.encode(body).byteLength > TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES
   if (shellName === null) {
@@ -85,6 +91,7 @@ export function stageStartupCommand(args: {
   orcaBuiltLine?: boolean
   platform?: NodeJS.Platform
   directory?: string
+  onLeadingControlByte?: () => void
 }): StartupCommandStaging {
   const platform = args.platform ?? process.platform
   if (!shouldStageStartupCommand({ ...args, platform })) {
@@ -102,13 +109,20 @@ export function stageStartupCommand(args: {
     `${STAGED_STARTUP_COMMAND_PREFIX}${randomBytes(8).toString('hex')}.sh`
   )
   const quotedPath = quoteStartupArg(scriptPath, 'posix')
+  const body = startupScriptBody(args.command)
+  if (hasControlByte(body.slice(0, 1))) {
+    try {
+      args.onLeadingControlByte?.()
+    } catch {
+      // Diagnostics must not prevent launch.
+    }
+  }
   try {
     // Unlink before the agent starts; the shell continues reading its open file.
-    writeFileSync(
-      scriptPath,
-      `command rm -f -- ${quotedPath}\n${stripSubmitTerminator(args.command)}\n`,
-      { mode: 0o600, flag: 'wx' }
-    )
+    writeFileSync(scriptPath, `command rm -f -- ${quotedPath}\n${body}\n`, {
+      mode: 0o600,
+      flag: 'wx'
+    })
   } catch (error) {
     return {
       command: args.command,
@@ -117,7 +131,9 @@ export function stageStartupCommand(args: {
     }
   }
   return {
-    command: stagedScriptLine(shellName, quotedPath),
+    command:
+      (args.command.startsWith(CLEAR_INPUT_LINE) ? CLEAR_INPUT_LINE : '') +
+      stagedScriptLine(shellName, quotedPath),
     delivery: 'staged',
     scriptPath
   }

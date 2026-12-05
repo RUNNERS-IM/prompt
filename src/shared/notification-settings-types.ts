@@ -54,6 +54,7 @@ export type NotificationDispatchRequest = {
   terminalTitle?: string
   isActiveWorktree?: boolean
   agentType?: AgentType
+  blockedAt?: number
   agentState?: AgentStatusState
   agentPrompt?: string
   agentToolName?: string
@@ -79,6 +80,8 @@ export type NotificationDispatchResult = {
     | 'host-muted'
     | 'suppressed-focus'
     | 'cooldown'
+    | 'batched'
+    | 'processed'
     | 'not-supported'
     | 'not-displayed'
     | 'blocked-by-system'

@@ -168,7 +168,7 @@ export class UpdaterSetup extends UpdaterAutoInstall {
     // Keep native updater diagnostics visible through local logging.
     autoUpdater.logger = createUpdaterDiagnosticLogger() as never
 
-    // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
+    // 윈도 업데이트 서명 검사는 로더에서 설치 경로까지 함께 연결한다.
     if (this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL({
         provider: 'generic',

@@ -1,3 +1,4 @@
+import { readFreshForegroundInputAgent } from './fresh-foreground-input-agent'
 import type * as pty from 'node-pty'
 import type {
   IPtyProvider,
@@ -157,6 +158,15 @@ export class LocalPtyProvider implements IPtyProvider {
         foregroundProcess: null,
         hasChildProcesses: true,
         childProcessEvidence: 'unverifiable'
+      }
+    }
+    if (options?.freshInputAgent) {
+      const name = await readFreshForegroundInputAgent(proc.pid, id, incarnation)
+      return {
+        foregroundProcess: null,
+        hasChildProcesses: true,
+        freshInputAgent:
+          ptyProcesses.get(id) === proc && ptyIncarnations.get(id) === incarnation ? name : null
       }
     }
     const foregroundProcess = await (process.platform === 'win32' && options?.steadyState !== true

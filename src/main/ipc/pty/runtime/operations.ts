@@ -155,7 +155,7 @@ export async function getForegroundProcessFromRuntimeController(ptyId: string) {
 
 export async function inspectProcessFromRuntimeController(
   ptyId: string,
-  options?: { expectedIncarnationId?: string }
+  options?: { expectedIncarnationId?: string; freshInputAgent?: true }
 ) {
   return inspectPtyProviderProcess(getProviderForPty(ptyId), ptyId, options)
 }

@@ -111,6 +111,7 @@ function RightSidebarInner(): React.JSX.Element {
       <TooltipTrigger asChild>
         <button
           type="button"
+          data-prompt-sidebar-toggle=""
           className="sidebar-toggle mr-1"
           onClick={toggleRightSidebar}
           aria-label={translate(

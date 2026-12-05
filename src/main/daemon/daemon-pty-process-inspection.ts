@@ -50,6 +50,7 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
         ? { expectedIncarnationId: options.expectedIncarnationId }
         : {}),
       // Additive: an older daemon ignores it and pays for the full capture.
+      ...(options?.freshInputAgent ? { freshInputAgent: true } : {}),
       ...(options?.steadyState === true ? { steadyState: true } : {}),
       ...(options?.ignoreDetached === true ? { ignoreDetached: true } : {})
     })

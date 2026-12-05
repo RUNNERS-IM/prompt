@@ -40,6 +40,16 @@ export const notificationsApi = {
     reads === undefined
       ? ipcRenderer.invoke('notifications:dismiss', ids, paneKeys)
       : ipcRenderer.invoke('notifications:dismiss', ids, paneKeys, reads),
+  closeBlockedPanes: (paneKeys: string[]): Promise<void> =>
+    ipcRenderer.invoke('notifications:closeBlockedPanes', paneKeys),
+  settleBlockedTerminal: (id: string): Promise<void> =>
+    ipcRenderer.invoke('notifications:settleBlockedTerminal', id),
+  settleBlockedPrompt: (
+    scope: AgentSessionExecutionLocation,
+    sessionId: string,
+    through: number
+  ): Promise<void> =>
+    ipcRenderer.invoke('notifications:settleBlockedPrompt', scope, sessionId, through),
   settleStructuredPrompts: (
     scope: AgentSessionExecutionLocation,
     sessionId: string

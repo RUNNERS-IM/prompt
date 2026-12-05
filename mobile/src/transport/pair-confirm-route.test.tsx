@@ -193,11 +193,12 @@ describe('pair confirmation route ownership', () => {
     await act(async () => {
       pending.reject(new Error('unreachable desktop'))
     })
-    expect(screenText()).toContain('unreachable desktop')
+    expect(screenText()).toContain('Could not connect to the computer. Please try again.')
+    expect(screenText()).not.toContain('unreachable desktop')
 
     await renderCode(offerCode('second'))
     expect(screenText()).toContain('Pair with this desktop?')
-    expect(screenText()).not.toContain('unreachable desktop')
+    expect(screenText()).not.toContain('Could not connect to the computer. Please try again.')
     vi.mocked(console.warn).mockRestore()
   })
 

@@ -1,3 +1,4 @@
+import { readFreshForegroundInputAgent } from '../providers/fresh-foreground-input-agent'
 import { pruneRetiredPtyIncarnations } from '../../shared/retired-pty-incarnations'
 import { getInspectableTerminalHostSession } from './terminal-host-session-access'
 import { isShellProcess } from '../../shared/agent-detection'
@@ -23,6 +24,7 @@ export type TerminalHostProcessInspection = {
   foregroundProcess: string | null
   hasChildProcesses: boolean
   childProcessEvidence?: PtyChildProcessVerdict
+  freshInputAgent?: string | null
   foregroundProcessEvidence?: RemoteForegroundEvidence
 }
 
@@ -39,6 +41,7 @@ export async function inspectTerminalHostProcess(args: {
   /** The caller is a self-correcting poll that only reads the process name, never evidence. */
   steadyState?: boolean
   ignoreDetached?: boolean
+  freshInputAgent?: true
   retiredIncarnation?: RetiredIncarnation
   authorityGeneration: string
   nextObservationEpoch: () => number
@@ -211,6 +214,16 @@ export function inspectTerminalHostSession(
     sessionId,
     options?.expectedIncarnationId
   )
+  if (options?.freshInputAgent) {
+    const read = session?.isAlive
+      ? readFreshForegroundInputAgent(session.pid, sessionId, session.incarnationId)
+      : Promise.resolve(null)
+    return read.then((name) => ({
+      foregroundProcess: null,
+      hasChildProcesses: true,
+      freshInputAgent: sessions.get(sessionId) === session && session?.isAlive ? name : null
+    }))
+  }
   return inspectTerminalHostProcess({
     sessionId,
     currentSession: () => sessions.get(sessionId),

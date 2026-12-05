@@ -15,6 +15,7 @@ import {
 } from './left-sidebar-appearance'
 import { DEFAULT_SOURCE_CONTROL_GROUP_ORDER } from './source-control-group-order'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from './terminal-scrollback-policy'
+import { DEFAULT_TERMINAL_LINE_HEIGHT } from './terminal-line-height-settings'
 
 export function buildDefaultSettings(args: {
   workspaceDir: string
@@ -70,7 +71,7 @@ export function buildDefaultSettings(args: {
     terminalFontFamily: args.terminalFontFamily,
     terminalFontWeight: DEFAULT_TERMINAL_FONT_WEIGHT,
     terminalFontWeightBold: DEFAULT_TERMINAL_FONT_WEIGHT_BOLD,
-    terminalLineHeight: 1,
+    terminalLineHeight: DEFAULT_TERMINAL_LINE_HEIGHT,
     terminalScrollSensitivity: 1.15,
     terminalFastScrollSensitivity: 5,
     terminalTuiScrollSensitivity: 1,
