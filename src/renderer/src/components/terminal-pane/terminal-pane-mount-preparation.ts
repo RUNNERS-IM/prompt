@@ -28,7 +28,6 @@ import { fitAndFocusPanes, fitPanes } from './pane-helpers'
 import { registerRuntimeTerminalTab } from '@/runtime/mounted-terminal-tab-registry'
 import { normalizeTerminalLayoutSnapshot } from './layout-serialization'
 import { applyTerminalAppearance } from './terminal-appearance'
-import { terminalLinkClickBehaviorFor } from './terminal-link-click-behavior'
 import { createTerminalPanePtyDeps } from './terminal-pane-pty-deps'
 import type { DeferredSplitPaneHandoffHandle } from './deferred-split-pane-handoff'
 import {
@@ -135,11 +134,7 @@ export function prepareTerminalPaneMount(
       canOpenOwnedBrowserForPane(paneId)
     )
   const getLinkActionContext = (paneId: number): TerminalLinkActionContext | null => {
-    const plainClickBehavior = terminalLinkClickBehaviorFor(deps.settingsRef.current)
     const middleClickBehavior = deps.settingsRef.current?.terminalUrlMiddleClickBehavior ?? 'open'
-    if (plainClickBehavior === 'none' && middleClickBehavior === 'none') {
-      return null
-    }
     const pane = deps.managerRef.current?.getPanes().find((candidate) => candidate.id === paneId)
     const pointerGesture = refs.linkPointerGesturesRef.current.get(paneId)
     const suppression =
@@ -151,9 +146,7 @@ export function prepareTerminalPaneMount(
       paneId,
       pointerGesture,
       claimPtyMouse: suppression.claimAction,
-      request: deps.requestTerminalLinkAction,
       focusTerminal: () => pane.terminal.focus(),
-      plainClickBehavior,
       middleClickBehavior,
       sourceOwner: getHttpLinkSourceOwnerForPane(paneId)
     }
@@ -240,7 +233,7 @@ export function prepareTerminalPaneMount(
     getPtyIdForPane: (paneId) => paneTransports.get(paneId)?.getPtyId() ?? null,
     getTabWideAgentHintLeafId: deps.getTabWideAgentHintLeafId
   })
-  const fileOpenLinkHint = getTerminalFileOpenHint()
+  const fileOpenLinkHint = getTerminalFileOpenHint(false)
   const getUrlOpenLinkHint = (paneId: number): string =>
     getTerminalUrlOpenHint({
       ...terminalUrlOpenHintOptionsFor(
@@ -248,7 +241,7 @@ export function prepareTerminalPaneMount(
         getHttpLinkSourceOwnerForPane(paneId),
         canOpenOwnedBrowserForPane(paneId)
       ),
-      showActions: terminalLinkClickBehaviorFor(deps.settingsRef.current) === 'actions'
+      showActions: false
     })
   return {
     container,

@@ -9284,15 +9284,6 @@
             "c3903322d2": "기본 홈 페이지",
             "19ea5607cf": "로컬호스트 워크트리 레이블",
             "4e0fdf0a3f": "브라우저 탭을 쉽게 구분할 수 있도록 작업 창 포트를 워크트리마다 다른 Orca 로컬 호스트 URL로 엽니다.",
-            "terminalLinkActions": {
-              "terminal": "터미널",
-              "chat": "채팅",
-              "click": "클릭",
-              "actions": "행위",
-              "popover": "팝오버",
-              "menu": "메뉴",
-              "disable": "비활성화"
-            },
             "6f5199381e": "포트",
             "8f036ea11f": "워크트리",
             "c4e3bf3282": "탭",
@@ -11728,19 +11719,6 @@
         "TerminalAdvancedTypographyControls": {
           "f5fa1a08f1": "굵은 글꼴 두께",
           "0e0d1ee15a": "글꼴 두께와 따로 조정합니다. 어떤 글꼴은 여러 값을 같은 두께로 그리므로, 글꼴 두께를 낮췄는데 굵게 보이면 다른 글꼴을 고르세요."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "터미널 URL 클릭",
-          "descriptionV2": "터미널 창과 채팅 기록에 나온 URL을 클릭했을 때의 동작을 정합니다.",
-          "plainClickLabel": "일반 클릭",
-          "plainClickDescription": "왼쪽 클릭 시 동작 메뉴를 표시할지, URL을 열지, 터미널에 맡길지 선택하세요. Cmd/Ctrl 키를 누른 채 클릭하면 항상 바로 열립니다.",
-          "plainClickAriaLabel": "일반 클릭 URL 동작",
-          "middleClickLabel": "가운데 클릭",
-          "middleClickDescription": "감지된 터미널 URL을 마우스 휠로 클릭했을 때 할 동작을 선택합니다.",
-          "middleClickAriaLabel": "가운데 클릭",
-          "actionsLabel": "동작 메뉴 표시",
-          "openUrlLabel": "URL 열기",
-          "leaveToTerminalLabel": "터미널에 맡기기"
         },
         "ReleaseChannelSection": {
           "switchFailed": "이 버전으로 바꿀 수 없습니다.",

@@ -1,44 +1,22 @@
-import { useCallback, useState, type RefObject } from 'react'
-import {
-  closeLinkActionRequest,
-  type LinkActionRequest
-} from '@/components/link-actions/link-action-request'
+import { useCallback } from 'react'
 import type { CommentMarkdownLinkClickHandler } from '@/components/sidebar/CommentMarkdown'
 import { routeNativeChatHref } from '../../../../shared/native-chat/native-chat-href-routing'
 import { useAppStore } from '../../store'
 import type { NativeChatFileLinkContext } from './native-chat-file-link'
 import { resolveNativeChatHttpLinkRouting } from './native-chat-link-target-actions'
-import { handleNativeChatWebLink } from './native-chat-web-link-actions'
-import { nativeChatPlainLinkClickBehavior } from './native-chat-link-click-behavior'
+import { openNativeChatWebLink } from './native-chat-web-link-actions'
+import {
+  isTerminalLinkActionActivation,
+  isTerminalLinkDirectActivation,
+  isTerminalMiddleClickActivation
+} from '@/components/terminal-pane/terminal-link-activation'
+import { httpLinkDirectClickDestination } from '@/lib/http-link-destinations'
 import { useNativeChatFileLinkClick } from './use-native-chat-file-link-click'
 
-export type NativeChatLinkActions = {
-  onLinkClick: CommentMarkdownLinkClickHandler | undefined
-  linkActionRequest: LinkActionRequest | null
-  closeLinkActions: (dismissed?: LinkActionRequest) => void
-}
-
-/** Match terminal destination popovers: files open in Orca/default app, HTTP(S) links in a browser. */
 export function useNativeChatLinkActions(
-  context: NativeChatFileLinkContext | null,
-  rootRef: RefObject<HTMLElement | null>,
-  scope: { sessionId: string | null; isVisible: boolean }
-): NativeChatLinkActions {
-  const [linkActionRequest, setLinkActionRequest] = useState<LinkActionRequest | null>(null)
-  const openFileLink = useNativeChatFileLinkClick(context, setLinkActionRequest, rootRef)
-  const scopeKey = JSON.stringify([
-    context?.worktreeId,
-    context?.runtimeEnvironmentId,
-    scope.sessionId
-  ])
-  const [previousScopeKey, setPreviousScopeKey] = useState(scopeKey)
-  if (previousScopeKey !== scopeKey || (!scope.isVisible && linkActionRequest !== null)) {
-    setPreviousScopeKey(scopeKey)
-    setLinkActionRequest(null)
-  }
-  const closeLinkActions = useCallback((dismissed?: LinkActionRequest) => {
-    setLinkActionRequest((current) => closeLinkActionRequest(current, dismissed))
-  }, [])
+  context: NativeChatFileLinkContext | null
+): CommentMarkdownLinkClickHandler | undefined {
+  const openFileLink = useNativeChatFileLinkClick(context)
 
   const onLinkClick = useCallback<CommentMarkdownLinkClickHandler>(
     (event, href) => {
@@ -53,27 +31,28 @@ export function useNativeChatLinkActions(
       if (route.kind !== 'web' || !/^https?:/i.test(route.url)) {
         return
       }
-      // Read at click time: settings and workspace ownership must not re-render the transcript.
       const state = useAppStore.getState()
-      const plainClickBehavior = nativeChatPlainLinkClickBehavior(state.settings)
-      const anchor = event.currentTarget
-      handleNativeChatWebLink(event, route.url, {
-        worktreeId: context.worktreeId,
-        sourceTabId: context.sourceTabId,
-        ...resolveNativeChatHttpLinkRouting(state, context.worktreeId),
-        actionsEnabled: plainClickBehavior === 'actions',
-        plainClickBehavior,
-        restoreFocus: () =>
-          (anchor.isConnected ? anchor : rootRef.current)?.focus({ preventScroll: true }),
-        request: setLinkActionRequest
-      })
+      const direct = isTerminalLinkDirectActivation(event)
+      const middle = isTerminalMiddleClickActivation(event)
+      if (
+        !direct &&
+        !isTerminalLinkActionActivation(event) &&
+        !(middle && state.settings?.terminalUrlMiddleClickBehavior !== 'none')
+      ) {
+        return
+      }
+      const routing = resolveNativeChatHttpLinkRouting(state, context.worktreeId)
+      event.preventDefault()
+      openNativeChatWebLink(
+        route.url,
+        { ...context, sourceOwner: routing.sourceOwner },
+        direct
+          ? httpLinkDirectClickDestination(routing.destinations, event.shiftKey)
+          : routing.destinations.primary
+      )
     },
-    [context, openFileLink, rootRef]
+    [context, openFileLink]
   )
 
-  return {
-    onLinkClick: context ? onLinkClick : undefined,
-    linkActionRequest,
-    closeLinkActions
-  }
+  return context ? onLinkClick : undefined
 }

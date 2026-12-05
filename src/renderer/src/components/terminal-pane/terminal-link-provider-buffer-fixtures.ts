@@ -99,7 +99,7 @@ export function createProviderSetup(
       ...depsOverrides
     },
     linkTooltip,
-    getTerminalFileOpenHint()
+    getTerminalFileOpenHint(false)
   )
   return { provider, linkTooltip }
 }

@@ -17,6 +17,7 @@ import {
 } from './terminal-orchestration-task-links'
 import {
   isTerminalLinkActionActivation,
+  isTerminalMiddleClickActivation,
   isTerminalLinkDirectActivation
 } from './terminal-link-activation'
 import {
@@ -200,7 +201,8 @@ export function createTerminalHandleLinkProvider(
             text: parsed.text,
             activate: (event) => {
               const directActivation = isTerminalLinkDirectActivation(event)
-              const actionActivation = isTerminalLinkActionActivation(event)
+              const actionActivation =
+                isTerminalLinkActionActivation(event) || isTerminalMiddleClickActivation(event)
               if (!directActivation && !actionActivation) {
                 return
               }
@@ -233,10 +235,7 @@ export function createTerminalHandleLinkProvider(
               }
             },
             hover: () => {
-              const showActions = deps.getLinkActionContext
-                ? deps.getLinkActionContext() !== null
-                : true
-              deps.linkTooltip.textContent = `${parsed.text} (${getTerminalHandleFocusHint(showActions)})`
+              deps.linkTooltip.textContent = `${parsed.text} (${getTerminalHandleFocusHint(false)})`
               deps.linkTooltip.style.display = ''
             },
             leave: () => {

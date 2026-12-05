@@ -15,9 +15,8 @@ import {
 } from '../../../../shared/wrapped-terminal-link-ranges'
 import {
   getTerminalHtmlFileOpenHint,
-  getTerminalOrcaFileOpenHint,
   getTerminalWorktreePathOpenHint,
-  getTerminalFileOpenHint,
+  getTerminalOrcaFileOpenHint,
   getTerminalUrlOpenHint
 } from './terminal-link-open-hints'
 import { isTerminalLinkDirectActivation } from './terminal-link-activation'
@@ -29,7 +28,8 @@ import { showFileLinkOpenFailureToast } from '@/lib/file-link-open-failure-toast
 export { openDetectedFilePath } from './terminal-file-open-routing'
 export { mapTerminalFilePath } from './terminal-file-open-routing'
 export { openFilePathLinkAtBufferPosition } from './terminal-file-link-hit-testing'
-export { getTerminalFileOpenHint, getTerminalHtmlFileOpenHint, getTerminalUrlOpenHint }
+export { getTerminalFileOpenHint } from './terminal-link-open-hints'
+export { getTerminalHtmlFileOpenHint, getTerminalUrlOpenHint }
 export { isTerminalLinkActivation } from './terminal-link-activation'
 
 export type LinkHandlerDeps = {
@@ -162,18 +162,13 @@ export function createFilePathLinkProvider(
                 // Only local paths can use the Shift+modifier OS escape hatch.
                 const canOpenWithSystemDefault =
                   shouldOpenTerminalFileWithSystemDefault(fileContext)
-                const showActions = deps.getLinkActionContext
-                  ? deps.getLinkActionContext(paneId) !== null
-                  : true
                 const hint = target.isKnownWorktreeRoot
-                  ? getTerminalWorktreePathOpenHint(canOpenWithSystemDefault, showActions)
-                  : canOpenWithSystemDefault
-                    ? isHtmlFilePath(mappedPath)
-                      ? getTerminalHtmlFileOpenHint(localHtmlFileDestinations(), showActions)
-                      : showActions
-                        ? openLinkHint
-                        : getTerminalFileOpenHint(false)
-                    : getTerminalOrcaFileOpenHint(showActions)
+                  ? getTerminalWorktreePathOpenHint(canOpenWithSystemDefault, false)
+                  : !canOpenWithSystemDefault
+                    ? getTerminalOrcaFileOpenHint(false)
+                    : isHtmlFilePath(mappedPath)
+                      ? getTerminalHtmlFileOpenHint(localHtmlFileDestinations(), false)
+                      : openLinkHint
                 linkTooltip.textContent = `${mappedPath} (${hint})`
                 linkTooltip.style.display = ''
               },

@@ -9759,15 +9759,6 @@
               "focus": "focus",
               "tab": "tab"
             },
-            "terminalLinkActions": {
-              "terminal": "terminal",
-              "chat": "chat",
-              "click": "klik",
-              "actions": "actions",
-              "popover": "popover",
-              "menu": "menu",
-              "disable": "nonaktifkan"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "tautan",
@@ -11754,19 +11745,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Buka tautan di latar belakang",
           "description": "Tautan dari terminal, chat, dan markdown masuk ke browser tanpa memindahkan fokus dari tempat Anda mengeklik."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Klik URL di terminal",
-          "descriptionV2": "Control-klik pada URL terdeteksi yang dicetak di panel terminal dan transkrip chat.",
-          "plainClickLabel": "Klik biasa",
-          "plainClickDescription": "Pilih apakah klik kiri menampilkan tindakan, membuka URL, atau diserahkan ke terminal. Cmd/Ctrl-klik selalu membuka langsung.",
-          "plainClickAriaLabel": "Perilaku klik biasa pada URL",
-          "middleClickLabel": "Klik tengah",
-          "middleClickDescription": "Pilih tindakan klik roda mouse pada URL terminal yang terdeteksi.",
-          "middleClickAriaLabel": "Klik tengah",
-          "actionsLabel": "Tindakan",
-          "openUrlLabel": "Buka URL",
-          "leaveToTerminalLabel": "Serahkan ke terminal"
         },
         "PluginConsentDialog": {
           "reconsent": "Berubah sejak Anda menyetujuinya",

@@ -49,6 +49,16 @@ vi.mock('@/lib/runtime-workspace-file-route', () => ({
 installTerminalLinkTestEnvironment(doubles)
 
 describe('handleOscLink', () => {
+  it('opens a plain-click HTML path with the system app even when Prompt Browser is selected', async () => {
+    setPlatform('Macintosh')
+    storeState.settings = { openLinksInApp: true }
+    openDetectedFilePath('/tmp/report.html', null, null, { ...deps, preferSystemDefault: true })
+    await flushAsyncWork()
+    expect(openFilePathMock).toHaveBeenCalledWith('/tmp/report.html', 'local')
+    expect(createBrowserTabMock).not.toHaveBeenCalled()
+    expect(openFileMock).not.toHaveBeenCalled()
+  })
+
   it('opens local .html file paths in Orca browser tabs when links route to Orca', async () => {
     setPlatform('Macintosh')
     storeState.settings = { openLinksInApp: true }

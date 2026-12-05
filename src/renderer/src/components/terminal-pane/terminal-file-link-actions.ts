@@ -58,11 +58,14 @@ export function handleTerminalFileLink(
     })
     return true
   }
-  const actions = buildFileLinkActions(filePath, line, column, deps, actionContext?.sourceOwner)
   return requestTerminalLinkAction(event, actionContext, {
-    ...actions,
-    destination: actionDestination ?? actions.destination,
-    copyValue: actions.destination
+    destination: actionDestination ?? filePath,
+    kind: 'file',
+    primary: {
+      label: '',
+      run: () =>
+        openDetectedFilePath(filePath, line, column, { ...deps, preferSystemDefault: true })
+    }
   })
 }
 

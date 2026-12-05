@@ -92,7 +92,7 @@ describe('terminal link action routing', () => {
     ).toBe(true)
     expect(claimPtyMouse).toHaveBeenCalledOnce()
     expect(claimPtyMouse.mock.invocationCallOrder[0]).toBeLessThan(
-      request.mock.invocationCallOrder[0]
+      vi.mocked(context.focusTerminal).mock.invocationCallOrder[0]
     )
   })
 
@@ -127,7 +127,7 @@ describe('terminal link action routing', () => {
     expect(run).toHaveBeenCalledOnce()
   })
 
-  it('leaves disabled plain clicks with the terminal while middle click remains enabled', () => {
+  it('opens plain clicks regardless of the saved none setting', () => {
     const context = actionContext()
     context.plainClickBehavior = 'none'
     context.middleClickBehavior = 'open'
@@ -140,11 +140,11 @@ describe('terminal link action routing', () => {
         kind: 'url',
         primary: { label: 'Open', run }
       })
-    ).toBe(false)
-    expect(context.claimPtyMouse).not.toHaveBeenCalled()
-    expect(event.preventDefault).not.toHaveBeenCalled()
+    ).toBe(true)
+    expect(context.claimPtyMouse).toHaveBeenCalledOnce()
+    expect(event.preventDefault).toHaveBeenCalledOnce()
     expect(context.request).not.toHaveBeenCalled()
-    expect(run).not.toHaveBeenCalled()
+    expect(run).toHaveBeenCalledOnce()
   })
 
   it('keeps middle click available when plain clicks stay with the terminal', () => {
@@ -206,129 +206,33 @@ describe('terminal link action routing', () => {
     expect(openRuntimeBrowserTab).not.toHaveBeenCalled()
   })
 
-  it('offers system browser first and Orca second when system browser is the default', () => {
-    const request = vi.fn()
-    const event = middleEvent()
+  it.each(['system', 'orca'] as const)(
+    'opens the primary %s browser on old actions middle click',
+    (primary) => {
+      const request = vi.fn()
+      expect(
+        handleTerminalHttpLink('https://example.com/path', middleEvent(), {
+          worktreeId: 'wt-1',
+          linkActionContext: popoverContext(request),
+          actionDestinations: { primary }
+        })
+      ).toBe(true)
+      expect(request).not.toHaveBeenCalled()
+      expect(primary === 'system' ? openUrl : openRuntimeBrowserTab).toHaveBeenCalledOnce()
+    }
+  )
 
+  it('leaves a disabled middle click with the terminal', () => {
+    const context = { ...actionContext(), middleClickBehavior: 'none' as const }
+    const event = middleEvent()
     expect(
       handleTerminalHttpLink('https://example.com/path', event, {
         worktreeId: 'wt-1',
-        linkActionContext: popoverContext(request),
-        actionDestinations: { primary: 'system', alternate: 'orca' }
+        linkActionContext: context
       })
-    ).toBe(true)
-    expect(openUrl).not.toHaveBeenCalled()
-    expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({
-        paneId: 7,
-        anchorX: 40,
-        anchorY: 60,
-        destination: 'https://example.com/path',
-        kind: 'url'
-      })
-    )
-    expect(request.mock.calls[0][0].primary.label).toBe('System Browser')
-    expect(request.mock.calls[0][0].primary.external).toBe(true)
-    expect(request.mock.calls[0][0].alternate.label).toBe('Prompt Browser')
-    expect(request.mock.calls[0][0].alternate.external).toBe(false)
-
-    request.mock.calls[0][0].primary.run()
-    expect(openUrl).toHaveBeenCalledWith('https://example.com/path')
-
-    request.mock.calls[0][0].alternate.run()
-    expect(openRuntimeBrowserTab).toHaveBeenCalledWith({
-      workspaceId: 'wt-1',
-      url: 'https://example.com/path',
-      intent: { kind: 'url' },
-      linkContext: { linkIntent: null, canReveal: expect.any(Function) }
-    })
-  })
-
-  it('offers Orca first and system browser second when Orca is the default', () => {
-    const request = vi.fn()
-
-    handleTerminalHttpLink('https://example.com/path', middleEvent(), {
-      worktreeId: 'wt-1',
-      linkActionContext: popoverContext(request),
-      actionDestinations: { primary: 'orca', alternate: 'system' }
-    })
-
-    expect(request.mock.calls[0][0].primary.label).toBe('Prompt Browser')
-    expect(request.mock.calls[0][0].primary.external).toBe(false)
-    expect(request.mock.calls[0][0].alternate.label).toBe('System Browser')
-    expect(request.mock.calls[0][0].alternate.external).toBe(true)
-
-    request.mock.calls[0][0].primary.run()
-    expect(openRuntimeBrowserTab).toHaveBeenCalledWith({
-      workspaceId: 'wt-1',
-      url: 'https://example.com/path',
-      intent: { kind: 'url' },
-      linkContext: { linkIntent: null, canReveal: expect.any(Function) }
-    })
-
-    request.mock.calls[0][0].alternate.run()
-    expect(openUrl).toHaveBeenCalledWith('https://example.com/path')
-  })
-
-  it('offers only the system browser for a remote link', () => {
-    const request = vi.fn()
-
-    handleTerminalHttpLink('https://example.com/path', middleEvent(), {
-      worktreeId: 'wt-1',
-      sourceOwner: { kind: 'ssh', connectionId: 'ssh-1' },
-      linkActionContext: popoverContext(request),
-      actionDestinations: { primary: 'system' }
-    })
-
-    expect(request.mock.calls[0][0].primary.label).toBe('System Browser')
-    expect(request.mock.calls[0][0].primary.external).toBe(true)
-    expect(request.mock.calls[0][0].alternate).toBeUndefined()
-  })
-
-  it('routes an explicit Orca Browser action to the owning runtime', () => {
-    const request = vi.fn()
-
-    handleTerminalHttpLink('https://example.com/path', middleEvent(), {
-      worktreeId: 'wt-1',
-      sourceOwner: { kind: 'runtime', runtimeEnvironmentId: 'env-1' },
-      linkActionContext: popoverContext(request),
-      actionDestinations: { primary: 'system', alternate: 'orca' }
-    })
-
-    request.mock.calls[0][0].primary.run()
-    expect(openUrl).toHaveBeenCalledWith('https://example.com/path')
-    request.mock.calls[0][0].alternate.run()
-    expect(openRuntimeBrowserTab).toHaveBeenCalledWith({
-      workspaceId: 'wt-1',
-      url: 'https://example.com/path',
-      intent: { kind: 'url' },
-      linkContext: { linkIntent: null, canReveal: expect.any(Function) },
-      expectedRuntimeEnvironmentId: 'env-1'
-    })
-    expect(createBrowserTab).not.toHaveBeenCalled()
-  })
-
-  it('routes an explicit Orca Browser action through the owning SSH workspace', () => {
-    const request = vi.fn()
-    const url = 'http://0.0.0.0:8000/'
-
-    handleTerminalHttpLink(url, middleEvent(), {
-      worktreeId: 'wt-1',
-      sourceOwner: { kind: 'ssh', connectionId: 'ssh-1' },
-      linkActionContext: popoverContext(request),
-      actionDestinations: { primary: 'system', alternate: 'orca' }
-    })
-
-    request.mock.calls[0][0].alternate.run()
-    expect(openRuntimeBrowserTab).toHaveBeenCalledWith({
-      workspaceId: 'wt-1',
-      url,
-      intent: { kind: 'url' },
-      linkContext: { linkIntent: null, canReveal: expect.any(Function) },
-      expectedSshConnectionId: 'ssh-1'
-    })
-    expect(createBrowserTab).not.toHaveBeenCalled()
-    expect(openUrl).not.toHaveBeenCalled()
+    ).toBe(false)
+    expect(context.claimPtyMouse).not.toHaveBeenCalled()
+    expect(event.preventDefault).not.toHaveBeenCalled()
   })
 
   it('uses Shift+modifier for the alternate local destination', () => {
@@ -375,22 +279,5 @@ describe('terminal link action routing', () => {
     ).toBe(true)
     expect(request).not.toHaveBeenCalled()
     expect(openUrl).toHaveBeenCalledWith('https://example.com/')
-  })
-
-  it('shows the raw OSC 8 file URI but copies its resolved path', () => {
-    const request = vi.fn()
-
-    handleOscLink('file:///repo/my%20file.ts#L4', plainEvent(), {
-      worktreeId: 'wt-1',
-      worktreePath: '/repo',
-      startupCwd: '/repo',
-      linkActionContext: actionContext(request)
-    })
-
-    expect(request.mock.calls[0][0]).toMatchObject({
-      destination: 'file:///repo/my%20file.ts#L4',
-      copyValue: '/repo/my file.ts',
-      kind: 'file'
-    })
   })
 })

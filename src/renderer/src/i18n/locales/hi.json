@@ -9946,15 +9946,6 @@
               "focus": "focus",
               "tab": "टैब"
             },
-            "terminalLinkActions": {
-              "terminal": "टर्मिनल",
-              "chat": "चैट",
-              "click": "क्लिक",
-              "actions": "actions",
-              "popover": "popover",
-              "menu": "menu",
-              "disable": "बंद करें"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "लिंक",
@@ -11942,19 +11933,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "लिंक बैकग्राउंड में खोलें",
           "description": "टर्मिनल, चैट और markdown के लिंक ब्राउज़र में जुड़ जाते हैं और आपके क्लिक की जगह से फ़ोकस नहीं हटता।"
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "टर्मिनल में URL पर क्लिक",
-          "descriptionV2": "टर्मिनल pane और चैट ट्रांसक्रिप्ट में प्रिंट हुए पहचाने गए URL पर Control क्लिक।",
-          "plainClickLabel": "सामान्य क्लिक",
-          "plainClickDescription": "चुनें कि बायाँ क्लिक कार्रवाइयाँ दिखाए, URL खोले या उसे टर्मिनल पर छोड़ दे। Cmd/Ctrl-क्लिक हमेशा सीधे खोलता है।",
-          "plainClickAriaLabel": "सामान्य क्लिक पर URL का व्यवहार",
-          "middleClickLabel": "बीच का क्लिक",
-          "middleClickDescription": "चुनें कि पहचाने गए टर्मिनल URL पर माउस-व्हील क्लिक क्या करे।",
-          "middleClickAriaLabel": "बीच का क्लिक",
-          "actionsLabel": "कार्रवाइयाँ",
-          "openUrlLabel": "URL खोलें",
-          "leaveToTerminalLabel": "टर्मिनल पर छोड़ें"
         },
         "PluginConsentDialog": {
           "reconsent": "आपके approve करने के बाद बदल गया है",

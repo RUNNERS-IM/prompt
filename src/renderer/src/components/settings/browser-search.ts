@@ -24,47 +24,6 @@ export type BrowserShortcutPlatform = {
   isMac: boolean
 }
 
-export function getTerminalLinkActionSearchKeywords(platform: BrowserShortcutPlatform): string[] {
-  return [
-    ...translateSearchKeyword('auto.components.settings.browser.search.2d2d995c58', 'browser'),
-    ...translateSearchKeyword('auto.components.settings.browser.search.bea27bac4b', 'links'),
-    ...translateSearchKeyword(
-      'auto.components.settings.browser.search.terminalLinkActions.terminal',
-      'terminal'
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.browser.search.terminalLinkActions.chat',
-      'chat'
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.browser.search.terminalLinkActions.click',
-      'click'
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.browser.search.terminalLinkActions.actions',
-      'actions'
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.browser.search.terminalLinkActions.popover',
-      'popover'
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.browser.search.terminalLinkActions.menu',
-      'menu'
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.browser.search.terminalLinkActions.disable',
-      'disable'
-    ),
-    'link click behavior',
-    'open directly',
-    'modifier-click only',
-    'middle click',
-    'mouse 3',
-    platform.isMac ? 'cmd' : 'ctrl'
-  ]
-}
-
 export function getBrowserPaneSearchEntries(
   platform: BrowserShortcutPlatform = { isMac: isMacUserAgent() }
 ): SettingsSearchEntry[] {
@@ -184,17 +143,6 @@ export function getBrowserPaneSearchEntries(
         getLinkRoutingModifierTitle(true),
         platform.isMac ? 'cmd' : 'ctrl'
       ]
-    },
-    {
-      title: translate(
-        'auto.components.settings.BrowserTerminalLinkActionsSetting.title',
-        'Terminal URL clicks'
-      ),
-      description: translate(
-        'auto.components.settings.BrowserTerminalLinkActionsSetting.descriptionV2',
-        'Control clicks on detected URLs printed in terminal panes and chat transcripts.'
-      ),
-      keywords: getTerminalLinkActionSearchKeywords(platform)
     },
     {
       title: translate(

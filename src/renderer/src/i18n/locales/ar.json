@@ -10694,15 +10694,6 @@
               "focus": "التركيز",
               "tab": "علامة تبويب"
             },
-            "terminalLinkActions": {
-              "terminal": "الطرفية",
-              "chat": "محادثة",
-              "click": "نقرة",
-              "actions": "الإجراءات",
-              "popover": "نافذة منبثقة",
-              "menu": "القائمة",
-              "disable": "تعطيل"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "الروابط",
@@ -12694,19 +12685,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "فتح الروابط في الخلفية",
           "description": "تنضم الروابط من الطرفية والمحادثة وmarkdown إلى المتصفح دون سحب التركيز من المكان الذي نقرت فيه."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "النقر على عناوين URL في الطرفية",
-          "descriptionV2": "النقرات مع Control على عناوين URL المكتشفة المطبوعة في أجزاء الطرفية ونصوص المحادثات.",
-          "plainClickLabel": "النقر العادي",
-          "plainClickDescription": "اختر ما إذا كان النقر بالزر الأيسر يعرض الإجراءات أو يفتح عنوان URL أو يتركه للطرفية. النقر مع ⌘ أو Ctrl يفتح مباشرة دائمًا.",
-          "plainClickAriaLabel": "سلوك عنوان URL عند النقر العادي",
-          "middleClickLabel": "النقر بالزر الأوسط",
-          "middleClickDescription": "اختر ما يفعله النقر بعجلة الماوس على عنوان URL مكتشف في الطرفية.",
-          "middleClickAriaLabel": "النقر بالزر الأوسط",
-          "actionsLabel": "الإجراءات",
-          "openUrlLabel": "فتح URL",
-          "leaveToTerminalLabel": "اترك للطرفية"
         },
         "PluginConsentDialog": {
           "reconsent": "تغيّر منذ أن وافقت عليه",

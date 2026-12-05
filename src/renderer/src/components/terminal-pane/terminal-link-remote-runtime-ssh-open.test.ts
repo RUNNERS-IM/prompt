@@ -41,7 +41,8 @@ vi.mock('@/lib/connection-context', () => ({
   getConnectionId: vi.fn(() => null)
 }))
 
-vi.mock('./terminal-remote-file-download-open', () => ({
+vi.mock('./terminal-remote-file-download-open', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./terminal-remote-file-download-open')>()),
   downloadAndOpenRemoteTerminalFile: vi.fn()
 }))
 
@@ -232,7 +233,8 @@ describe('handleOscLink', () => {
     expect(openFileMock).not.toHaveBeenCalled()
     expect(downloadAndOpenRemoteTerminalFile).toHaveBeenCalledWith(
       expect.objectContaining({ connectionId: 'ssh-1' }),
-      '/home/me/repo/report.html'
+      '/home/me/repo/report.html',
+      undefined
     )
   })
 

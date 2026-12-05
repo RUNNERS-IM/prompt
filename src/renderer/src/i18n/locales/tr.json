@@ -10454,15 +10454,6 @@
               "focus": "odak",
               "tab": "sekme"
             },
-            "terminalLinkActions": {
-              "terminal": "terminal",
-              "chat": "sohbet",
-              "click": "tıklama",
-              "actions": "eylemler",
-              "popover": "açılır pencere",
-              "menu": "menü",
-              "disable": "devre dışı bırak"
-            },
             "72c58f7792": "webview",
             "82ba1c80ea": "localhost",
             "bea27bac4b": "bağlantılar",
@@ -12450,19 +12441,6 @@
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Bağlantıları arka planda aç",
           "description": "Terminal, sohbet ve markdown bağlantıları, tıkladığınız yerdeki odağı değiştirmeden tarayıcıda açılır."
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "Terminal URL tıklamaları",
-          "descriptionV2": "Terminal bölmelerinde ve sohbet dökümlerinde yazdırılan tespit edilen URL'lere tıklamaları kontrol edin.",
-          "plainClickLabel": "Düz tıklama",
-          "plainClickDescription": "Sol tıklamanın eylemleri mi göstereceğini, URL'yi mi açacağını yoksa terminale mi bırakacağını seçin. Cmd/Ctrl+tıklama her zaman doğrudan açar.",
-          "plainClickAriaLabel": "Düz tıklama URL davranışı",
-          "middleClickLabel": "Orta tık",
-          "middleClickDescription": "Tespit edilen bir terminal URL'sinde fare tekerleği tıklamasının ne yapacağını seçin.",
-          "middleClickAriaLabel": "Orta tık",
-          "actionsLabel": "Eylemler",
-          "openUrlLabel": "URL'yi Aç",
-          "leaveToTerminalLabel": "Terminale bırak"
         },
         "PluginConsentDialog": {
           "reconsent": "Bu eklentiyi son incelemenizden bu yana izinler, işçi güven düzeyi veya talimat içeriği değişti. Çalışabilmesi için tekrar inceleyin.",

@@ -20,16 +20,13 @@ import type { TerminalPaneCloseController } from './use-terminal-pane-close-acti
 export function useTerminalPaneReconciliation(controller: TerminalPaneCloseController) {
   const {
     activityIsolationSnapshotRef,
-    closeTerminalLinkActions,
     containerRef,
     executeClosePane,
     hostRetiredLeafIdsRef,
     isActive,
-    isRendererVisible,
     isolatedPaneKey,
     managerRef,
     paneCount,
-    paneLayoutRevision,
     paneTransportsRef,
     pendingPaneSizeRefreshFrameIdsRef,
     persistLayoutSnapshot,
@@ -39,10 +36,6 @@ export function useTerminalPaneReconciliation(controller: TerminalPaneCloseContr
   } = controller
   // Retain the last host layout to prove leaf retirement, which may wait for PTY exit.
   const hostLayoutLeafIdsRef = useRef<ReadonlySet<string>>(new Set())
-
-  useEffect(() => {
-    closeTerminalLinkActions()
-  }, [closeTerminalLinkActions, isActive, isRendererVisible, paneLayoutRevision])
 
   useEffect(() => {
     const manager = managerRef.current

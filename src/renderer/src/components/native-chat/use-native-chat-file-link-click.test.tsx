@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CommentMarkdown from '@/components/sidebar/CommentMarkdown'
-import type { LinkActionRequest } from '@/components/link-actions/link-action-request'
 import type { NativeChatFileLinkContext } from './native-chat-file-link'
 import { useNativeChatFileLinkClick } from './use-native-chat-file-link-click'
 import { NativeChatToolLine } from './NativeChatToolLine'
@@ -15,16 +14,12 @@ const mocks = vi.hoisted(() => {
     showNotFound: vi.fn(),
     showUnverifiable: vi.fn(),
     showUnresolved: vi.fn(),
-    buildFileLinkActions: vi.fn(),
     settings: noSettings
   }
 })
 
 vi.mock('@/components/terminal-pane/terminal-file-open-routing', () => ({
   openDetectedFilePath: mocks.openDetectedFilePath
-}))
-vi.mock('@/components/terminal-pane/terminal-file-link-actions', () => ({
-  buildFileLinkActions: mocks.buildFileLinkActions
 }))
 vi.mock('./native-chat-http-link-source-owner', () => ({
   resolveNativeChatHttpLinkSourceOwner: () => ({ kind: 'local' })
@@ -50,9 +45,8 @@ const context: NativeChatFileLinkContext = {
 function Transcript(props: {
   markdown: string
   linkContext?: NativeChatFileLinkContext
-  request?: (request: LinkActionRequest) => void
 }): React.JSX.Element {
-  const onLinkClick = useNativeChatFileLinkClick(props.linkContext ?? context, props.request)
+  const onLinkClick = useNativeChatFileLinkClick(props.linkContext ?? context)
   return (
     <CommentMarkdown
       content={props.markdown}
@@ -71,15 +65,13 @@ function clickLink(name: string): void {
 function ToolTarget({
   path = 'src/app.ts',
   surface = 'tool',
-  request,
   linkContext = context
 }: {
   path?: string
   surface?: 'tool' | 'diff'
-  request: (request: LinkActionRequest) => void
   linkContext?: NativeChatFileLinkContext
 }): React.JSX.Element {
-  const onLinkClick = useNativeChatFileLinkClick(linkContext, request)
+  const onLinkClick = useNativeChatFileLinkClick(linkContext)
   return surface === 'tool' ? (
     <NativeChatToolLine
       block={{ type: 'tool-call', name: 'Read', input: { file_path: path } }}
@@ -127,8 +119,7 @@ describe('tool and edit-card file activation', () => {
     (platform, modifiers, terminalLinkClickBehavior, key, surface) => {
       vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(platform)
       mocks.settings = { terminalLinkClickBehavior }
-      const request = vi.fn()
-      render(<ToolTarget request={request} surface={surface} />)
+      render(<ToolTarget surface={surface} />)
       const link = screen.getByRole('link')
       link.focus()
 
@@ -140,7 +131,6 @@ describe('tool and edit-card file activation', () => {
         null,
         expect.objectContaining({ openWithSystemDefault: 'shiftKey' in modifiers })
       )
-      expect(request).not.toHaveBeenCalled()
       expect(screen.getByRole('button', { expanded: false }).getAttribute('aria-expanded')).toBe(
         'false'
       )
@@ -148,26 +138,22 @@ describe('tool and edit-card file activation', () => {
     }
   )
 
-  it.each(['Enter', ' '])(
-    'anchors plain %j activation under the link and restores its focus',
-    (key) => {
-      mocks.buildFileLinkActions.mockReturnValue({ destination: '/repo/src/app.ts', kind: 'file' })
-      const request = vi.fn<(request: LinkActionRequest) => void>()
-      render(<ToolTarget request={request} />)
-      const link = screen.getByRole('link')
-      vi.spyOn(link, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 20, 30, 40))
+  it.each(['Enter', ' '])('opens the file directly for plain %j activation', (key) => {
+    render(<ToolTarget />)
+    const link = screen.getByRole('link')
+    link.focus()
 
-      fireEvent.keyDown(link, { key })
+    fireEvent.keyDown(link, { key })
 
-      expect(request).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ anchorX: 10, anchorY: 60 })
-      )
-      expect(mocks.openDetectedFilePath).not.toHaveBeenCalled()
-      request.mock.calls[0]?.[0].restoreFocus()
-      expect(document.activeElement).toBe(link)
-      expect(screen.getByRole('button').getAttribute('aria-expanded')).toBe('false')
-    }
-  )
+    expect(mocks.openDetectedFilePath).toHaveBeenCalledExactlyOnceWith(
+      '/repo/src/app.ts',
+      null,
+      null,
+      expect.objectContaining({ preferSystemDefault: true })
+    )
+    expect(document.activeElement).toBe(link)
+    expect(screen.getByRole('button').getAttribute('aria-expanded')).toBe('false')
+  })
 
   it.each([
     ['/repo/report:12', '/repo/report:12', 'tool'],
@@ -183,7 +169,7 @@ describe('tool and edit-card file activation', () => {
     'opens literal target %j as %j from the %s surface',
     (path, absolutePath, surface) => {
       mocks.settings = { terminalLinkClickBehavior: 'open' }
-      render(<ToolTarget path={path} request={vi.fn()} surface={surface} />)
+      render(<ToolTarget path={path} surface={surface} />)
 
       fireEvent.click(screen.getByRole('link'))
 
@@ -196,42 +182,23 @@ describe('tool and edit-card file activation', () => {
     }
   )
 
-  it('builds the menu for the exact sibling target without opening it', () => {
-    const request = vi.fn()
-    render(<ToolTarget path="../sibling/readme.md" request={request} />)
-
-    fireEvent.click(screen.getByRole('link'))
-
-    expect(mocks.buildFileLinkActions).toHaveBeenCalledExactlyOnceWith(
-      '/sibling/readme.md',
-      null,
-      null,
-      expect.objectContaining({ worktreeId: 'wt-1' }),
-      { kind: 'local' }
-    )
-    expect(request).toHaveBeenCalledOnce()
-    expect(mocks.openDetectedFilePath).not.toHaveBeenCalled()
-  })
-
   it.each(['tool', 'reply'] as const)(
-    'keeps an unresolved %s plain click quiet under none',
+    'reports an unresolved %s plain click under none',
     (surface) => {
       mocks.settings = { terminalLinkClickBehavior: 'none' }
-      const request = vi.fn()
       render(
         surface === 'tool' ? (
-          <ToolTarget path="~/notes.md" request={request} />
+          <ToolTarget path="~/notes.md" />
         ) : (
-          <Transcript markdown="See `~/notes.md`." request={request} />
+          <Transcript markdown="See `~/notes.md`." />
         )
       )
 
       fireEvent.click(screen.getByRole('link'))
 
-      expect(mocks.showUnresolved).not.toHaveBeenCalled()
+      expect(mocks.showUnresolved).toHaveBeenCalledExactlyOnceWith('~/notes.md')
       expect(mocks.showNotFound).not.toHaveBeenCalled()
       expect(mocks.openDetectedFilePath).not.toHaveBeenCalled()
-      expect(request).not.toHaveBeenCalled()
     }
   )
 
@@ -239,12 +206,11 @@ describe('tool and edit-card file activation', () => {
     'reports an unresolved %s modifier action under none',
     (surface) => {
       mocks.settings = { terminalLinkClickBehavior: 'none' }
-      const request = vi.fn()
       render(
         surface === 'tool' ? (
-          <ToolTarget path="~/notes.md" request={request} />
+          <ToolTarget path="~/notes.md" />
         ) : (
-          <Transcript markdown="See `~/notes.md`." request={request} />
+          <Transcript markdown="See `~/notes.md`." />
         )
       )
 
@@ -257,7 +223,6 @@ describe('tool and edit-card file activation', () => {
       expect(mocks.showUnresolved).toHaveBeenCalledExactlyOnceWith('~/notes.md')
       expect(mocks.showNotFound).not.toHaveBeenCalled()
       expect(mocks.openDetectedFilePath).not.toHaveBeenCalled()
-      expect(request).not.toHaveBeenCalled()
     }
   )
 })
@@ -408,27 +373,7 @@ describe('useNativeChatFileLinkClick', () => {
     expect(mocks.showNotFound).not.toHaveBeenCalled()
   })
 
-  describe('with the file popover', () => {
-    const rows = { destination: '/repo/src/app.ts', kind: 'file', primary: { label: 'Open file' } }
-
-    it('offers the terminal file actions on a plain click', () => {
-      mocks.buildFileLinkActions.mockReturnValue(rows)
-      const request = vi.fn()
-      render(<Transcript markdown="See `src/app.ts:12`." request={request} />)
-
-      clickLink('src/app.ts:12')
-
-      expect(mocks.openDetectedFilePath).not.toHaveBeenCalled()
-      expect(mocks.buildFileLinkActions).toHaveBeenCalledWith(
-        '/repo/src/app.ts',
-        12,
-        null,
-        expect.objectContaining({ worktreeId: 'wt-1', onOpenFailure: expect.any(Function) }),
-        { kind: 'local' }
-      )
-      expect(request).toHaveBeenCalledWith(expect.objectContaining(rows))
-    })
-
+  describe('file link activation', () => {
     it.each([
       [
         'a modifier click',
@@ -437,12 +382,10 @@ describe('useNativeChatFileLinkClick', () => {
       ],
       ['a Shift click', { shiftKey: true }, true]
     ])('opens outright on %s', (_name, modifiers, openWithSystemDefault) => {
-      const request = vi.fn()
-      render(<Transcript markdown="See `src/app.ts`." request={request} />)
+      render(<Transcript markdown="See `src/app.ts`." />)
 
       fireEvent.click(screen.getByRole('link', { name: 'src/app.ts' }), modifiers)
 
-      expect(request).not.toHaveBeenCalled()
       expect(mocks.openDetectedFilePath).toHaveBeenCalledWith(
         '/repo/src/app.ts',
         null,
@@ -453,15 +396,14 @@ describe('useNativeChatFileLinkClick', () => {
 
     it.each([
       ['open', 1],
-      ['none', 0]
-    ])('follows a %s link-click setting', (terminalLinkClickBehavior, opens) => {
+      ['none', 1],
+      ['actions', 1]
+    ])('opens directly with the legacy %s setting', (terminalLinkClickBehavior, opens) => {
       mocks.settings = { terminalLinkClickBehavior }
-      const request = vi.fn()
-      render(<Transcript markdown="See `src/app.ts`." request={request} />)
+      render(<Transcript markdown="See `src/app.ts`." />)
 
       clickLink('src/app.ts')
 
-      expect(request).not.toHaveBeenCalled()
       expect(mocks.openDetectedFilePath).toHaveBeenCalledTimes(opens)
     })
   })

@@ -164,7 +164,7 @@ describe('createFilePathLinkProvider range bounds', () => {
     links[0]!.hover?.({} as MouseEvent, links[0]!.text)
 
     expect(linkTooltip.textContent).toBe(
-      '/repo (Click for actions, ⌘+click to switch workspace, or ⇧⌘+click to open in Finder)'
+      '/repo (⌘+click to switch workspace, or ⇧⌘+click to open in Finder)'
     )
   })
 
@@ -186,7 +186,7 @@ describe('createFilePathLinkProvider range bounds', () => {
 
     expect(window.api.shell.pathExists).not.toHaveBeenCalled()
     expect(linkTooltip.textContent).toBe(
-      '/repo (Click for actions, ⌘+click to switch workspace, or ⇧⌘+click to open in Finder)'
+      '/repo (⌘+click to switch workspace, or ⇧⌘+click to open in Finder)'
     )
   })
 
@@ -204,7 +204,7 @@ describe('createFilePathLinkProvider range bounds', () => {
     links[0]!.hover?.({} as MouseEvent, links[0]!.text)
 
     expect(linkTooltip.textContent).toBe(
-      '/repo (Click for actions, ⌘+click to switch workspace, or ⇧⌘+click to open in Finder)'
+      '/repo (⌘+click to switch workspace, or ⇧⌘+click to open in Finder)'
     )
   })
 
@@ -222,9 +222,7 @@ describe('createFilePathLinkProvider range bounds', () => {
     expect(links[0]).toBeDefined()
     links[0]!.hover?.({} as MouseEvent, links[0]!.text)
 
-    expect(linkTooltip.textContent).toBe(
-      '/repo (Click for actions or Ctrl+click to switch workspace)'
-    )
+    expect(linkTooltip.textContent).toBe('/repo (Ctrl+click to switch workspace)')
   })
 
   it('switches to a known worktree root from direct fallback even when cache says missing', async () => {

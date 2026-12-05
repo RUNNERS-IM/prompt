@@ -9817,15 +9817,6 @@
             "c3903322d2": "デフォルトのホームページ",
             "19ea5607cf": "ローカルホストのワークツリーのラベル",
             "4e0fdf0a3f": "ワークスペースポートをワークツリー固有の Orca localhost URL として開くと、ブラウザのタブを区別しやすくなります。",
-            "terminalLinkActions": {
-              "terminal": "ターミナル",
-              "chat": "チャット",
-              "click": "クリック",
-              "actions": "操作",
-              "popover": "ポップオーバー",
-              "menu": "メニュー",
-              "disable": "無効化"
-            },
             "6f5199381e": "ポート",
             "8f036ea11f": "ワークツリー",
             "c4e3bf3282": "タブ",
@@ -12197,19 +12188,6 @@
         "TerminalAdvancedTypographyControls": {
           "f5fa1a08f1": "太字のフォントの太さ",
           "0e0d1ee15a": "フォントの太さとは別に調整します。一部のフォントは複数の値を 1 つの面にマッピングするため、太字が変化していないように見える場合は、フォントのウェイトを下げるか、別のフォントを選択します。"
-        },
-        "BrowserTerminalLinkActionsSetting": {
-          "title": "ターミナル URL のクリック数",
-          "descriptionV2": "ターミナルペインおよびチャットトランスクリプトに出力される検出された URL のクリックを制御します。",
-          "plainClickLabel": "プレーンクリック",
-          "plainClickDescription": "左クリックで操作を表示するか、URL を開くか、ターミナルに任せるかを選択します。 Cmd/Ctrl キーを押しながらクリックすると、常に直接開きます。",
-          "plainClickAriaLabel": "単純なクリック URL の動作",
-          "middleClickLabel": "中クリック",
-          "middleClickDescription": "検出されたターミナル URL 上でマウスホイールクリックが行う動作を選択します。",
-          "middleClickAriaLabel": "中クリック",
-          "actionsLabel": "操作",
-          "openUrlLabel": "URLを開く",
-          "leaveToTerminalLabel": "ターミナルへ出発"
         },
         "ReleaseChannelSection": {
           "switchFailed": "そのバージョンに切り替えられませんでした。",
