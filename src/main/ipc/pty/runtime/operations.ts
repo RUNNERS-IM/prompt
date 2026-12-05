@@ -157,7 +157,13 @@ export async function inspectProcessFromRuntimeController(
   ptyId: string,
   options?: { expectedIncarnationId?: string; freshInputAgent?: true }
 ) {
-  return inspectPtyProviderProcess(getProviderForPty(ptyId), ptyId, options)
+  return inspectPtyProviderProcess(
+    getProviderForPty(ptyId),
+    ptyId,
+    // 앱을 다시 켠 뒤 창이 아직 다시 붙지 않은 세션도 daemon 에서는 살아 있고 글도 들어간다.
+    // 입력 받는 에이전트 판정은 프로세스 표로 따로 하므로, 그런 세션도 판정까지 보낸다.
+    options?.freshInputAgent ? { ...options, includeUnattached: true } : options
+  )
 }
 
 export async function confirmForegroundProcessFromRuntimeController(ptyId: string) {

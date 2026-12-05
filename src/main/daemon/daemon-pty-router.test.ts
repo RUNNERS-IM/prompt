@@ -53,6 +53,24 @@ it('rejects completion inspection when no daemon owns the session', async () => 
   await expect(router.inspectProcess('unmapped-session')).rejects.toThrow('terminal_gone')
 })
 
+it('asks the write adapter about a session no window has reattached when asked to', async () => {
+  const current = createAdapter('current')
+  const router = new DaemonPtyRouter({
+    current,
+    legacy: [createAdapter('legacy')]
+  })
+
+  await router.inspectProcess('unattached-session', {
+    freshInputAgent: true,
+    includeUnattached: true
+  })
+  expect(current.inspectProcess).toHaveBeenCalledWith('unattached-session', {
+    freshInputAgent: true,
+    includeUnattached: true
+  })
+  await expect(router.inspectProcess('unattached-session')).rejects.toThrow('terminal_gone')
+})
+
 it('preserves client-only unverifiable inspection from the owning legacy daemon', async () => {
   const legacy = createAdapter('legacy', ['legacy-session'])
   vi.mocked(legacy.inspectProcess).mockResolvedValue({
