@@ -62,6 +62,31 @@ describe('stageStartupCommand', () => {
     }
   )
 
+  // 2026-12-05 m2-pro-3: 계정 전환 다시 열기가 Ctrl-U 두 개를 단 명령을 보내, 스크립트 2번째 줄이
+  // `^Uclaude …` 가 되어 「command not found」로 실패했다.
+  it('drops every leading line-clearing byte from the script', () => {
+    const body = `claude --resume '${'x'.repeat(TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES)}'`
+    const onLeadingControlByte = vi.fn()
+    const staged = stageStartupCommand({
+      command: `\x15\x15${body}\r`,
+      shellPath: '/bin/zsh',
+      platform: 'darwin',
+      directory,
+      onLeadingControlByte
+    })
+    expect(staged.delivery).toBe('staged')
+    const scriptPath = staged.scriptPath!
+    expect(staged.command).toBe(`\x15. '${scriptPath}'`)
+    expect(readFileSync(scriptPath, 'utf8')).toBe(`command rm -f -- '${scriptPath}'\n${body}\n`)
+    expect(onLeadingControlByte).not.toHaveBeenCalled()
+  })
+
+  it('types a short line with a doubled line-clearing prefix as it came', () => {
+    const command = '\x15\x15claude --resume abc'
+    expect(stage(command)).toEqual({ command, delivery: 'typed' })
+    expect(readdirSync(directory)).toEqual([])
+  })
+
   it('reports a leading script control byte without disclosing the command', () => {
     const onLeadingControlByte = vi.fn(() => expect(readdirSync(directory)).toEqual([]))
     const body = `\x1bclaude 'sensitive\x15argument'\x15`
