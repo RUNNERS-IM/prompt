@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useSyncExternalStore } from 'react'
-import { SUPPORTED_UI_LOCALES, type SupportedUiLocale } from '../../../src/shared/ui-locale'
 import { UI_LANGUAGE_SYSTEM } from '../../../src/shared/ui-language'
 import { activateMobileUiLocale } from './mobile-i18n'
+import { isMobileUiLocale, type MobileUiLocale } from './mobile-ui-locales'
 import { readDeviceUiLocaleTags, resolveUiLocaleFromTags } from './system-ui-locale'
 
 // Same values as desktop's built-in uiLanguage; System follows the phone's (or per-app) language.
-export type MobileUiLanguagePreference = typeof UI_LANGUAGE_SYSTEM | SupportedUiLocale
+export type MobileUiLanguagePreference = typeof UI_LANGUAGE_SYSTEM | MobileUiLocale
 
 const UI_LANGUAGE_KEY = 'orca:uiLanguage'
 
@@ -17,13 +17,18 @@ let started: Promise<void> | null = null
 const preferenceListeners = new Set<() => void>()
 
 export function isMobileUiLanguagePreference(value: unknown): value is MobileUiLanguagePreference {
-  return value === UI_LANGUAGE_SYSTEM || SUPPORTED_UI_LOCALES.some((locale) => locale === value)
+  return value === UI_LANGUAGE_SYSTEM || isMobileUiLocale(value)
+}
+
+// 옛 판은 간체 중국어를 'zh' 로 저장했다.
+export function upgradeStoredPreference(value: string | null): string | null {
+  return value === 'zh' ? 'zh-Hans' : value
 }
 
 export function resolveMobileUiLocale(
   next: MobileUiLanguagePreference,
   deviceTags: readonly string[] = readDeviceUiLocaleTags()
-): SupportedUiLocale {
+): MobileUiLocale {
   return next === UI_LANGUAGE_SYSTEM ? resolveUiLocaleFromTags(deviceTags) : next
 }
 
@@ -42,6 +47,7 @@ export function startMobileUiLanguage(): Promise<void> {
   }
   const deviceLocale = activateMobileUiLocale(resolveMobileUiLocale(UI_LANGUAGE_SYSTEM))
   const stored = AsyncStorage.getItem(UI_LANGUAGE_KEY)
+    .then(upgradeStoredPreference)
     .then((value) =>
       !chosenThisLaunch && isMobileUiLanguagePreference(value) && value !== preference
         ? adoptPreference(value)

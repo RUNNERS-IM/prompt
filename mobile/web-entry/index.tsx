@@ -26,6 +26,7 @@ import type { BridgeUiLocale } from '../src/mobile-web-shell/bridge/bridge-envel
 import { activateMobileUiLocale, subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
 import { getUiIntlLocale } from '../src/i18n/ui-intl-locale'
 import { readDeviceUiLocaleTags, resolveUiLocaleFromTags } from '../src/i18n/system-ui-locale'
+import { isMobileUiLocale } from '../src/i18n/mobile-ui-locales'
 import { publishPageHostProfile } from '../src/mobile-web-shell/bridge/page-host-profile'
 import { publishExternalLinkOpener } from '../src/platform/external-link.web'
 import { publishHapticsNotifier } from '../src/platform/haptics.web'
@@ -67,8 +68,11 @@ function createRootProviders(client: BridgeRpcClient, target: PageMountTarget) {
 }
 
 // Older shells send no language; follow the WebView's, which tracks the phone's.
+// 휴대폰에 번역이 없는 언어가 오면 WebView 언어를 따른다.
 function activatePageUiLocale(locale: BridgeUiLocale | null): Promise<void> {
-  return activateMobileUiLocale(locale ?? resolveUiLocaleFromTags(readDeviceUiLocaleTags()))
+  return activateMobileUiLocale(
+    isMobileUiLocale(locale) ? locale : resolveUiLocaleFromTags(readDeviceUiLocaleTags())
+  )
 }
 
 // Mount after the newest activation, not a superseded one that settled first.

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { SupportedUiLocale } from '../../../../../src/shared/ui-locale'
+import type { MobileUiLocale } from '../../../i18n/mobile-ui-locales'
 import {
   joinNativeChatToolRunClauses,
   nativeChatToolRunSentence
@@ -16,7 +16,7 @@ const joiners = {
   list: (leading: readonly string[], last: string) => [...leading, last].join(' | ')
 }
 
-function mobileWords(locale: SupportedUiLocale) {
+function mobileWords(locale: MobileUiLocale) {
   vi.mocked(getMobileUiLocale).mockReturnValue(locale)
   return { ...nativeChatToolRunWords((_key, fallback) => fallback), ...joiners }
 }
@@ -45,7 +45,7 @@ describe('mobile tool-run sentence continuations', () => {
     )
   })
 
-  it.each<SupportedUiLocale>(['en', 'es', 'fr', 'pt', 'ru'])(
+  it.each<MobileUiLocale>(['en', 'es', 'fr', 'pt', 'ru'])(
     'continues later clauses in %s',
     (locale) => {
       expect(joinNativeChatToolRunClauses(['Read', 'Searched'], mobileWords(locale))).toBe(
@@ -54,7 +54,7 @@ describe('mobile tool-run sentence continuations', () => {
     }
   )
 
-  it.each<SupportedUiLocale>(['ja', 'ko', 'zh', 'zh-Hant'])(
+  it.each<MobileUiLocale>(['ja', 'ko', 'zh-Hans', 'zh-Hant'])(
     'preserves clause text in %s',
     (locale) => {
       expect(joinNativeChatToolRunClauses(['開始', 'Browser'], mobileWords(locale))).toBe(

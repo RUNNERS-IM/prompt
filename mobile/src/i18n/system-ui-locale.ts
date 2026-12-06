@@ -1,10 +1,10 @@
 import { getLocales } from 'expo-localization'
+import { matchUiLocaleParts, type UiLocaleParts } from '../../../src/shared/ui-locale'
 import {
-  DEFAULT_UI_LOCALE,
-  matchUiLocaleParts,
-  type SupportedUiLocale,
-  type UiLocaleParts
-} from '../../../src/shared/ui-locale'
+  MOBILE_DEFAULT_UI_LOCALE,
+  isMobileUiLocale,
+  type MobileUiLocale
+} from './mobile-ui-locales'
 
 // Hermes has no Intl.Locale: read script (4 letters) and region (2 letters or 3 digits) subtags directly.
 export function parseUiLocaleTag(tag: string): UiLocaleParts | null {
@@ -20,15 +20,15 @@ export function parseUiLocaleTag(tag: string): UiLocaleParts | null {
 }
 
 // Walk the whole preference list: a phone set to Italian, then Japanese, should get Japanese.
-export function resolveUiLocaleFromTags(tags: readonly string[]): SupportedUiLocale {
+export function resolveUiLocaleFromTags(tags: readonly string[]): MobileUiLocale {
   for (const tag of tags) {
     const parts = parseUiLocaleTag(tag)
     const match = parts ? matchUiLocaleParts(parts) : null
-    if (match) {
+    if (isMobileUiLocale(match)) {
       return match
     }
   }
-  return DEFAULT_UI_LOCALE
+  return MOBILE_DEFAULT_UI_LOCALE
 }
 
 export function readDeviceUiLocaleTags(): string[] {

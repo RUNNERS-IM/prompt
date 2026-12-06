@@ -1,7 +1,7 @@
 import i18next, { type TOptions } from 'i18next'
 import { resolvePluralFamilyKey } from '../../../src/shared/i18n-plural-family'
 import { pseudoLocalizeString } from '../../../src/shared/pseudo-localization'
-import { DEFAULT_UI_LOCALE, type SupportedUiLocale } from '../../../src/shared/ui-locale'
+import { MOBILE_DEFAULT_UI_LOCALE, type MobileUiLocale } from './mobile-ui-locales'
 import enRuntimeRequired from './en-runtime-required.json'
 import { importLocaleCatalog } from './locale-catalog-imports'
 import { applyPromptBrand } from '../../../src/shared/prompt-brand'
@@ -12,8 +12,8 @@ export type Translate = (key: string, fallback: string, options?: TOptions) => s
 export const mobileI18n = i18next.createInstance()
 
 void mobileI18n.init({
-  lng: DEFAULT_UI_LOCALE,
-  fallbackLng: DEFAULT_UI_LOCALE,
+  lng: MOBILE_DEFAULT_UI_LOCALE,
+  fallbackLng: MOBILE_DEFAULT_UI_LOCALE,
   // Default 'all' expands zh-Hant to zh, so missing keys would render Simplified.
   load: 'currentOnly',
   initAsync: false,
@@ -24,7 +24,7 @@ void mobileI18n.init({
   interpolation: { escapeValue: false }
 })
 
-let activeLocale: SupportedUiLocale = DEFAULT_UI_LOCALE
+let activeLocale: MobileUiLocale = MOBILE_DEFAULT_UI_LOCALE
 let pseudoLocalization = false
 let revision = 0
 const listeners = new Set<() => void>()
@@ -71,7 +71,7 @@ export function translate(key: string, fallback: string, options?: TOptions): st
   return value
 }
 
-export function getMobileUiLocale(): SupportedUiLocale {
+export function getMobileUiLocale(): MobileUiLocale {
   return activeLocale
 }
 
@@ -89,7 +89,7 @@ export function subscribeMobileUiLanguage(listener: () => void): () => void {
 let activationRequest = 0
 
 // Latest request wins: an older catalog import that settles later must not replace a newer choice.
-export async function activateMobileUiLocale(locale: SupportedUiLocale): Promise<void> {
+export async function activateMobileUiLocale(locale: MobileUiLocale): Promise<void> {
   const request = ++activationRequest
   try {
     if (locale !== 'en' && !mobileI18n.hasResourceBundle(locale, 'translation')) {
@@ -113,8 +113,8 @@ export async function activateMobileUiLocale(locale: SupportedUiLocale): Promise
       return
     }
     console.warn('[i18n] Falling back to English', error)
-    await mobileI18n.changeLanguage(DEFAULT_UI_LOCALE).catch(() => undefined)
-    activeLocale = DEFAULT_UI_LOCALE
+    await mobileI18n.changeLanguage(MOBILE_DEFAULT_UI_LOCALE).catch(() => undefined)
+    activeLocale = MOBILE_DEFAULT_UI_LOCALE
   }
   publish()
 }

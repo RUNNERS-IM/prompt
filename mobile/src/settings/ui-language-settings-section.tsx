@@ -1,8 +1,8 @@
 import { Pressable, Text, View } from 'react-native'
 import { Check } from 'lucide-react-native'
-import { SUPPORTED_UI_LOCALES } from '../../../src/shared/ui-locale'
 import { UI_LANGUAGE_NATIVE_NAMES, UI_LANGUAGE_SYSTEM } from '../../../src/shared/ui-language'
 import { isMobilePseudoLocalizationEnabled, setMobilePseudoLocalization } from '../i18n/mobile-i18n'
+import { MOBILE_UI_LOCALES } from '../i18n/mobile-ui-locales'
 import {
   resolveMobileUiLocale,
   setMobileUiLanguagePreference,
@@ -17,7 +17,7 @@ import { WordText } from '../components/WordText'
 
 const LANGUAGE_CHOICES: readonly MobileUiLanguagePreference[] = [
   UI_LANGUAGE_SYSTEM,
-  ...SUPPORTED_UI_LOCALES
+  ...MOBILE_UI_LOCALES
 ]
 
 export function UiLanguageSettingsSection() {
