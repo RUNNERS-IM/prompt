@@ -224,6 +224,7 @@ export class UpdaterSetup extends UpdaterAutoInstall {
       sendErrorStatus: (message, userInitiated) => this.sendErrorStatus(message, userInitiated),
       sendStatus: (status) => this.sendStatus(status),
       scheduleAutomaticUpdateCheck: (delayMs) => this.scheduleAutomaticUpdateCheck(delayMs),
+      scheduleAutomaticRetryCheck: () => this.scheduleAutomaticRetryCheck(),
       shouldSuppressMissingManifestPrereleaseFallbackEvent: (message, error) =>
         this.shouldSuppressMissingManifestPrereleaseFallbackEvent(message, error),
       suppressMissingManifestPrereleaseFallbackPromiseFailure: (message) =>

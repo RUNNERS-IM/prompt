@@ -77,7 +77,7 @@ export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
         // Transient feed failures need retries; persisting their timestamp would suppress the next startup check.
         console.warn('[updater] benign check failure:', message)
         this.clearAvailableUpdateContext()
-        this.scheduleAutomaticUpdateCheck(this.getAutomaticRetryInterval())
+        this.scheduleAutomaticRetryCheck()
         if (userInitiated) {
           // User clicks need visible feedback distinguishing incomplete releases from transport failure.
           this.sendSettledCheckStatus({
@@ -101,7 +101,7 @@ export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
       this.clearAvailableUpdateContext()
       this.persistLastUpdateCheckAt?.(Date.now())
       if (!userInitiated) {
-        this.scheduleAutomaticUpdateCheck(this.getAutomaticRetryInterval())
+        this.scheduleAutomaticRetryCheck()
       }
       this.sendSettledCheckStatus({ state: 'error', message, userInitiated })
     }
@@ -116,5 +116,5 @@ export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
     return this.pendingCheckFailurePromise
   }
 
-  protected abstract getAutomaticRetryInterval(): number
+  protected abstract scheduleAutomaticRetryCheck(): void
 }

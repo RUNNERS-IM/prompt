@@ -9,20 +9,18 @@ import {
 import { UpdaterCheckFailure } from './updater-check-failure'
 
 export abstract class UpdaterScheduling extends UpdaterCheckFailure {
-  protected getAutomaticRetryInterval(): number {
-    return AUTO_UPDATE_RETRY_INTERVAL_MS
+  /** 확인이 끝나지 않았을 때 다시 해 보기. 끝난 확인이 없으면 간격을 두 배씩(최대 6시간) 늘린다.
+   *  평소 확인 간격(1시간)과 값이 같아져, 다시 해 보기는 값이 아니라 이 함수로 구별한다. */
+  protected scheduleAutomaticRetryCheck(): void {
+    const delayMs = Math.min(
+      AUTO_UPDATE_RETRY_INTERVAL_MS * 2 ** this.consecutiveAutomaticRetrySchedules,
+      MAX_AUTO_UPDATE_RETRY_INTERVAL_MS
+    )
+    this.consecutiveAutomaticRetrySchedules += 1
+    this.scheduleAutomaticUpdateCheck(delayMs)
   }
 
   protected scheduleAutomaticUpdateCheck(delayMs: number): void {
-    let effectiveDelayMs = delayMs
-    // The retry constant identifies all retry-cadence callers, keeping backoff centralized.
-    if (delayMs === AUTO_UPDATE_RETRY_INTERVAL_MS) {
-      effectiveDelayMs = Math.min(
-        AUTO_UPDATE_RETRY_INTERVAL_MS * 2 ** this.consecutiveAutomaticRetrySchedules,
-        MAX_AUTO_UPDATE_RETRY_INTERVAL_MS
-      )
-      this.consecutiveAutomaticRetrySchedules += 1
-    }
     if (this.autoUpdateCheckTimer) {
       clearTimeout(this.autoUpdateCheckTimer)
     }
@@ -32,7 +30,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
         // Deferred checks have no outcome handler; re-arm here or automatic checks stop forever.
         this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
       }
-    }, effectiveDelayMs)
+    }, delayMs)
   }
 
   protected recordCompletedUpdateCheck(): void {
