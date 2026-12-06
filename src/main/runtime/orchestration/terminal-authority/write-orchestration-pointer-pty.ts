@@ -155,6 +155,25 @@ export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRu
     return terminalTabChosenName(named) || null
   }
 
+  /** 창에 아직 붙지 않은 터미널도, 저장된 탭이 바로 이 PTY 를 가리키면 그 탭 이름을 쓴다.
+   *  업데이트 · 재시작 뒤 열지 않은 작업 공간의 세션이 목록에 「claude」로만 보이지 않게 한다. */
+  protected getSavedTabNameHeldByPty(
+    worktreeId: string,
+    tabId: string,
+    leafId: string | null,
+    ptyId: string
+  ): string | null {
+    const session = this.getWorkspaceSessionForWorktree(worktreeId)
+    const tab = session?.tabsByWorktree?.[worktreeId]?.find((candidate) => candidate.id === tabId)
+    const layoutPtyId = leafId
+      ? session?.terminalLayoutsByTabId?.[tabId]?.ptyIdsByLeafId?.[leafId]
+      : undefined
+    if (!tab || (tab.ptyId !== ptyId && layoutPtyId !== ptyId)) {
+      return null
+    }
+    return this.getSavedTabName(worktreeId, tabId)
+  }
+
   protected buildTerminalSummary(
     leaf: RuntimeLeafRecord,
     worktreesById: Map<string, ResolvedWorktree>,

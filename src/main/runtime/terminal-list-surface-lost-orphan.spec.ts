@@ -210,6 +210,35 @@ export function registerTerminalListSurfaceLostOrphanTests(): void {
       expect(byPty.get(KEPT_PTY)).not.toHaveProperty('recordedPaneKey')
     })
 
+    it('keeps the saved tab name for an orphan whose saved tab still holds its PTY', async () => {
+      const session = sessionStillHoldingBothPanes()
+      session.tabsByWorktree[WORKTREE_ID] = session.tabsByWorktree[WORKTREE_ID]!.map((candidate) =>
+        candidate.id === 'tab-dropped' ? { ...candidate, customTitle: '[PROMPT] 개발' } : candidate
+      )
+      const runtime = makeRuntime(session)
+      dropOnePane(runtime)
+
+      const { terminals } = await runtime.listTerminals(`id:${WORKTREE_ID}`)
+      const dropped = terminals.find((terminal) => terminal.ptyId === DROPPED_PTY)
+      expect(dropped?.orphaned).toBe(true)
+      // Main-owned layout removed the tab, so there is no saved name left to show.
+      expect(dropped?.tabName).toBe(ORCA_LAYOUT_OWNER_IS_MAIN ? undefined : '[PROMPT] 개발')
+    })
+
+    it('does not borrow a saved tab name that now belongs to another PTY', async () => {
+      const session = sessionStillHoldingBothPanes()
+      session.tabsByWorktree[WORKTREE_ID] = session.tabsByWorktree[WORKTREE_ID]!.map((candidate) =>
+        candidate.id === 'tab-dropped' ? { ...candidate, customTitle: '[PROMPT] 개발' } : candidate
+      )
+      session.terminalLayoutsByTabId['tab-dropped'] = persistedLayout(DROPPED_LEAF, 'pty-replacement')
+      const runtime = makeRuntime(session)
+      dropOnePane(runtime)
+
+      const { terminals } = await runtime.listTerminals(`id:${WORKTREE_ID}`)
+      const dropped = terminals.find((terminal) => terminal.ptyId === DROPPED_PTY)
+      expect(dropped?.tabName).toBeUndefined()
+    })
+
     it('keeps reporting the live PTY rather than dropping it from inventory', async () => {
       const runtime = makeRuntime()
       dropOnePane(runtime)
