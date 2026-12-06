@@ -27,6 +27,11 @@ export type PromptClaudeRestartRequest = {
   panes?: PromptClaudeRestartPane[]
   /** Only sessions stopped at their usage limit, the limit picker included. */
   limitedOnly: boolean
+  /**
+   * 다시 열기에 실패해 셸만 남은 세션(「다시 시도」 줄)도 같은 창에서 다시 연다.
+   * 계정을 바꾼 뒤 「시작 명령 오류」 등으로 멈춘 세션을 한 번에 살리려고 있다.
+   */
+  broken?: boolean
   /** The line sent to sessions stopped at the limit; the window's own wording when absent. */
   continueText?: string
   /**
@@ -48,6 +53,7 @@ export type PromptClaudeRestartOutcome =
   | 'waiting-user'
   | 'current'
   | 'skipped'
+  | 'reopening'
 
 export type PromptClaudeRestartResult = {
   sessions: (PromptClaudeRestartPane & {

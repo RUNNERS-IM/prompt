@@ -280,17 +280,19 @@ export const PROMPT_NEW_COMMAND_SPECS: CommandSpec[] = [
   sessionSpec(
     'restart',
     'Move Claude sessions onto the selected account and continue their work',
-    'prompt session restart [<session>] [--all] [--limited] [--continue <text>] [--json]',
-    ['all', 'limited', 'continue'],
+    'prompt session restart [<session>] [--all] [--limited] [--broken] [--continue <text>] [--json]',
+    ['all', 'limited', 'broken', 'continue'],
     {
       notes: [
         '--all takes every Claude session on this Mac; --limited only those stopped at their usage limit, including ones waiting on the limit picker. --limited alone means --all --limited.',
+        '--broken takes the sessions that need help: those whose reopen failed and left a shell (the Retry row, e.g. Launch command failed), plus those stopped at their limit. Each reopens in its own window with its name and workspace. The action column shows why a reopen had failed.',
         'Each session gets what moves it: one already on the selected login only receives the continue line; one on another account folder, or waiting on the limit picker, restarts on the selected account and then receives the line. A session still working restarts after its turn ends.',
         'Only sessions stopped at their limit receive the line. --continue replaces its wording.',
         'Needs the Prompt window open; it owns the sessions.'
       ],
       examples: [
         'prompt session restart --limited',
+        'prompt session restart --broken',
         'prompt session restart --all',
         'prompt session restart app --continue "Carry on with the release checks."'
       ]

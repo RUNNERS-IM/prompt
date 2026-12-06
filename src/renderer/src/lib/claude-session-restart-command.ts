@@ -17,6 +17,7 @@ import {
   recentClaudeProcessPanes
 } from './claude-running-session-fill'
 import { queueClaudeRestartsWithContinue } from './claude-account-switch-restart'
+import { getClaudeResumeFailures, retryClaudeResume } from './claude-resume-failure'
 import { isClaudePaneOnAccount, resolveClaudePaneFolder } from './claude-pane-account-folder'
 import {
   claudeLaunchAccountId,
@@ -86,6 +87,26 @@ export async function handleClaudeSessionRestartRequest(
   request: PromptClaudeRestartRequest,
   listAccounts: () => Promise<ClaudeRateLimitAccountsState>
 ): Promise<PromptClaudeRestartResult> {
+  const reopened: PromptClaudeRestartResult['sessions'] = []
+  if (request.broken) {
+    // 실패 줄의 세션은 claude 가 없어 아래 목록에 안 잡힌다. 「다시 시도」와 같은 길로 그 창에서 다시 연다.
+    for (const failure of getClaudeResumeFailures()) {
+      if (
+        request.panes &&
+        !request.panes.some((w) => w.tabId === failure.tabId && w.leafId === failure.leafId)
+      ) {
+        continue
+      }
+      retryClaudeResume(failure.ptyId)
+      reopened.push({
+        tabId: failure.tabId,
+        leafId: failure.leafId,
+        limited: false,
+        outcome: 'reopening',
+        ...(failure.reason ? { reason: failure.reason } : {})
+      })
+    }
+  }
   const host = await listAccounts()
   // Why: panes with no hook evidence would be skipped as unknown-account and have no resume id.
   await fillClaudePaneSessionsFromProcesses()
@@ -114,10 +135,11 @@ export async function handleClaudeSessionRestartRequest(
     group.sort((a, b) => a.tab.createdAt - b.tab.createdAt)
   }
   const stoppedPanes = new Set(await findClaudeSessionsStoppedAtUsageLimit(panes))
-  const looked = request.limitedOnly ? panes.filter((pane) => stoppedPanes.has(pane)) : panes
+  const looked =
+    request.limitedOnly || request.broken ? panes.filter((pane) => stoppedPanes.has(pane)) : panes
   const continueText = request.continueText ?? claudeContinueLine()
   const restarting: LocalClaudePane[] = []
-  const sessions: PromptClaudeRestartResult['sessions'] = []
+  const sessions: PromptClaudeRestartResult['sessions'] = [...reopened]
   for (const pane of looked) {
     const limited = stoppedPanes.has(pane)
     const group = pane.sessionId ? groups.get(pane.sessionId) : undefined

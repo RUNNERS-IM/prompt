@@ -171,6 +171,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       return requestClaudeSessionRestart({
         ...(params.panes ? { panes: params.panes } : {}),
         limitedOnly: params.limitedOnly === true,
+        ...(params.broken === true ? { broken: true } : {}),
         ...(params.continueText ? { continueText: params.continueText } : {})
       })
     }
