@@ -57,6 +57,7 @@ function PromptTerminalRow({
   )
   // A tab still showing the new-Claude start box is a Claude session that has not started yet.
   const showsClaudeStartBox = usePromptClaudeStartTab(tab.id)
+  const agent = tab.launchAgent ?? (showsClaudeStartBox ? 'claude' : null)
   // A tab launched as an agent is a session: "New Session" until its first conversation names it.
   const name = showsClaudeStartBox
     ? promptSessionTabName(tab, 'claude') ||
@@ -85,9 +86,9 @@ function PromptTerminalRow({
           data-prompt-terminal-row=""
           data-prompt-row-current={focused ? 'true' : undefined}
         >
-          {showsClaudeStartBox ? (
+          {agent ? (
             <span className="inline-flex size-3 shrink-0 items-center justify-center" aria-hidden>
-              <AgentIcon agent="claude" size={12} />
+              <AgentIcon agent={agent} size={12} />
             </span>
           ) : (
             <SquareTerminal className="size-3 shrink-0" strokeWidth={1.5} />

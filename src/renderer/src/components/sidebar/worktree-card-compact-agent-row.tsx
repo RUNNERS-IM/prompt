@@ -30,7 +30,7 @@ import { promptChildRowWithoutRoleTail } from './prompt-child-row'
 import { promptSessionStatusLine } from './prompt-session-status-line'
 import { getCompactAgentTime } from './compact-agent-row-time'
 import { PromptHelperPill } from './prompt-helper-pill'
-import { PromptSessionStateIcon } from './PromptSessionStateIcon'
+import { AgentWorkingSpinner } from '@/components/AgentWorkingSpinner'
 import { PromptSessionRowRename, usePromptSessionRowRename } from './prompt-session-row-rename'
 import { usePromptVisibleModelLabel } from '@/components/prompt-session-card/prompt-default-model'
 
@@ -324,18 +324,32 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const promptRowBody = usePromptLayout ? (
     <>
       <div className="flex h-5 min-w-0 items-center gap-1">
-        {/* Show the actionable disabled reason over every hit area. */}
-        <PromptSessionStateIcon
-          state={dotState}
-          title={sendTargetDisabledReason ? null : undefined}
-          animationKey={agent.paneKey}
-        />
-        {/* Prompt: every row is Claude by default, so only other agents get an identity mark. */}
-        {!hideIcon && agent.agentType !== 'claude' && (
-          <span className="inline-flex shrink-0" title={formatAgentTypeLabel(agent.agentType)}>
-            <AgentTypeIcon agentType={agent.agentType} size={13} />
+        <span
+          className="relative inline-flex size-3.5 shrink-0 items-center justify-center"
+          title={sendTargetDisabledReason ? undefined : formatAgentTypeLabel(agent.agentType)}
+        >
+          {!hideIcon && <AgentTypeIcon agentType={agent.agentType} size={13} />}
+          <span
+            role="img"
+            aria-label={agentStateLabel(dotState)}
+            className={cn(
+              'absolute -bottom-0.5 -right-0.5 grid size-[7px] place-items-center rounded-full ring-1 ring-worktree-sidebar',
+              isUnvisited && dotState === 'done'
+                ? 'bg-amber-500'
+                : dotState === 'done'
+                  ? 'bg-emerald-500'
+                  : dotState === 'working'
+                    ? 'bg-worktree-sidebar'
+                    : dotState === 'waiting' || dotState === 'permission' || dotState === 'blocked'
+                      ? 'bg-amber-500'
+                      : dotState === 'failed'
+                        ? 'bg-red-500'
+                        : 'bg-muted-foreground'
+            )}
+          >
+            {dotState === 'working' && <AgentWorkingSpinner className="size-[6px]" />}
           </span>
-        )}
+        </span>
         {rename ? (
           <PromptSessionRowRename {...rename} />
         ) : (

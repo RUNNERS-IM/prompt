@@ -138,7 +138,7 @@ export default function SortableTab({
   // A set name that is only the starting "Terminal N" counts as none, so a later name shows.
   const setName = terminalTabSetName(tab) || null
   useUiLanguageRevision()
-  // Prompt: drop the leading status glyph (the tab icon shows it) and "[ ]" brackets, for every tab.
+  // Prompt: drop the leading status glyph (the tab icon shows it) and the project tag, for every tab.
   const displayTitle = promptTabLabel(setName ?? localizedTerminalTitle(tab.title))
 
   const { attributes, listeners, setNodeRef } = useSortable({
@@ -368,7 +368,7 @@ export default function SortableTab({
           tabRoot
         ) : (
           <TabHoverCard
-            title={displayTitle}
+            title={setName ?? localizedTerminalTitle(tab.title)}
             details={tabHoverStatusDetails(activityStatus, hoverDetails)}
             programName={
               tabAgent
