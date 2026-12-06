@@ -17,6 +17,7 @@ import { terminalRow } from './prompt-lists'
 import { assertNoAttachWithoutHost, sendToHost } from './prompt-session-hosts'
 import { listAllHosts, listLocalSessions, type SessionItem } from './prompt-session-listing'
 import { compactSessions } from './prompt-session-compact'
+import { acquireResumeLock } from './prompt-session-resume-lock'
 
 function formatSessionItems(result: { items: SessionItem[] }): string {
   if (result.items.length === 0) {
@@ -112,21 +113,25 @@ function formatRestart(
       const terminal = terminals.get(`${session.tabId}:${session.leafId}`)
       const ko = resolveCliLocale() === 'ko'
       const action =
-        session.outcome === 'waiting-user'
+        session.outcome === 'reopening'
           ? ko
-            ? '사용자 답 기다림'
-            : 'Waiting for your answer'
-          : session.reason === 'unknown-account'
+            ? `같은 창에서 다시 여는 중 (전에 실패한 까닭: ${session.reason ?? '모름'})`
+            : `Reopening in its window (failed before: ${session.reason ?? 'unknown'})`
+          : session.outcome === 'waiting-user'
             ? ko
-              ? '계정 폴더를 못 읽음 (unknown-account)'
-              : 'Could not read the account folder (unknown-account)'
-            : session.reason === 'duplicate-session'
+              ? '사용자 답 기다림'
+              : 'Waiting for your answer'
+            : session.reason === 'unknown-account'
               ? ko
-                ? `같은 대화는 ‘${session.primaryName ?? '-'}’에서 이어갑니다. 이 창에는 보내지 않았습니다.`
-                : `The same conversation is open in “${session.primaryName ?? '-'}”. Nothing was sent to this window.`
-              : session.reason
-                ? `${session.outcome} (${session.reason})`
-                : session.outcome
+                ? '계정 폴더를 못 읽음 (unknown-account)'
+                : 'Could not read the account folder (unknown-account)'
+              : session.reason === 'duplicate-session'
+                ? ko
+                  ? `같은 대화는 ‘${session.primaryName ?? '-'}’에서 이어갑니다. 이 창에는 보내지 않았습니다.`
+                  : `The same conversation is open in “${session.primaryName ?? '-'}”. Nothing was sent to this window.`
+                : session.reason
+                  ? `${session.outcome} (${session.reason})`
+                  : session.outcome
       return [
         terminal ? shortId(terminal.handle) : '-',
         terminal?.name ?? '-',
@@ -143,7 +148,8 @@ async function restartPanes(
 ): Promise<{ tabId: string; leafId: string }[] | undefined> {
   const all = ctx.flags.get('all') === true
   const limited = ctx.flags.get('limited') === true
-  if (!getOptionalStringFlag(ctx.flags, 'session') && (all || limited)) {
+  const broken = ctx.flags.get('broken') === true
+  if (!getOptionalStringFlag(ctx.flags, 'session') && (all || limited || broken)) {
     return undefined
   }
   const handle = await sessionHandle(ctx)
@@ -204,6 +210,18 @@ export const PROMPT_SESSION_HANDLERS: Record<string, CommandHandler> = {
           id: live.handle,
           nextSteps: [`Use \`prompt session read ${shortId(live.handle)}\`.`]
         }
+      )
+    }
+    // 같은 때 온 두 resume 이 둘 다 위 검사를 지나치지 않게, 대화 번호로 잠근다.
+    const target =
+      getOptionalStringFlag(ctx.flags, 'environment') ??
+      getOptionalStringFlag(ctx.flags, 'pairing-code') ??
+      getOptionalStringFlag(ctx.flags, 'host') ??
+      'local'
+    if (!acquireResumeLock(`${target}:${agent}:${resumeId}`)) {
+      throw new RuntimeClientError(
+        'already_open',
+        'This conversation is already being reopened. Check `prompt session list` in a minute.'
       )
     }
     const flags = new Map<string, string | boolean>([['command', command]])
@@ -285,6 +303,7 @@ export const PROMPT_SESSION_HANDLERS: Record<string, CommandHandler> = {
       ctx.client.call<PromptClaudeRestartResult>('accounts.restartClaudeSessions', {
         ...(panes ? { panes } : {}),
         limitedOnly: ctx.flags.get('limited') === true,
+        ...(ctx.flags.get('broken') === true ? { broken: true } : {}),
         ...(continueText ? { continueText } : {})
       }),
       listTerminals(ctx.client)

@@ -11,11 +11,13 @@ import {
   pickClaudeAccountBySoonestReset
 } from '../../../shared/claude-account-auto-pick'
 import { agentRetryableFailureKind } from '../../../shared/agent-main-agent-verdict'
+import { normalizeAgentProviderSession } from '../../../shared/agent-session-resume'
 import type { AgentStatusEntry } from '../../../shared/agent-status-types'
 import { getProviderAccountActiveIdForView } from '@/components/settings/provider-account-visibility'
 import { getClaudeAccountLabel } from './claude-account-label'
 import { handleRunningClaudeSessionsAfterSwitch } from './claude-account-switch-sessions'
-import { localClaudePanes } from './claude-session-account-move'
+import { claudeLaunchAccountId, localClaudePanes } from './claude-session-account-move'
+import { isClaudePaneOnAccount, resolveClaudePaneFolder } from './claude-pane-account-folder'
 import { handleClaudeSessionRestartRequest } from './claude-session-restart-command'
 import { findClaudeSessionsStoppedAtUsageLimit } from './claude-usage-limit-sessions'
 
@@ -51,6 +53,12 @@ export type ClaudeAutoPickDeps = {
 export type ClaudeAutoPickOptions = {
   /** A session just stopped at its usage limit; the usage reading may not show 100% yet. */
   currentReportedFull?: boolean
+  /**
+   * 한도에 걸린 세션이 지금 계정에서 돈 것인지. 없으면 걸린 보고를 그대로 믿는다.
+   * 계정을 바꾼 직후에는 옛 계정 세션이 한도 보고를 내므로, 그 보고로 새 계정을 「찼다」고 보면
+   * 두 계정 사이를 오가며 모든 세션을 다시 켠다(2026-12-06 m1-max-1).
+   */
+  reportedOnCurrent?: (accounts: ClaudeRateLimitAccountsState, currentId: string | null) => boolean
 }
 
 export type ClaudeAutoPickResult = { accountId: string; rescued: boolean }
@@ -65,7 +73,9 @@ export async function runClaudeAutoPick(
   const usage = deps.readUsage()
   const now = deps.now()
   // System default counts too: a session stopped on it is just as stuck, and a saved account can take over.
-  const currentFull = options.currentReportedFull === true || isClaudeLimitsFull(usage.active, now)
+  const reportCounts =
+    options.currentReportedFull === true && (options.reportedOnCurrent?.(before, current) ?? true)
+  const currentFull = reportCounts || isClaudeLimitsFull(usage.active, now)
   if (!currentFull) {
     return null
   }
@@ -111,6 +121,40 @@ function firstFreeAt(
   return times.length > 0 ? Math.min(...times) : null
 }
 
+type LimitedPaneEvidence = { transcriptPath?: string; runningConfigDir?: string }
+
+function limitedPaneEvidence(row: AgentStatusEntry | undefined): LimitedPaneEvidence {
+  return {
+    transcriptPath: normalizeAgentProviderSession(row?.providerSession)?.transcriptPath,
+    runningConfigDir: row?.claudeRunningConfigDir
+  }
+}
+
+/**
+ * 걸린 세션 하나라도 지금 계정에서 돌았으면 참. 흔적이 없어 계정을 모르는 세션은 지금 계정으로 본다.
+ * 자기 폴더로 돈 세션은 이 맥 로그인과 상관없으므로 빼고 본다.
+ */
+function anyReportOnCurrent(
+  reports: readonly LimitedPaneEvidence[],
+  accounts: ClaudeRateLimitAccountsState,
+  currentId: string | null
+): boolean {
+  const saved = useAppStore.getState().settings?.claudeManagedAccounts ?? []
+  const launchId = claudeLaunchAccountId(accounts, currentId)
+  return reports.some((report) => {
+    const folder = resolveClaudePaneFolder(
+      report.transcriptPath,
+      saved,
+      accounts,
+      report.runningConfigDir
+    )
+    if (folder === undefined) {
+      return true
+    }
+    return isClaudePaneOnAccount(folder, launchId, accounts)
+  })
+}
+
 /** Panes whose last turn the hook reported as stopped at the usage limit, local Claude only. */
 function usageLimitedPaneKeys(rows: Record<string, AgentStatusEntry | undefined>): Set<string> {
   const keys = new Set<string>()
@@ -132,6 +176,8 @@ export function startPromptClaudeAutoPick(): () => void {
   let running = false
   // A limit seen while a check runs gets its own check afterwards instead of being dropped.
   let limitPending = false
+  // 이번 확인까지 쌓인, 한도에 걸린 세션들의 계정 흔적.
+  let reports: LimitedPaneEvidence[] = []
   let settleTimer: number | undefined
   let resumeTimer: number | undefined
   let resumeAt: number | null = null
@@ -181,6 +227,10 @@ export function startPromptClaudeAutoPick(): () => void {
     }
     let allFull = false
     running = true
+    const reported = limitReported ? reports : []
+    if (limitReported) {
+      reports = []
+    }
     void store.fetchInactiveClaudeAccountUsage()
     window.clearTimeout(settleTimer)
     settleTimer = window.setTimeout(() => {
@@ -197,7 +247,11 @@ export function startPromptClaudeAutoPick(): () => void {
             scheduleResume(at)
           }
         },
-        { currentReportedFull: limitReported }
+        {
+          currentReportedFull: limitReported,
+          reportedOnCurrent: (accounts, currentId) =>
+            anyReportOnCurrent(reported, accounts, currentId)
+        }
       )
         .then((picked) => {
           // The login it is on freed up, so no switch: the sessions it stopped carry on where they are.
@@ -223,8 +277,12 @@ export function startPromptClaudeAutoPick(): () => void {
   const stopStore = useAppStore.subscribe((state, previous) => {
     if (state.agentStatusByPaneKey !== previous.agentStatusByPaneKey) {
       const next = usageLimitedPaneKeys(state.agentStatusByPaneKey)
-      const newlyLimited = [...next].some((paneKey) => !limitedPanes.has(paneKey))
+      const added = [...next].filter((paneKey) => !limitedPanes.has(paneKey))
+      const newlyLimited = added.length > 0
       limitedPanes = next
+      for (const paneKey of added) {
+        reports.push(limitedPaneEvidence(state.agentStatusByPaneKey[paneKey]))
+      }
       // A session stopped at its limit moves the account now, not at the next 5-minute round.
       // Why not with 'keep': sessions may still run on an older account, whose limit says nothing about this one.
       if (newlyLimited && state.settings?.claudeAccountSwitchRunningSessions !== 'keep') {

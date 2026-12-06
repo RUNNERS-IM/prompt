@@ -49,6 +49,7 @@ export const RestartClaudeSessionsParams = z
       .max(500)
       .optional(),
     limitedOnly: z.boolean().optional(),
+    broken: z.boolean().optional(),
     continueText: z.string().trim().min(1).max(2000).optional()
   })
   .strict()

@@ -67,7 +67,8 @@ function PromptTerminalRow({
   const activate = useCallback(
     (event: React.MouseEvent) => {
       event.stopPropagation()
-      activateAndRevealWorktree(worktreeId)
+      // 누른 줄은 이미 화면에 있다. 작업 공간 머리로 목록을 굴리지 않는다(2026-12-06 사용자: 자동 스크롤 없애기).
+      activateAndRevealWorktree(worktreeId, { revealInSidebar: false })
       const leafId = useAppStore.getState().terminalLayoutsByTabId?.[tab.id]?.activeLeafId ?? null
       activateTabAndFocusPane(tab.id, leafId)
     },

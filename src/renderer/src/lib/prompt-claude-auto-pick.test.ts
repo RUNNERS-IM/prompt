@@ -120,6 +120,41 @@ describe('runClaudeAutoPick', () => {
       expect(picked).toEqual({ accountId: 'b', rescued: true })
     })
 
+    it('ignores a limit reported by a session still running on the previous account', async () => {
+      const select = vi.fn()
+      const reportedOnCurrent = vi.fn(() => false)
+      const picked = await runClaudeAutoPick(
+        {
+          listAccounts: async () => roster('a', account('a'), account('b')),
+          select,
+          readUsage: usage(97),
+          onSwitched: vi.fn(),
+          now: () => NOW
+        },
+        { currentReportedFull: true, reportedOnCurrent }
+      )
+
+      expect(reportedOnCurrent).toHaveBeenCalledWith(expect.anything(), 'a')
+      expect(picked).toBeNull()
+      expect(select).not.toHaveBeenCalled()
+    })
+
+    it('still moves when the usage reading itself shows the current account full', async () => {
+      const after = roster('b', account('a'), account('b'))
+      const picked = await runClaudeAutoPick(
+        {
+          listAccounts: async () => roster('a', account('a'), account('b')),
+          select: vi.fn(async () => after),
+          readUsage: usage(100),
+          onSwitched: vi.fn(),
+          now: () => NOW
+        },
+        { currentReportedFull: true, reportedOnCurrent: () => false }
+      )
+
+      expect(picked).toEqual({ accountId: 'b', rescued: true })
+    })
+
     it('stays put when every other account is full too', async () => {
       const select = vi.fn()
       const picked = await runClaudeAutoPick(

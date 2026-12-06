@@ -12,7 +12,9 @@ const stubs = vi.hoisted(() => ({
   processes: vi.fn(),
   queue: vi.fn(),
   notify: vi.fn(),
-  send: vi.fn()
+  send: vi.fn(),
+  failures: [] as { tabId: string; leafId: string; ptyId: string; reason?: string }[],
+  retry: vi.fn()
 }))
 
 vi.mock('@/store', () => ({ useAppStore: { getState: () => stubs.state } }))
@@ -33,6 +35,10 @@ vi.mock('./claude-account-switch-restart', () => ({ queueClaudeRestartsWithConti
 vi.mock('./claude-session-account-move', () => ({
   localClaudePanes: () => stubs.panes,
   claudeLaunchAccountId: () => 'next'
+}))
+vi.mock('./claude-resume-failure', () => ({
+  getClaudeResumeFailures: () => stubs.failures,
+  retryClaudeResume: stubs.retry
 }))
 vi.mock('./claude-usage-limit-sessions', () => ({
   claudeContinueLine: () => '계속',
@@ -74,6 +80,7 @@ describe('Claude account restart request', () => {
     stubs.processes.mockReturnValue(null)
     stubs.panes = []
     stubs.stopped = []
+    stubs.failures = []
     stubs.state.agentStatusByPaneKey = {}
     stubs.startup.mockReturnValue({ command: 'claude' })
   })
@@ -146,5 +153,41 @@ describe('Claude account restart request', () => {
     stubs.state.agentStatusByPaneKey[makePaneKey(old.tabId, leafId)] = { state: 'blocked' }
     expect((await restart()).sessions[0]).toMatchObject({ outcome: 'waiting-user' })
     expect(stubs.queue).toHaveBeenCalledTimes(1)
+  })
+
+  it('reopens failed sessions in their window and only touches limit-stopped running ones with --broken', async () => {
+    const working = pane('working', 1, `${accountHome}/old/home`)
+    const stopped = pane('stopped', 2, `${accountHome}/old/home`)
+    stubs.panes = [working, stopped]
+    stubs.stopped = [stopped]
+    stubs.failures = [
+      { tabId: 'shell', leafId, ptyId: 'shell', reason: 'launch-command-error' },
+      { tabId: 'elsewhere', leafId, ptyId: 'elsewhere' }
+    ]
+
+    const result = await handleClaudeSessionRestartRequest(
+      { limitedOnly: false, broken: true },
+      async () => host
+    )
+
+    expect(stubs.retry.mock.calls).toEqual([['shell'], ['elsewhere']])
+    expect(result.sessions.map((session) => [session.tabId, session.outcome])).toEqual([
+      ['shell', 'reopening'],
+      ['elsewhere', 'reopening'],
+      ['stopped', 'restarting']
+    ])
+    expect(result.sessions[0]?.reason).toBe('launch-command-error')
+  })
+
+  it('leaves other failed sessions alone when one session is named', async () => {
+    stubs.failures = [
+      { tabId: 'shell', leafId, ptyId: 'shell' },
+      { tabId: 'other', leafId, ptyId: 'other' }
+    ]
+    await handleClaudeSessionRestartRequest(
+      { limitedOnly: false, broken: true, panes: [{ tabId: 'shell', leafId }] },
+      async () => host
+    )
+    expect(stubs.retry.mock.calls).toEqual([['shell']])
   })
 })
