@@ -16,6 +16,7 @@ export const PROMPT_COMMAND_HANDLER_GROUP: HandlerGroup = {
     'prompt workspace list',
     'prompt terminal list',
     'prompt session list',
+    'prompt session launch-failures',
     'prompt session resume',
     'prompt session move',
     'prompt session close',
@@ -30,6 +31,8 @@ export const PROMPT_COMMAND_HANDLER_GROUP: HandlerGroup = {
     ...(await import('./handlers/prompt-project.js')).PROMPT_PROJECT_HANDLERS,
     ...(await import('./handlers/prompt-lists.js')).PROMPT_LIST_HANDLERS,
     ...(await import('./handlers/prompt-session.js')).PROMPT_SESSION_HANDLERS,
+    'prompt session launch-failures': (await import('./handlers/prompt-session-launch-failures.js'))
+      .listSessionLaunchFailures,
     ...(await import('./handlers/prompt-app-update.js')).PROMPT_APP_UPDATE_HANDLERS
   })
 }

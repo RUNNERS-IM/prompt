@@ -188,6 +188,13 @@ export const PROMPT_NEW_COMMAND_SPECS: CommandSpec[] = [
     ]
   }),
   promptSpec({
+    path: ['session', 'launch-failures'],
+    summary: '이 맥의 에이전트 시작 실패 기록 보기',
+    usage: 'prompt session launch-failures [--since <기간>] [--json]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'since'],
+    examples: ['prompt session launch-failures --since 7d --json']
+  }),
+  promptSpec({
     path: ['session', 'resume'],
     summary: 'Reopen an earlier agent conversation in a new terminal',
     usage:
