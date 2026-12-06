@@ -6,7 +6,10 @@ const { inspect, toastError, state, readScreen, findTerminal } = vi.hoisted(() =
   readScreen: vi.fn(),
   findTerminal: vi.fn(),
   state: {
-    terminalLayoutsByTabId: { tab: { ptyIdsByLeafId: { leaf: 'pty' } } },
+    terminalLayoutsByTabId: {
+      tab: { ptyIdsByLeafId: { leaf: 'pty' } },
+      tab2: { ptyIdsByLeafId: { leaf: 'pty2' } }
+    },
     tabsByWorktree: {} as Record<string, { id: string; title: string }[]>,
     queuePaneAccountRestarts: vi.fn()
   }
@@ -35,6 +38,7 @@ import {
   isClaudeResumeStartPending,
   retryClaudeResume,
   takeClaudeResumeRetryStartup,
+  resetClaudeResumeAutoRetriesForTests,
   watchBareShellClaudeRestore,
   watchClaudeResumeStart
 } from './claude-resume-failure'
@@ -61,6 +65,20 @@ function recordedStages(): string[] {
   )
 }
 
+/** 처음 실패는 저절로 한 번 다시 열고, 다시 연 것도 같은 모양으로 실패하게 한다. */
+async function failAndAutoRetryFail(sequence: string[], waitMs: number): Promise<void> {
+  foregroundSequence(sequence)
+  watchClaudeResumeStart(pane)
+  await vi.advanceTimersByTimeAsync(waitMs)
+  expect(getClaudeResumeFailures()).toEqual([])
+  await vi.advanceTimersByTimeAsync(5_000)
+  expect(state.queuePaneAccountRestarts).toHaveBeenCalledWith(['pty'], 'claude')
+  takeClaudeResumeRetryStartup('pty')
+  foregroundSequence(sequence)
+  watchClaudeResumeStart(pane)
+  await vi.advanceTimersByTimeAsync(waitMs)
+}
+
 describe('watchClaudeResumeStart', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -72,18 +90,32 @@ describe('watchClaudeResumeStart', () => {
   })
 
   afterEach(() => {
+    resetClaudeResumeAutoRetriesForTests()
     retryClaudeResume('pty')
+    retryClaudeResume('pty2')
     takeClaudeResumeRetryStartup('pty')
     vi.useRealTimers()
     vi.unstubAllGlobals()
   })
 
-  it('reports a Claude that exits back to the shell', async () => {
-    foregroundSequence(['zsh', 'claude', 'zsh'])
-    watchClaudeResumeStart(pane)
-    await vi.advanceTimersByTimeAsync(4000)
+  it('reopens once, then reports a Claude that exits back to the shell again', async () => {
+    await failAndAutoRetryFail(['zsh', 'claude', 'zsh'], 4000)
     expect(getClaudeResumeFailures().map((failure) => failure.ptyId)).toEqual(['pty'])
     expect(toastError).toHaveBeenCalledOnce()
+    expect(recordedStages()).toEqual(['resume-failed', 'auto-retry-failed'])
+  })
+
+  it('records a recovery when the automatic reopen starts Claude', async () => {
+    foregroundSequence(['zsh', 'claude', 'zsh'])
+    watchClaudeResumeStart(pane)
+    await vi.advanceTimersByTimeAsync(9000)
+    takeClaudeResumeRetryStartup('pty')
+    foregroundSequence(['claude'])
+    watchClaudeResumeStart(pane)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(recordedStages()).toEqual(['resume-failed', 'auto-retry-recovered'])
+    expect(getClaudeResumeFailures()).toEqual([])
+    expect(toastError).not.toHaveBeenCalled()
   })
 
   it('treats a verified empty foreground as the shell', async () => {
@@ -98,7 +130,7 @@ describe('watchClaudeResumeStart', () => {
     )
     watchClaudeResumeStart(pane)
     await vi.advanceTimersByTimeAsync(4000)
-    expect(getClaudeResumeFailures()).toHaveLength(1)
+    expect(recordedStages()).toEqual(['resume-failed'])
   })
 
   it('stays quiet once Claude keeps running', async () => {
@@ -122,7 +154,7 @@ describe('watchClaudeResumeStart', () => {
     expect(getClaudeResumeFailures()).toEqual([])
     expect(isClaudeResumeStartPending('tab', 'leaf')).toBe(true)
     await vi.advanceTimersByTimeAsync(10_000)
-    expect(getClaudeResumeFailures()).toHaveLength(1)
+    expect(recordedStages()).toEqual(['resume-failed'])
     expect(isClaudeResumeStartPending('tab', 'leaf')).toBe(false)
   })
 
@@ -142,6 +174,9 @@ describe('watchClaudeResumeStart', () => {
       expect.objectContaining({ stage: 'resume-failed', reason: 'launch-command-error' })
     )
     expect(toastError.mock.calls[0]?.[1]?.description).toBe('Claude · Launch command failed')
+    // 다시 해도 같은 오류라 저절로 다시 열지 않는다.
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(state.queuePaneAccountRestarts).not.toHaveBeenCalled()
     state.tabsByWorktree = {}
   })
 
@@ -149,13 +184,27 @@ describe('watchClaudeResumeStart', () => {
     foregroundSequence(['zsh', 'claude', 'zsh'])
     watchClaudeResumeStart(pane)
     await vi.advanceTimersByTimeAsync(4000)
-    expect(getClaudeResumeFailures()[0]?.reason).toBe('agent-exited')
+    expect(recordAgentResume).toHaveBeenLastCalledWith(
+      expect.objectContaining({ stage: 'resume-failed', reason: 'agent-exited' })
+    )
+  })
+
+  it('spaces out automatic reopens when several tabs fail together', async () => {
+    foregroundSequence(['zsh'])
+    watchClaudeResumeStart(pane)
+    watchClaudeResumeStart({ ...pane, tabId: 'tab2', ptyId: 'pty2' })
+    await vi.advanceTimersByTimeAsync(46_000)
+    expect(state.queuePaneAccountRestarts).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(state.queuePaneAccountRestarts).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(3_000)
+    expect(state.queuePaneAccountRestarts).toHaveBeenCalledTimes(2)
+    takeClaudeResumeRetryStartup('pty2')
   })
 
   it('retries with the startup that failed', async () => {
-    foregroundSequence(['claude', 'zsh'])
-    watchClaudeResumeStart(pane)
-    await vi.advanceTimersByTimeAsync(4000)
+    await failAndAutoRetryFail(['claude', 'zsh'], 4000)
+    state.queuePaneAccountRestarts.mockClear()
     retryClaudeResume('pty')
     expect(state.queuePaneAccountRestarts).toHaveBeenCalledWith(['pty'], 'claude')
     expect(takeClaudeResumeRetryStartup('pty')).toBe(startup)
@@ -210,9 +259,7 @@ describe('watchClaudeResumeStart', () => {
 
   it('keeps working when the diagnostics bridge is missing', async () => {
     vi.stubGlobal('api', undefined)
-    foregroundSequence(['zsh', 'claude', 'zsh'])
-    watchClaudeResumeStart(pane)
-    await vi.advanceTimersByTimeAsync(4000)
+    await failAndAutoRetryFail(['zsh', 'claude', 'zsh'], 4000)
     expect(getClaudeResumeFailures()).toHaveLength(1)
   })
 })

@@ -46,7 +46,7 @@ const retryStartups = new Map<string, AgentAccountRestartStartup>()
 // 다시 연 Claude 가 뜨는지 아직 지켜보는 창(tabId:leafId). 다시 시작 알림이 결과를 낼 때를 정한다.
 const watching = new Set<string>()
 
-// 맨 셸로 복원돼 저절로 한 번 다시 연 창(tabId:leafId). 다음 감시 결과를 그 다시 열기의 결과로 기록한다.
+// 저절로 한 번 다시 연 창(tabId:leafId). 다음 감시 결과를 그 다시 열기의 결과로 기록하고, 또 실패하면 「다시 시도」 줄을 띄운다.
 const autoRetried = new Set<string>()
 
 function notify(): void {
@@ -275,6 +275,10 @@ export function watchClaudeResumeStart(
           pane.startup.launchAgent,
           reason
         )
+        if (!wasAutoRetry && AUTO_RETRY_REASONS.has(reason)) {
+          scheduleAutoRetry(pane, key)
+          return
+        }
         reportFailure({ ...pane, failedAt: Date.now(), reason })
       } else if (outcome.kind === 'running' && wasAutoRetry) {
         recordResumeDiagnostic('auto-retry-recovered', startedAt, pane.startup.launchAgent)
@@ -306,6 +310,49 @@ export function watchBareShellClaudeRestore(
     retryStartups.set(pane.ptyId, pane.startup)
     useAppStore.getState().queuePaneAccountRestarts([pane.ptyId], pane.startup.launchAgent)
   })
+}
+
+/**
+ * 여러 세션이 한꺼번에 다시 열리다 시작하지 못했거나 바로 꺼진 경우는 잠시 뒤 다시 열면 풀리는 일이 많다.
+ * 그런 실패만 한 번 저절로 다시 연다. 대화 기록 없음 · 시작 명령 오류는 다시 해도 같으므로 바로 「다시 시도」 줄을 띄운다.
+ * 여러 탭이 같은 때 실패해도 한꺼번에 다시 켜지지 않게 조금씩 간격을 둔다.
+ */
+const AUTO_RETRY_REASONS: ReadonlySet<AgentResumeFailureReason> = new Set([
+  'did-not-start',
+  'agent-exited'
+])
+const AUTO_RETRY_BASE_DELAY_MS = 5_000
+const AUTO_RETRY_STAGGER_MS = 3_000
+let pendingAutoRetries = 0
+const autoRetryTimers = new Set<ReturnType<typeof setTimeout>>()
+
+export function resetClaudeResumeAutoRetriesForTests(): void {
+  for (const timer of autoRetryTimers) {
+    clearTimeout(timer)
+  }
+  autoRetryTimers.clear()
+  pendingAutoRetries = 0
+  autoRetried.clear()
+}
+
+function scheduleAutoRetry(
+  pane: Pick<ClaudeResumeFailure, 'tabId' | 'leafId' | 'ptyId' | 'startup'>,
+  key: string
+): void {
+  const delay = AUTO_RETRY_BASE_DELAY_MS + pendingAutoRetries * AUTO_RETRY_STAGGER_MS
+  pendingAutoRetries += 1
+  const timer = setTimeout(() => {
+    autoRetryTimers.delete(timer)
+    pendingAutoRetries -= 1
+    // 그사이 사용자가 탭을 닫았거나 다른 것을 켰으면 손대지 않는다.
+    if (boundPtyId(pane) !== pane.ptyId) {
+      return
+    }
+    autoRetried.add(key)
+    retryStartups.set(pane.ptyId, pane.startup)
+    useAppStore.getState().queuePaneAccountRestarts([pane.ptyId], pane.startup.launchAgent)
+  }, delay)
+  autoRetryTimers.add(timer)
 }
 
 export function retryClaudeResume(ptyId: string): void {
