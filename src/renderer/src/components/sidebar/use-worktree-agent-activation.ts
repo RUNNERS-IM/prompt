@@ -26,7 +26,8 @@ export function useWorktreeAgentActivation(worktreeId: string) {
         return
       }
       // Use shared activation for cross-repo reveal and navigation history.
-      activateAndRevealWorktree(worktreeId)
+      // 누른 줄은 이미 화면에 있다. 작업 공간 머리로 목록을 굴리지 않는다(2026-12-06 사용자: 자동 스크롤 없애기).
+      activateAndRevealWorktree(worktreeId, { revealInSidebar: false })
       const tabs = useAppStore.getState().tabsByWorktree[worktreeId] ?? []
       if (tabs.some((t) => t.id === tabId)) {
         activateTabAndFocusPane(tabId, parsed.leafId, {
