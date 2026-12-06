@@ -90,11 +90,13 @@ describe('updater', () => {
 
     const mainWindow = updaterMainWindow(vi.fn())
     const setLastUpdateCheckAt = vi.fn()
+    // 방금 확인했으면 1시간을 다 기다린다.
+    const lastCheckAt = Date.now()
 
     const { setupAutoUpdater } = await loadUpdaterModule()
 
     setupAutoUpdater(mainWindow, {
-      getLastUpdateCheckAt: () => Date.now() - 23 * 60 * 60 * 1000,
+      getLastUpdateCheckAt: () => lastCheckAt,
       setLastUpdateCheckAt
     })
 
@@ -200,7 +202,7 @@ describe('updater', () => {
     })
   })
 
-  it('reschedules the next automatic check 24 hours after finding an available update', async () => {
+  it('reschedules the next automatic check 1 hour after finding an available update', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-04-03T12:00:00Z'))
 
@@ -219,16 +221,17 @@ describe('updater', () => {
     const mainWindow = updaterMainWindow(sendMock)
 
     const { setupAutoUpdater } = await loadUpdaterModule()
+    const lastCheckAt = Date.now() - 59 * 60 * 1000
 
-    // Start 23h in to distinguish the result handler's re-arm from the initial startup timer.
+    // Start 59 min after the last check to distinguish the result handler's re-arm from the initial startup timer.
     setupAutoUpdater(mainWindow, {
-      getLastUpdateCheckAt: () => Date.now() - 23 * 60 * 60 * 1000,
+      getLastUpdateCheckAt: () => lastCheckAt,
       setLastUpdateCheckAt
     })
 
     expect(autoUpdaterMock.checkForUpdates).not.toHaveBeenCalled()
 
-    await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
+    await vi.advanceTimersByTimeAsync(60 * 1000)
     await vi.waitFor(() => {
       expect(autoUpdaterMock.checkForUpdates).toHaveBeenCalledTimes(1)
     })
@@ -242,10 +245,10 @@ describe('updater', () => {
       autoInstall: true
     })
 
-    await vi.advanceTimersByTimeAsync(23 * 60 * 60 * 1000)
+    await vi.advanceTimersByTimeAsync(59 * 60 * 1000)
     expect(autoUpdaterMock.checkForUpdates).toHaveBeenCalledTimes(1)
 
-    await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
+    await vi.advanceTimersByTimeAsync(60 * 1000)
     // Other timers fire at this boundary too; assert the schedule rather than an exact global call count.
     await vi.waitFor(() => {
       expect(autoUpdaterMock.checkForUpdates.mock.calls.length).toBeGreaterThanOrEqual(2)

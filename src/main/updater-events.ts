@@ -16,9 +16,7 @@ import {
 import { isExternallyManagedLinuxInstall } from './linux-update-package-type'
 import * as linuxPackageRecovery from './linux-package-update-recovery'
 import { preExtractDownloadedAppImageUpdate } from './cli/appimage-copy-pre-extraction'
-
-const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
-const AUTO_UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000
+import { AUTO_UPDATE_CHECK_INTERVAL_MS } from './updater/updater-state'
 
 export function registerAutoUpdaterHandlers({
   autoUpdater,
@@ -55,6 +53,7 @@ export function registerAutoUpdaterHandlers({
   sendErrorStatus,
   sendStatus,
   scheduleAutomaticUpdateCheck,
+  scheduleAutomaticRetryCheck,
   shouldSuppressMissingManifestPrereleaseFallbackEvent,
   suppressMissingManifestPrereleaseFallbackPromiseFailure,
   setAvailableReleaseUrl,
@@ -106,7 +105,7 @@ export function registerAutoUpdaterHandlers({
       clearAvailableUpdateContext()
       if (missingManifestFallback || publishingWindowLastGoodCheck) {
         // A missing primary manifest is transient; retain the short retry cadence.
-        scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        scheduleAutomaticRetryCheck()
       } else {
         recordCompletedUpdateCheck()
         if (!wasUserInitiated) {
@@ -147,7 +146,7 @@ export function registerAutoUpdaterHandlers({
         if (!isLocalBuildCheck() && !isPinnedBuildCheck()) {
           if (missingManifestFallback || publishingWindowLastGoodCheck) {
             // Keep probing until the newest release finishes publishing.
-            scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+            scheduleAutomaticRetryCheck()
           } else {
             recordCompletedUpdateCheck()
             if (!wasUserInitiated) {
@@ -189,7 +188,7 @@ export function registerAutoUpdaterHandlers({
     if (!localBuildCheck && !pinnedBuildCheck) {
       if (missingManifestFallback || publishingWindowLastGoodCheck) {
         // Transient publishing-window results must not defer checks for a full day.
-        scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        scheduleAutomaticRetryCheck()
       } else {
         recordCompletedUpdateCheck()
         if (!wasUserInitiated) {

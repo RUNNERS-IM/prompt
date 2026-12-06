@@ -8,7 +8,6 @@ import { UpdaterStatus } from './updater-status'
 import type { UpdaterCodedMessage } from '../../shared/updater-failure-copy'
 import {
   AUTO_UPDATE_CHECK_INTERVAL_MS,
-  AUTO_UPDATE_RETRY_INTERVAL_MS,
   UPDATE_CHECK_SILENT_SETTLE_DELAY_MS,
   UPDATE_CHECK_STALL_TIMEOUT_MS
 } from './updater-state'
@@ -150,7 +149,7 @@ export abstract class UpdaterCheckState extends UpdaterStatus {
         this.backgroundCheckLaunchPending = false
         this.backgroundCheckPromotedToUserInitiated = false
         this.userInitiatedCheck = false
-        this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        this.scheduleAutomaticRetryCheck()
       }
     }, UPDATE_CHECK_STALL_TIMEOUT_MS)
   }
@@ -200,7 +199,7 @@ export abstract class UpdaterCheckState extends UpdaterStatus {
     this.clearAvailableUpdateContext()
     if (shouldRetrySoon) {
       // Last-good silent results remain release transitions; preserve the short publishing retry.
-      this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+      this.scheduleAutomaticRetryCheck()
       return true
     }
     this.recordCompletedUpdateCheck()
@@ -317,4 +316,5 @@ export abstract class UpdaterCheckState extends UpdaterStatus {
     sourceError?: unknown
   ): Promise<void>
   protected abstract scheduleAutomaticUpdateCheck(delayMs: number): void
+  protected abstract scheduleAutomaticRetryCheck(): void
 }

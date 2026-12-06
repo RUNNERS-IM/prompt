@@ -5,7 +5,9 @@ import type { UpdateSource, UpdateStatus } from '../../shared/update-status-type
 import type { ReleaseChannel } from '../../shared/release-channel'
 import type { PrimaryEventSuppression, UpdateCheckVariant } from './updater-types'
 
-export const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
+// 1시간마다 새 판을 확인한다. 고친 판이 맥 8대에 몇 시간 안에 닿게 한다
+// (위키 「2026-12-06 Prompt 새 판은 쉬는 때 저절로, 깨우기는 세션이 건다」 1C).
+export const AUTO_UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000
 export const AUTO_UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000
 // #7576: back off persistent feed failures up to this cap; completed checks reset the cadence.
 export const MAX_AUTO_UPDATE_RETRY_INTERVAL_MS = 6 * 60 * 60 * 1000

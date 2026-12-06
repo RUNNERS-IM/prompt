@@ -56,7 +56,7 @@ describe('updater automatic check setting', () => {
     })
   })
 
-  it('checks again on the next daily turn once it is switched back on', async () => {
+  it('checks again on the next hourly turn once it is switched back on', async () => {
     const mainWindow = updaterMainWindow(vi.fn())
     let on = false
     const { setupAutoUpdater } = await loadUpdaterModule()
@@ -68,7 +68,7 @@ describe('updater automatic check setting', () => {
     expect(autoUpdaterMock.checkForUpdates).not.toHaveBeenCalled()
 
     on = true
-    await vi.advanceTimersByTimeAsync(24 * 60 * 60 * 1000)
+    await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
 
     await vi.waitFor(() => {
       expect(autoUpdaterMock.checkForUpdates).toHaveBeenCalledTimes(1)
