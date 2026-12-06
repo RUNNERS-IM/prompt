@@ -47,9 +47,12 @@ function stripSubmitTerminator(command: string): string {
   return command.replace(/(\r\n|\r|\n)$/, '')
 }
 
+// 맨 앞 Ctrl-U 는 몇 개든 모두 뗀다. 두 번 붙어 온 명령에서 하나만 떼면 스크립트 줄이
+// `^Uclaude …` 가 되어 zsh 가 「command not found」로 실패한다(2026-12-05 m2-pro-3 계정 전환 다시 열기).
+const LEADING_CLEAR_INPUT_LINES = /^\x15+/
+
 function startupScriptBody(command: string): string {
-  const line = stripSubmitTerminator(command)
-  return line.startsWith(CLEAR_INPUT_LINE) ? line.slice(1) : line
+  return stripSubmitTerminator(command).replace(LEADING_CLEAR_INPUT_LINES, '')
 }
 
 export function shouldStageStartupCommand(args: {

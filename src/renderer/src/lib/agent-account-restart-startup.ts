@@ -157,7 +157,8 @@ function withClearedShellLine(command: string, target: AgentResumeLaunchTarget):
   if (windows || (target.shell !== undefined && target.shell !== 'posix')) {
     return command
   }
-  return `${CLEAR_SHELL_LINE}${command}`
+  // 이미 앞에 붙어 있으면 다시 붙이지 않는다.
+  return command.startsWith(CLEAR_SHELL_LINE) ? command : `${CLEAR_SHELL_LINE}${command}`
 }
 
 /** Account-switch startup: Codex can relaunch fresh; Claude requires its recorded conversation. */
