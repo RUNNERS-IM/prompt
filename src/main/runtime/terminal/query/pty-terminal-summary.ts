@@ -57,8 +57,16 @@ export abstract class OrcaRuntimeWithBuildPtyTerminalSummary extends OrcaRuntime
       orphaned || !recorded.tabId || !pane
         ? null
         : this.getSavedPaneTitle(pty.worktreeId, recorded.tabId, pane.leafId)
-    const tabName =
-      orphaned || !recorded.tabId ? null : this.getSavedTabName(pty.worktreeId, recorded.tabId)
+    const tabName = !recorded.tabId
+      ? null
+      : orphaned
+        ? this.getSavedTabNameHeldByPty(
+            pty.worktreeId,
+            recorded.tabId,
+            pane?.tabId === recorded.tabId ? pane.leafId : null,
+            pty.ptyId
+          )
+        : this.getSavedTabName(pty.worktreeId, recorded.tabId)
     // A live process awaiting its pane binding is not evidence of an orphan.
     if (
       orphaned &&
