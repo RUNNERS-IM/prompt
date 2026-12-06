@@ -20,6 +20,7 @@ import type { CreateOrAttachResult, GetSnapshotResult } from './types'
 import type { PtySpawnOptions, PtySpawnResult } from '../providers/pty-provider-contract'
 import { resolveSafePtyDefaultCwd } from '../providers/pty-default-cwd'
 import { isMissingWorkingDirectoryError } from '../providers/working-directory-validation'
+import { startupCommandForDaemon } from './daemon-startup-clear-line'
 
 /** A daemon kept running across an update trusts `interactive` even for a claimed resume. */
 function forwardedSpawnIntent(intent: SpawnIntent, claim: unknown): SpawnIntent {
@@ -121,7 +122,9 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
         cwd: context.attachOnly ? undefined : context.effectiveCwd,
         env: context.attachOnly ? undefined : opts.env,
         envToDelete: context.attachOnly ? undefined : opts.envToDelete,
-        command: context.attachOnly ? undefined : opts.command,
+        command: context.attachOnly
+          ? undefined
+          : startupCommandForDaemon(opts.command, this.pidRecord?.appVersion),
         startupCommandDelivery: context.attachOnly ? undefined : opts.startupCommandDelivery,
         launchAgent: context.attachOnly ? undefined : opts.launchAgent,
         ...(context.attachOnly && !context.emulateLegacyAttachOnly ? { attachOnly: true } : {}),
