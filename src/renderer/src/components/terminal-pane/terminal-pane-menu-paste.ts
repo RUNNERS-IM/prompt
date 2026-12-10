@@ -5,7 +5,7 @@ import { getConnectionId } from '@/lib/connection-context'
 import { getShortcutPlatform } from '@/lib/shortcut-platform'
 import { pasteTerminalClipboard } from './terminal-clipboard-paste'
 import type { TerminalPasteSource, TerminalPasteTextOptions } from './terminal-paste-model'
-import { formatTerminalPasteExecutionError } from './terminal-paste-errors'
+import { terminalPasteErrorToShow } from './terminal-paste-errors'
 import {
   resolveTerminalPasteRuntime,
   resolveTerminalPasteRuntimeEnvironmentId
@@ -71,7 +71,10 @@ export const executeTerminalPaneMenuPasteText = async (
     planOptions: options
   })
   if (execution.status !== 'pasted') {
-    context.onPasteError(formatTerminalPasteExecutionError(execution.reason))
+    const message = terminalPasteErrorToShow(execution)
+    if (message) {
+      context.onPasteError(message)
+    }
     return false
   }
   if (text) {
