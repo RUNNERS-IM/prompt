@@ -154,6 +154,13 @@ export function AppWorkspaceShell(props: {
           ) : null}
           <div
             data-prompt-workspace-tab-row={layout.workspaceChromeActive ? '' : undefined}
+            data-prompt-landing-row={
+              layout.activeView === 'terminal' &&
+              !layout.workspaceChromeActive &&
+              !layout.creationLayoutActive
+                ? ''
+                : undefined
+            }
             className={`prompt-shell-row flex flex-1 min-h-0 overflow-hidden ${mirrored ? 'flex-row-reverse' : 'flex-row'}`}
           >
             {layout.showSidebar ? (

@@ -230,7 +230,9 @@ html.prompt-mac-vibrancy [data-prompt-session-rename] {
    선 하나만 둔다. 탭마다 바탕 · 세로선 · 밑줄을 없애고 고른 탭만 둥근 바탕을 깐다. 알림 탭의 노란 바탕
    대신 이름 앞 노란 점을 쓴다(SortableTab · TerminalTabLeadingIcon). 탭 너비 규칙(tab-width-rules.ts)은
    그대로다. ===== */
-html.prompt-mac-vibrancy [data-prompt-workspace-tab-row] .prompt-main-frame {
+/* 프로젝트가 없는 첫 화면도 같은 한 줄 머리로 붙여, 왼쪽 칸 머리 선과 본문 머리 선 높이를 맞춘다. */
+html.prompt-mac-vibrancy [data-prompt-workspace-tab-row] .prompt-main-frame,
+html.prompt-mac-vibrancy [data-prompt-landing-row] .prompt-main-frame {
   margin-top: 0;
   border-top: 0;
   border-top-left-radius: 0;
