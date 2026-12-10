@@ -1,4 +1,5 @@
 import { useCallback, useRef } from 'react'
+import { useMenuFileLink } from './terminal-hovered-file-link'
 import type { ManagedPane, PaneManager } from '@/lib/pane-manager/pane-manager'
 import type { PtyTransport } from './pty-transport-types'
 import type { PaneCwdMap } from './resolve-split-cwd'
@@ -57,6 +58,7 @@ type TerminalMenuState = {
   menuOpenedAtRef: React.RefObject<number>
   paneCount: number
   menuPaneId: number | null
+  menuFileLink: ReturnType<typeof useMenuFileLink>
   onContextMenuCapture: (event: React.MouseEvent<HTMLDivElement>) => void
   onMouseDownCapture: (event: React.MouseEvent<HTMLDivElement>) => void
   onPaneTitleContextMenu: (event: React.MouseEvent<HTMLElement>, paneId: number) => void
@@ -302,6 +304,7 @@ export function useTerminalPaneContextMenu({
     menuOpenedAtRef,
     paneCount,
     menuPaneId,
+    menuFileLink: useMenuFileLink(open, resolveMenuPane),
     onContextMenuCapture,
     onMouseDownCapture,
     onPaneTitleContextMenu,

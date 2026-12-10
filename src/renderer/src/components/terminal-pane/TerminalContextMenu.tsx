@@ -39,12 +39,16 @@ import { ClearPaneTitleMenuItem } from './ClearPaneTitleMenuItem'
 import type { TerminalQuickCommandMenuHost } from '@/hooks/use-terminal-quick-command-hosts'
 import { TerminalQuickCommandsSubmenu } from './TerminalQuickCommandsSubmenu'
 import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
+import type { HoveredTerminalFileLink } from './terminal-hovered-file-link'
+import { TerminalFileLinkMenuItems } from './TerminalFileLinkMenuItems'
 
 type TerminalContextMenuProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   menuPoint: { x: number; y: number }
   menuOpenedAtRef: React.RefObject<number>
+  /** 경로 위에서 연 메뉴면 그 경로. 맨 위에 경로 복사 · Finder 보기 · Prompt 안에서 열기를 붙인다. */
+  fileLink?: HoveredTerminalFileLink | null
   canClosePane: boolean
   closePaneLabel: string
   canExpandPane: boolean
@@ -137,6 +141,7 @@ export default function TerminalContextMenu(props: TerminalContextMenuProps): Re
 
 // Build menu rows only when Radix mounts the open content, after terminal activation.
 function TerminalContextMenuItems({
+  fileLink,
   onOpenChange,
   canClosePane,
   closePaneLabel,
@@ -197,6 +202,7 @@ function TerminalContextMenuItems({
   const showClearPaneTitleShortcut = shortcuts.clearPaneTitle !== 'Unassigned'
   return (
     <>
+      {fileLink ? <TerminalFileLinkMenuItems link={fileLink} /> : null}
       <DropdownMenuItem onSelect={onCopy}>
         <Copy />
         {translate('auto.components.terminal.pane.TerminalContextMenu.f3eeb1de13', 'Copy')}

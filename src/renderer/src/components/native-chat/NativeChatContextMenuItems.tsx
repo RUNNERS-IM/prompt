@@ -5,6 +5,7 @@ import { formatOptionalPrimaryShortcutLabel } from '@/hooks/useShortcutLabel'
 import { useAppStore } from '@/store'
 import { useConfirmationDialog } from '@/components/confirmation-dialog-context'
 import type { LinkAction } from '@/components/link-actions/link-action-request'
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import { translate } from '@/i18n/i18n'
 import type { NativeChatComposerHandle } from './native-chat-composer-types'
 import type { NativeChatContextMenuTarget } from './native-chat-context-menu-target'
@@ -28,6 +29,23 @@ export function NativeChatContextMenuTargetItems({
 }): React.JSX.Element {
   const { quoteText, link, codeText, messageText, rewindItemId } = target
   const linkRows = link ? [link.primary, link.alternate, ...(link.secondaryActions ?? [])] : []
+  // Prompt: a file path's rows lead with copy, reveal, then open, as in the terminal menu
+  // (2026-12-10 사용자 답 「경로 복사 · Finder 보기 자리」 1A).
+  const pathFirst = PROMPT_BLOCK_UPSTREAM_SERVICES && link?.kind === 'file'
+  const revealRow = pathFirst
+    ? link.secondaryActions?.find((row) => 'external' in row && row.external)
+    : undefined
+  const copyPathItem = link ? (
+    <DropdownMenuItem onSelect={() => copyText(link.destination)}>
+      <Copy />
+      {link.kind === 'url'
+        ? translate('auto.components.terminal.pane.TerminalLinkActionPopover.copyLink', 'Copy link')
+        : translate('auto.components.activity.ActivityThreadContextMenu.copyPath', 'Copy Path')}
+    </DropdownMenuItem>
+  ) : null
+  const orderedLinkRows = pathFirst
+    ? [revealRow, ...linkRows.filter((row) => row !== revealRow)]
+    : linkRows
   return (
     <>
       {quoteText ? (
@@ -38,7 +56,8 @@ export function NativeChatContextMenuTargetItems({
           {translate('components.native-chat.addSelectionToChat', 'Add to chat')}
         </DropdownMenuItem>
       ) : null}
-      {linkRows.map((action) =>
+      {pathFirst ? copyPathItem : null}
+      {orderedLinkRows.map((action) =>
         action ? (
           <DropdownMenuItem key={action.label} onSelect={() => void action.run()}>
             <LinkActionIcon action={action} />
@@ -46,17 +65,7 @@ export function NativeChatContextMenuTargetItems({
           </DropdownMenuItem>
         ) : null
       )}
-      {link ? (
-        <DropdownMenuItem onSelect={() => copyText(link.destination)}>
-          <Copy />
-          {link.kind === 'url'
-            ? translate(
-                'auto.components.terminal.pane.TerminalLinkActionPopover.copyLink',
-                'Copy link'
-              )
-            : translate('auto.components.activity.ActivityThreadContextMenu.copyPath', 'Copy Path')}
-        </DropdownMenuItem>
-      ) : null}
+      {pathFirst ? null : copyPathItem}
       {codeText ? (
         <DropdownMenuItem onSelect={() => copyText(codeText)}>
           <Copy />
