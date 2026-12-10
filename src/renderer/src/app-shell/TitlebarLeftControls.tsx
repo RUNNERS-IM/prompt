@@ -1,4 +1,4 @@
-import { AppWindow, ArrowLeft, ArrowRight, MoreHorizontal, PanelLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight, MoreHorizontal, PanelLeft, Plus } from 'lucide-react'
 import logo from '../../../../resources/logo.svg'
 import { translate } from '@/i18n/i18n'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -50,6 +50,25 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
     </Tooltip>
   ) : null
 
+  // Same as Window › New Window, whose menu accelerator is CmdOrCtrl+N ([PROMPT] decision 2A).
+  const newWindowButton = layout.showSidebar ? (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          className="sidebar-toggle"
+          onClick={openPromptNewWindow}
+          aria-label={translate('prompt.windows.newWindow', 'New Window')}
+        >
+          <Plus size={16} />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6}>
+        {translate('prompt.windows.newWindow', 'New Window')}{' '}
+        {formatKeybindingList(['Mod+N'], getShortcutPlatform())}
+      </TooltipContent>
+    </Tooltip>
+  ) : null
+
   return (
     // Measure the whole row for tab-strip spacing. w-max prevents the collapsed w-0 wrapper shrinking Windows text to one glyph.
     <div
@@ -83,52 +102,42 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         ) : (
           <div className="pl-2" />
         )}
-        {layout.showSidebar && !hasCustomTitleBar && layout.showTitlebarAppName && (
-          <ContextMenu>
-            <ContextMenuTrigger asChild>
-              <div
-                className="titlebar-app-name"
-                aria-label={translate('auto.App.5096cbbc86', 'Orca')}
-              >
-                <span className="titlebar-app-name-main">
-                  {translate('auto.App.5096cbbc86', 'Orca')}
-                </span>
-              </div>
-            </ContextMenuTrigger>
-            <ContextMenuContent>
-              <ContextMenuItem
-                onSelect={() => {
-                  void updateSettings({ showTitlebarAppName: false })
-                }}
-              >
-                {translate('auto.App.e81217c1b7', 'Hide App Name')}
-              </ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
-        )}
+        {!PROMPT_BLOCK_UPSTREAM_SERVICES &&
+          layout.showSidebar &&
+          !hasCustomTitleBar &&
+          layout.showTitlebarAppName && (
+            <ContextMenu>
+              <ContextMenuTrigger asChild>
+                <div
+                  className="titlebar-app-name"
+                  aria-label={translate('auto.App.5096cbbc86', 'Orca')}
+                >
+                  <span className="titlebar-app-name-main">
+                    {translate('auto.App.5096cbbc86', 'Orca')}
+                  </span>
+                </div>
+              </ContextMenuTrigger>
+              <ContextMenuContent>
+                <ContextMenuItem
+                  onSelect={() => {
+                    void updateSettings({ showTitlebarAppName: false })
+                  }}
+                >
+                  {translate('auto.App.e81217c1b7', 'Hide App Name')}
+                </ContextMenuItem>
+              </ContextMenuContent>
+            </ContextMenu>
+          )}
         {!PROMPT_BLOCK_UPSTREAM_SERVICES && sidebarToggle}
-        {layout.showSidebar && (
-          // Same as Window › New Window, whose menu accelerator is CmdOrCtrl+N ([PROMPT] decision 2A).
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                className="sidebar-toggle"
-                onClick={openPromptNewWindow}
-                aria-label={translate('prompt.windows.newWindow', 'New Window')}
-              >
-                <AppWindow size={16} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {translate('prompt.windows.newWindow', 'New Window')}{' '}
-              {formatKeybindingList(['Mod+N'], getShortcutPlatform())}
-            </TooltipContent>
-          </Tooltip>
-        )}
+        {!PROMPT_BLOCK_UPSTREAM_SERVICES && newWindowButton}
       </div>
-      {/* Prompt: 뒤로 · 앞으로 화살표 대신 그 자리에 사이드바 접기를 둔다. 단축키는 그대로다. */}
-      {PROMPT_BLOCK_UPSTREAM_SERVICES && sidebarToggle ? (
-        <div className="ml-auto mr-1.5 flex items-center pl-2">{sidebarToggle}</div>
+      {/* Prompt: 뒤로 · 앞으로 화살표 대신 그 자리에 새 창 · 사이드바 접기를 모은다. 단축키는 그대로다.
+          앱 이름은 두지 않는다(2026-12-10 사용자 답 「머리줄 1」 1A). */}
+      {PROMPT_BLOCK_UPSTREAM_SERVICES && (newWindowButton || sidebarToggle) ? (
+        <div className="ml-auto mr-1.5 flex items-center gap-0.5 pl-2">
+          {newWindowButton}
+          {sidebarToggle}
+        </div>
       ) : null}
       {/* Show shared workspace/page history wherever its shortcut is available. */}
       {!PROMPT_BLOCK_UPSTREAM_SERVICES && shouldShowWorktreeHistoryControls(layout.activeView) && (

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import { useSortable } from '@dnd-kit/sortable'
 import { X, Minimize2, Pin } from 'lucide-react'
 import { terminalTabSetName } from '../../../../shared/tab-title-resolution'
@@ -240,7 +241,7 @@ export default function SortableTab({
       }}
     >
       {isActive && <span className={ACTIVE_TAB_INDICATOR_CLASSES} aria-hidden />}
-      {showUnreadActivity && (
+      {showUnreadActivity && !PROMPT_BLOCK_UPSTREAM_SERVICES && (
         // Why: a real DOM child keeps both drop-indicator pseudo-elements free and pointer events reaching the tab.
         <span aria-hidden className="pointer-events-none absolute inset-0 bg-amber-500/10" />
       )}

@@ -225,57 +225,45 @@ html.prompt-mac-vibrancy [data-prompt-session-rename] {
   color: var(--r-input-text);
 }
 
-/* ===== Tab shape 2A: rectangular tabs like Safari and Xcode. The strip shows even with one tab
-   (upstream never hides it). Each tab is a rectangle with rounded top corners and as wide as its
-   title (tab-width-rules.ts). Inactive tabs are a step lighter than the strip; the active tab takes
-   the card colour, which equals the default terminal background, so it joins the terminal below.
-   The underline marker under the active tab is dropped. ===== */
-html.prompt-mac-vibrancy:root:not(.dark) {
-  --prompt-tab-strip: color-mix(in srgb, #000 9%, var(--prompt-card));
-  --prompt-tab-idle: color-mix(in srgb, #000 4%, var(--prompt-card));
+/* ===== 머리줄 2 (2026-12-10 사용자 답 1A 2A 3A, runners-wiki 「Prompt 머리줄은 한 줄 · 고른 탭만
+   바탕 · 알림은 노란 점」). 탭 줄은 왼쪽 칸 머리와 같은 높이(36px) 한 줄로 창 맨 위에 붙고, 그 아래에
+   선 하나만 둔다. 탭마다 바탕 · 세로선 · 밑줄을 없애고 고른 탭만 둥근 바탕을 깐다. 알림 탭의 노란 바탕
+   대신 이름 앞 노란 점을 쓴다(SortableTab · TerminalTabLeadingIcon). 탭 너비 규칙(tab-width-rules.ts)은
+   그대로다. ===== */
+html.prompt-mac-vibrancy [data-prompt-workspace-tab-row] .prompt-main-frame {
+  margin-top: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
-html.prompt-mac-vibrancy.dark {
-  --prompt-tab-strip: color-mix(in srgb, #fff 5%, var(--prompt-card));
-  --prompt-tab-idle: color-mix(in srgb, #fff 10%, var(--prompt-card));
-}
-
-/* No bottom border at all: a transparent one still shows the strip fill as a line under the tabs. */
 html.prompt-mac-vibrancy [data-tab-group-strip-id] {
-  background: var(--prompt-tab-strip);
-  border-bottom: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--prompt-hairline);
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip {
-  gap: 4px;
-  padding: 5px 0 0 6px;
+  gap: 2px;
+  padding: 0 0 0 4px;
   border-right-color: transparent;
-}
-
-/* Align the controls to the padded tab contents while keeping each hit area in its row. */
-html.prompt-mac-vibrancy [data-tab-group-strip-id] :is([data-prompt-runners-account], [data-prompt-new-tab]) {
-  translate: 0 2px;
-}
-
-html.prompt-mac-vibrancy [data-prompt-workspace-tab-row] [data-prompt-sidebar-toggle] {
-  translate: 0 4.5px;
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip [data-active] {
   border-color: transparent;
-  border-radius: 6px 6px 0 0;
-}
-
-html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip [data-active='false'] {
-  background: var(--prompt-tab-idle);
+  background: transparent;
+  /* 위아래를 5px 띄워 둥근 바탕이 줄 높이 안에 들어앉게 한다. */
+  height: auto;
+  margin-block: 5px;
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip [data-active='false']:hover {
-  background: color-mix(in srgb, var(--prompt-tab-idle) 50%, var(--prompt-card));
+  background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+  border-radius: 6px;
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip [data-active='true'] {
-  background: var(--prompt-card);
+  background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+  border-radius: 6px;
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] [data-active='true'] > .h-\[2px\].bg-foreground {
