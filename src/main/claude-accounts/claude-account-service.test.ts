@@ -13,7 +13,16 @@ import {
 import type { ClaudeCommandConfig, ClaudeCommandOptions } from './claude-command-process'
 import { describeClaudeProfile } from './claude-profile-paths'
 import type { ClaudeAccountSelectionTarget } from './runtime-selection'
-import { ClaudeAccountService } from './service'
+import {
+  CLAUDE_AUTO_SWITCH_BUSY_MESSAGE,
+  CLAUDE_AUTO_SWITCH_COOLDOWN_MS,
+  ClaudeAccountService
+} from './service'
+
+const switchLog = vi.hoisted(() => vi.fn())
+vi.mock('../observability/claude-account-switch-log', () => ({
+  appendClaudeAccountSwitchLog: switchLog
+}))
 
 const roots: string[] = []
 afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })))
@@ -623,5 +632,59 @@ describe('ClaudeAccountService', () => {
       wslDistro: 'ubuntu'
     })
     expect(cleared.activeAccountIdsByRuntime).toEqual({ host: 'a', wsl: { Ubuntu: null } })
+  })
+})
+
+describe('계정 바꾸기 잠금 · 기록', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    switchLog.mockClear()
+  })
+
+  it('막 바꾼 뒤에는 한도 자동 바꾸기를 거절하고 거절을 기록한다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(1_000_000)
+    const f = fixture()
+    f.signIn('a', 'a@example.test')
+    f.signIn('b', 'b@example.test')
+    await f.service.selectAccount('b')
+    expect(switchLog).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        event: 'switch',
+        reason: 'manual',
+        fromAccountId: 'a',
+        toAccountId: 'b'
+      })
+    )
+    await expect(
+      f.service.selectAccount('a', { reason: 'auto-limit', loginCheckedAt: 1 })
+    ).rejects.toThrow(CLAUDE_AUTO_SWITCH_BUSY_MESSAGE)
+    expect(switchLog).toHaveBeenLastCalledWith(
+      expect.objectContaining({ event: 'switch-refused', reason: 'auto-limit', error: 'busy' })
+    )
+    vi.setSystemTime(1_000_000 + CLAUDE_AUTO_SWITCH_COOLDOWN_MS + 1)
+    await expect(
+      f.service.selectAccount('a', { reason: 'auto-limit', loginCheckedAt: 1 })
+    ).resolves.toMatchObject({ activeAccountId: 'a' })
+    expect(switchLog).toHaveBeenLastCalledWith(
+      expect.objectContaining({ event: 'switch', reason: 'auto-limit', loginCheckedAt: 1 })
+    )
+  })
+
+  it('사람이 바꾸는 것은 막 바꾼 뒤에도 한다', async () => {
+    const f = fixture()
+    f.signIn('a', 'a@example.test')
+    f.signIn('b', 'b@example.test')
+    await f.service.selectAccount('b')
+    await expect(f.service.selectAccount('a')).resolves.toMatchObject({ activeAccountId: 'a' })
+  })
+
+  it('실패한 바꾸기도 까닭과 함께 기록한다', async () => {
+    const f = fixture()
+    f.signIn('a', 'a@example.test')
+    await expect(f.service.selectAccount('b')).rejects.toThrow()
+    expect(switchLog).toHaveBeenLastCalledWith(
+      expect.objectContaining({ event: 'switch-failed', toAccountId: 'b' })
+    )
   })
 })

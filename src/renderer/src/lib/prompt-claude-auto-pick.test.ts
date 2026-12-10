@@ -293,7 +293,60 @@ describe('runClaudeAutoPick', () => {
       )
 
       expect(picked).toEqual({ accountId: 'a', rescued: true })
-      expect(select).toHaveBeenCalledWith('a')
+      expect(select).toHaveBeenCalledWith('a', NOW)
+    })
+  })
+
+  describe('로그인 확인', () => {
+    const run = (entry: Record<string, unknown>) => {
+      const select = vi.fn(async () => roster('b', account('a'), account('b')))
+      const onAllFull = vi.fn()
+      return {
+        select,
+        onAllFull,
+        result: runClaudeAutoPick(
+          {
+            listAccounts: async () => roster('a', account('a'), account('b')),
+            select,
+            readUsage: () => ({
+              active: limits(100, 6 * HOUR),
+              inactive: [
+                {
+                  accountId: 'b',
+                  rateLimits: limits(30, 2 * HOUR),
+                  updatedAt: NOW,
+                  isFetching: false,
+                  ...entry
+                }
+              ]
+            }),
+            onSwitched: vi.fn(),
+            now: () => NOW,
+            onAllFull
+          },
+          { currentReportedFull: true }
+        )
+      }
+    }
+
+    it('사용량을 오래전에 읽은 계정으로는 바꾸지 않는다', async () => {
+      const { select, result } = run({ updatedAt: NOW - 11 * 60_000 })
+      expect(await result).toBeNull()
+      expect(select).not.toHaveBeenCalled()
+    })
+
+    it('사용량을 읽다 오류가 난 계정으로는 바꾸지 않는다', async () => {
+      const { select, result } = run({
+        rateLimits: { ...limits(30, 2 * HOUR), error: 'unauthorized', status: 'error' }
+      })
+      expect(await result).toBeNull()
+      expect(select).not.toHaveBeenCalled()
+    })
+
+    it('방금 읽은 계정으로 바꾸고 읽은 시각을 넘긴다', async () => {
+      const { select, result } = run({ updatedAt: NOW - 60_000 })
+      expect(await result).toEqual({ accountId: 'b', rescued: true })
+      expect(select).toHaveBeenCalledWith('b', NOW - 60_000)
     })
   })
 })

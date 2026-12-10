@@ -7,6 +7,7 @@ import type { CodexConfigSyncStatus } from '../../shared/codex-config-sync-types
 import type { CursorAccountStatus, GrokAccountStatus } from '../../shared/rate-limit-types'
 import type { ZcodePlanCredentialsStatus } from '../../shared/zcode-plan-sites'
 import type { MiniMaxCredentialsStatus } from '../../shared/minimax-credentials-status'
+import type { ClaudeAccountSwitchLogEntry } from '../../shared/claude-account-switch-log-types'
 
 export type CodexAccountsApi = {
   list: () => Promise<CodexRateLimitAccountsState>
@@ -67,7 +68,13 @@ export type ClaudeAccountsApi = {
     accountId: string | null
     runtime?: 'host' | 'wsl'
     wslDistro?: string | null
+    /** 누가 불렀나. 한도 자동(auto-limit)은 바꾸는 중 · 막 바꾼 뒤면 거절된다. */
+    reason?: 'auto-limit' | 'manual'
+    /** 한도 자동일 때 새 계정 사용량을 읽어 로그인을 확인한 시각. */
+    loginCheckedAt?: number | null
   }) => Promise<ClaudeRateLimitAccountsState>
+  /** 계정 바꾸기 기록 파일에 창 쪽 사건을 한 줄 남긴다. 옛 판 main 에는 없다. */
+  log?: (entry: ClaudeAccountSwitchLogEntry) => Promise<void>
 }
 
 export type GrokAccountsApi = {
