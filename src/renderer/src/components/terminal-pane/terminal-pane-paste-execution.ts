@@ -12,7 +12,7 @@ import {
   isTerminalPanePasteTargetCurrent
 } from './terminal-paste-target-state'
 import { pasteTextIntoTerminalPane } from './terminal-pane-paste-dispatch'
-import { formatTerminalPasteExecutionError } from './terminal-paste-errors'
+import { terminalPasteErrorToShow } from './terminal-paste-errors'
 import { recordTerminalUserInputForLeaf } from './terminal-input-activity'
 import { scheduleImagePasteWebglAtlasRecovery } from './terminal-webgl-atlas-recovery'
 import { pasteTerminalClipboard } from './terminal-clipboard-paste'
@@ -92,7 +92,10 @@ export function createTerminalPanePasteExecution(
       planOptions: options
     })
     if (execution.status !== 'pasted') {
-      setTerminalError(formatTerminalPasteExecutionError(execution.reason))
+      const message = terminalPasteErrorToShow(execution)
+      if (message) {
+        setTerminalError(message)
+      }
       return
     }
     if (text) {

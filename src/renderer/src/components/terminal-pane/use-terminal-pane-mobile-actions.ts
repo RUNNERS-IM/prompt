@@ -13,7 +13,7 @@ import { getShortcutPlatform } from '@/lib/shortcut-platform'
 import { resolveTerminalPasteRuntime } from './terminal-paste-runtime'
 import { isTerminalPanePasteTargetCurrent } from './terminal-paste-target-state'
 import { pasteTextIntoTerminalPane } from './terminal-pane-paste-dispatch'
-import { formatTerminalPasteExecutionError } from './terminal-paste-errors'
+import { terminalPasteErrorToShow } from './terminal-paste-errors'
 import { recordTerminalUserInputForLeaf } from './terminal-input-activity'
 import { splitTerminalPaneWithInheritedCwd } from './terminal-pane-split-with-inherited-cwd'
 import type { TerminalPaneContextController } from './use-terminal-pane-context-actions'
@@ -162,7 +162,10 @@ export function useTerminalPaneMobileActions(controller: TerminalPaneContextCont
           canContinue: targetStillMounted
         })
         if (execution.status !== 'pasted') {
-          setTerminalError(formatTerminalPasteExecutionError(execution.reason))
+          const message = terminalPasteErrorToShow(execution)
+          if (message) {
+            setTerminalError(message)
+          }
           return
         }
         recordTerminalUserInputForLeaf(tabId, clickedPane.leafId)

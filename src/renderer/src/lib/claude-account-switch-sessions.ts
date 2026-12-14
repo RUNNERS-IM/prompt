@@ -2,6 +2,9 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import type { CodexAccountSelectionTarget } from '../../../shared/codex-selection-lane'
 import type { ClaudeAccountSwitchRunningSessions } from '../../../shared/claude-account-switch-settings'
+import type { ClaudeAccountSwitchReason } from '../../../shared/claude-account-switch-log-types'
+import type { ClaudeHostFolders } from './claude-pane-account-folder'
+import { claudeSwitchSessionLogger, countFound } from './claude-account-switch-session-log'
 import type { RuntimeClientTarget } from '../../../shared/runtime-client-target'
 import { getClaudeAccountLabel } from './claude-account-label'
 import { warnUncheckedSessions } from './claude-account-restart-toast'
@@ -11,29 +14,23 @@ import { setClaudeLoginUnmovedPanes } from './claude-login-unmoved-panes'
 import { fillClaudePaneSessionsFromProcesses } from './claude-running-session-fill'
 import { notMovedSessions } from './claude-switch-session-labels'
 import { findClaudeSessionsStoppedAtUsageLimit } from './claude-usage-limit-sessions'
-import type { ClaudeHostFolders } from './claude-pane-account-folder'
+import type {
+  ClaudeAccountSnapshot,
+  ClaudeAccountSwitchPrompt,
+  ClaudeAccountSwitchPromptSessions
+} from './claude-account-switch-prompt-types'
 import {
   claudeLaunchAccountId,
   findClaudeSwitchSessions,
   findQueuedClaudeRestartsOnAccount,
-  type ClaudeSessionMoveCandidate,
-  type ClaudeSwitchSessions
+  type ClaudeSessionMoveCandidate
 } from './claude-session-account-move'
 
-export type ClaudeAccountSwitchPromptSessions = {
-  onAccount: ClaudeSessionMoveCandidate[]
-  elsewhere: (ClaudeSessionMoveCandidate & { accountLabel: string })[]
-  cantMove: ClaudeSwitchSessions['cantMove']
-}
-
-export type ClaudeAccountSwitchPrompt = {
-  id: number
-  sessions: ClaudeAccountSwitchPromptSessions
-  /** Opened from the restart toast: the outgoing account's sessions are already restarting. */
-  review?: true
-  previousAccountLabel: string
-  nextAccountLabel: string
-}
+export type {
+  ClaudeAccountSnapshot,
+  ClaudeAccountSwitchPrompt,
+  ClaudeAccountSwitchPromptSessions
+} from './claude-account-switch-prompt-types'
 
 let switchGeneration = 0
 let prompt: ClaudeAccountSwitchPrompt | null = null
@@ -88,18 +85,18 @@ export function answerClaudeAccountSwitchPrompt(
   }
 }
 
-export type ClaudeAccountSnapshot = {
-  state: ClaudeHostFolders
-  accountId: string | null
-}
-
 /** After account selection applies, ask/restart/retain sessions on the outgoing account; show-confirmation leaves the caller’s toast. */
 export async function handleRunningClaudeSessionsAfterSwitch(args: {
   owner: RuntimeClientTarget
   target: CodexAccountSelectionTarget
   before: ClaudeAccountSnapshot
   after: ClaudeAccountSnapshot
+  /** 설정 대신 따를 값. 한도 자동 바꾸기는 'limited'(2026-12-10 사용자 답 1B). */
+  policy?: ClaudeAccountSwitchRunningSessions
+  reason?: ClaudeAccountSwitchReason
 }): Promise<'show-confirmation' | 'handled'> {
+  const readSwitchPolicy = (): ClaudeAccountSwitchRunningSessions => args.policy ?? readPolicy()
+  const logSessions = claudeSwitchSessionLogger({ ...args, readPolicy: readSwitchPolicy })
   const fromAccountId = claudeLaunchAccountId(args.before.state, args.before.accountId)
   const toAccountId = claudeLaunchAccountId(args.after.state, args.after.accountId)
   // Why: a server's switch, or one between coinciding launch folders, moves nothing here.
@@ -120,7 +117,7 @@ export async function handleRunningClaudeSessionsAfterSwitch(args: {
   })) {
     store.consumePendingPaneAccountRestart(ptyId)
   }
-  if (readPolicy() === 'keep') {
+  if (readSwitchPolicy() === 'keep') {
     return 'show-confirmation'
   }
   // Why first: a pane with no hook evidence has no known folder and would be left behind.
@@ -143,13 +140,14 @@ export async function handleRunningClaudeSessionsAfterSwitch(args: {
     }
   }).catch((error: unknown) => {
     console.warn('[claude-account-switch] session scan failed:', error)
+    logSessions(0, 0, 0, error instanceof Error ? error.message : String(error))
     return null
   })
   if (generation !== switchGeneration) {
     return 'handled'
   }
   // Why re-read: the setting may change while the scan runs.
-  const policy = readPolicy()
+  const policy = readSwitchPolicy()
   if (policy === 'keep') {
     return 'show-confirmation'
   }
@@ -192,11 +190,13 @@ export async function handleRunningClaudeSessionsAfterSwitch(args: {
     if (stopped.length > 0 && generation === switchGeneration) {
       await restartClaudeSessions(stopped, { account: nextAccountLabel })
     }
+    logSessions(stopped.length, countFound(found) - stopped.length, uncheckedCount)
     return 'handled'
   }
   if (policy === 'restart') {
     // Why every account: whichever way the account changed, all of this Mac's Claude sessions follow it.
     const moving = [...found.onAccount, ...found.elsewhere, ...strandedStopped]
+    logSessions(moving.length, notMoving, uncheckedCount)
     if (moving.length === 0) {
       return 'show-confirmation'
     }
@@ -236,6 +236,7 @@ export async function handleRunningClaudeSessionsAfterSwitch(args: {
   if (stoppedNow.length > 0) {
     await restartClaudeSessions(stoppedNow, { account: nextAccountLabel })
   }
+  logSessions(stoppedNow.length, countFound(found) - stoppedNow.length, uncheckedCount)
   const moved = new Set(stoppedNow.map((session) => session.ptyId))
   const asking: ClaudeAccountSwitchPromptSessions = {
     onAccount: sessions.onAccount.filter((session) => !moved.has(session.ptyId)),

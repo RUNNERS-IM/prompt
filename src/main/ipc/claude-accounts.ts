@@ -6,6 +6,9 @@ import { listClaudeProfileHomesAsync } from '../claude-accounts/claude-profile-h
 import { probeClaudeRunningSessions } from '../claude-accounts/claude-running-session-probe'
 import { rememberClaudeRunningSessions } from '../claude-accounts/claude-running-session-cache'
 import { getAppEnvironment } from '../../shared/app-environment'
+import type { ClaudeAccountSelectOptions } from '../claude-accounts/service'
+import { appendClaudeAccountSwitchLog } from '../observability/claude-account-switch-log'
+import type { ClaudeAccountSwitchLogEntry } from '../../shared/claude-account-switch-log-types'
 
 export function registerClaudeAccountHandlers(claudeAccounts: ClaudeAccountService): void {
   claudeAccounts.setWslSignInLinkOpener((signInLink) => openAccountSignInLink('claude', signInLink))
@@ -44,9 +47,23 @@ export function registerClaudeAccountHandlers(claudeAccounts: ClaudeAccountServi
   )
   ipcMain.handle(
     'claudeAccounts:select',
-    (_event, args: { accountId: string | null } & ClaudeAccountSelectionTarget) =>
-      args.runtime
-        ? claudeAccounts.selectAccountForTarget(args.accountId, args)
-        : claudeAccounts.selectAccount(args.accountId)
+    (
+      _event,
+      args: { accountId: string | null } & ClaudeAccountSelectionTarget & ClaudeAccountSelectOptions
+    ) => {
+      const options: ClaudeAccountSelectOptions = {
+        reason: args.reason === 'auto-limit' ? 'auto-limit' : 'manual',
+        ...(args.loginCheckedAt !== undefined ? { loginCheckedAt: args.loginCheckedAt } : {})
+      }
+      return args.runtime
+        ? claudeAccounts.selectAccountForTarget(args.accountId, args, options)
+        : claudeAccounts.selectAccount(args.accountId, options)
+    }
   )
+  // 창 쪽에서만 아는 일(세션을 몇 개 옮겼나 · 자동 바꾸기를 왜 건너뛰었나)을 같은 기록 파일에 남긴다.
+  ipcMain.handle('claudeAccounts:log', (_event, entry: ClaudeAccountSwitchLogEntry) => {
+    if (entry && (entry.event === 'sessions' || entry.event === 'auto-skip')) {
+      appendClaudeAccountSwitchLog(entry)
+    }
+  })
 }

@@ -1,5 +1,6 @@
 import { ipcRenderer } from 'electron'
 import type { PreloadApi } from '../api-types'
+import type { ClaudeAccountSwitchLogEntry } from '../../shared/claude-account-switch-log-types'
 
 export const claudeAccountsApi = {
   list: () => ipcRenderer.invoke('claudeAccounts:list'),
@@ -18,5 +19,9 @@ export const claudeAccountsApi = {
     accountId: string | null
     runtime?: 'host' | 'wsl'
     wslDistro?: string | null
-  }) => ipcRenderer.invoke('claudeAccounts:select', args)
+    reason?: 'auto-limit' | 'manual'
+    loginCheckedAt?: number | null
+  }) => ipcRenderer.invoke('claudeAccounts:select', args),
+  log: (entry: ClaudeAccountSwitchLogEntry): Promise<void> =>
+    ipcRenderer.invoke('claudeAccounts:log', entry)
 } satisfies PreloadApi['claudeAccounts']

@@ -1,25 +1,26 @@
 import { useEffect } from 'react'
 import { toast } from 'sonner'
-import { getIntlLocale, translate } from '@/i18n/i18n'
+import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import type { ClaudeRateLimitAccountsState } from '../../../shared/managed-account-types'
 import type { InactiveAccountUsage, ProviderRateLimits } from '../../../shared/rate-limit-types'
 import {
-  claudeLimitsFreeAt,
-  claudeLimitsNextResetAt,
   isClaudeLimitsFull,
   pickClaudeAccountBySoonestReset
 } from '../../../shared/claude-account-auto-pick'
-import { agentRetryableFailureKind } from '../../../shared/agent-main-agent-verdict'
-import { normalizeAgentProviderSession } from '../../../shared/agent-session-resume'
-import type { AgentStatusEntry } from '../../../shared/agent-status-types'
 import { getProviderAccountActiveIdForView } from '@/components/settings/provider-account-visibility'
-import { getClaudeAccountLabel } from './claude-account-label'
-import { handleRunningClaudeSessionsAfterSwitch } from './claude-account-switch-sessions'
-import { claudeLaunchAccountId, localClaudePanes } from './claude-session-account-move'
-import { isClaudePaneOnAccount, resolveClaudePaneFolder } from './claude-pane-account-folder'
+import { localClaudePanes } from './claude-session-account-move'
 import { handleClaudeSessionRestartRequest } from './claude-session-restart-command'
 import { findClaudeSessionsStoppedAtUsageLimit } from './claude-usage-limit-sessions'
+import { announceAllFull, announceAutoPick } from './prompt-claude-auto-pick-announce'
+import {
+  anyReportOnCurrent,
+  checkedLimits,
+  firstFreeAt,
+  limitedPaneEvidence,
+  usageLimitedPaneKeys,
+  type LimitedPaneEvidence
+} from './prompt-claude-auto-pick-limits'
 
 const HOST_VIEW = { runtime: 'host' } as const
 // Why 5 minutes: weekly resets are hours apart, and a 5-hour window freeing up can wait this long.
@@ -32,10 +33,11 @@ const RESUME_SLACK_MS = 2 * 60_000
 const RESUME_MAX_WAIT_MS = 24 * 60 * 60_000
 // Why apart: dozens of sessions resuming at once would load the Mac and spend the fresh limit in a burst.
 const RESUME_STAGGER_MS = 20_000
+export { LOGIN_CHECK_FRESH_MS } from './prompt-claude-auto-pick-limits'
 
 export type ClaudeAutoPickDeps = {
   listAccounts: () => Promise<ClaudeRateLimitAccountsState>
-  select: (accountId: string) => Promise<ClaudeRateLimitAccountsState>
+  select: (accountId: string, loginCheckedAt: number) => Promise<ClaudeRateLimitAccountsState>
   readUsage: () => { active: ProviderRateLimits | null; inactive: InactiveAccountUsage[] }
   onSwitched: (
     before: ClaudeRateLimitAccountsState,
@@ -89,7 +91,7 @@ export async function runClaudeAutoPick(
           ? currentFull
             ? null
             : usage.active
-          : (usage.inactive.find((entry) => entry.accountId === account.id)?.rateLimits ?? null)
+          : checkedLimits(usage.inactive, account.id, now)
     }))
   const currentGroup = candidates.find((candidate) => candidate.accountId === current)?.duplicateOf
   const distinctCandidates = candidates.filter(
@@ -103,69 +105,11 @@ export async function runClaudeAutoPick(
     deps.onAllFull?.(firstFreeAt(usage, distinctCandidates, now))
     return null
   }
-  const after = await deps.select(picked)
+  const loginCheckedAt =
+    usage.inactive.find((entry) => entry.accountId === picked)?.updatedAt ?? now
+  const after = await deps.select(picked, loginCheckedAt)
   deps.onSwitched(before, after, currentFull)
   return { accountId: picked, rescued: currentFull }
-}
-
-/** When the first full login frees up: the current one, or a saved account that also ran out. */
-function firstFreeAt(
-  usage: ReturnType<ClaudeAutoPickDeps['readUsage']>,
-  candidates: readonly { limits: ProviderRateLimits | null }[],
-  now: number
-): number | null {
-  const times = [
-    claudeLimitsFreeAt(usage.active, now) ?? claudeLimitsNextResetAt(usage.active, now),
-    ...candidates.map((candidate) => claudeLimitsFreeAt(candidate.limits, now))
-  ].filter((at): at is number => at !== null)
-  return times.length > 0 ? Math.min(...times) : null
-}
-
-type LimitedPaneEvidence = { transcriptPath?: string; runningConfigDir?: string }
-
-function limitedPaneEvidence(row: AgentStatusEntry | undefined): LimitedPaneEvidence {
-  return {
-    transcriptPath: normalizeAgentProviderSession(row?.providerSession)?.transcriptPath,
-    runningConfigDir: row?.claudeRunningConfigDir
-  }
-}
-
-/**
- * 걸린 세션 하나라도 지금 계정에서 돌았으면 참. 흔적이 없어 계정을 모르는 세션은 지금 계정으로 본다.
- * 자기 폴더로 돈 세션은 이 맥 로그인과 상관없으므로 빼고 본다.
- */
-function anyReportOnCurrent(
-  reports: readonly LimitedPaneEvidence[],
-  accounts: ClaudeRateLimitAccountsState,
-  currentId: string | null
-): boolean {
-  const saved = useAppStore.getState().settings?.claudeManagedAccounts ?? []
-  const launchId = claudeLaunchAccountId(accounts, currentId)
-  return reports.some((report) => {
-    const folder = resolveClaudePaneFolder(
-      report.transcriptPath,
-      saved,
-      accounts,
-      report.runningConfigDir
-    )
-    if (folder === undefined) {
-      return true
-    }
-    return isClaudePaneOnAccount(folder, launchId, accounts)
-  })
-}
-
-/** Panes whose last turn the hook reported as stopped at the usage limit, local Claude only. */
-function usageLimitedPaneKeys(rows: Record<string, AgentStatusEntry | undefined>): Set<string> {
-  const keys = new Set<string>()
-  for (const [paneKey, row] of Object.entries(rows)) {
-    if (row && row.agentType === 'claude' && !row.connectionId) {
-      if (agentRetryableFailureKind(row) === 'usage-limit') {
-        keys.add(paneKey)
-      }
-    }
-  }
-  return keys
 }
 
 export function startPromptClaudeAutoPick(): () => void {
@@ -237,13 +181,20 @@ export function startPromptClaudeAutoPick(): () => void {
       void runClaudeAutoPick(
         {
           listAccounts: () => window.api.claudeAccounts.list(),
-          select: (accountId) =>
-            window.api.claudeAccounts.select({ accountId, runtime: 'host', wslDistro: null }),
+          select: (accountId, loginCheckedAt) =>
+            window.api.claudeAccounts.select({
+              accountId,
+              runtime: 'host',
+              wslDistro: null,
+              reason: 'auto-limit',
+              loginCheckedAt
+            }),
           readUsage,
           onSwitched: announceAutoPick,
           now: () => Date.now(),
           onAllFull: (at) => {
             allFull = true
+            void window.api.claudeAccounts.log?.({ event: 'auto-skip', why: 'all-full' })
             scheduleResume(at)
           }
         },
@@ -260,6 +211,7 @@ export function startPromptClaudeAutoPick(): () => void {
           }
         })
         .catch((error: unknown) => {
+          // 바꾸는 중 · 막 바꾼 뒤라 main 이 거절했다. 기록은 main 이 남겼다.
           console.warn('[claude-auto-pick] check failed:', error)
         })
         .finally(() => {
@@ -342,51 +294,6 @@ async function resumeStoppedSessions(): Promise<void> {
       console.warn('[claude-auto-pick] resume failed:', error)
     })
   }
-}
-
-function announceAllFull(resumeAt: number): void {
-  const time = new Date(resumeAt).toLocaleString(getIntlLocale(), {
-    weekday: 'short',
-    hour: 'numeric',
-    minute: '2-digit'
-  })
-  toast.info(
-    translate('prompt.claudeAccount.allLimitsFull', 'Every Claude account has reached its limit'),
-    {
-      description: translate(
-        'prompt.claudeAccount.allLimitsFullReason',
-        'Sessions stopped at the limit continue on their own at {{time}}, when the first one resets.',
-        { time }
-      )
-    }
-  )
-}
-
-function announceAutoPick(
-  before: ClaudeRateLimitAccountsState,
-  after: ClaudeRateLimitAccountsState
-): void {
-  const previousId = getProviderAccountActiveIdForView(before, HOST_VIEW)
-  const nextId = getProviderAccountActiveIdForView(after, HOST_VIEW)
-  void useAppStore.getState().fetchSettings()
-  const previous = getClaudeAccountLabel(before, previousId)
-  const next = getClaudeAccountLabel(after, nextId)
-  toast.info(
-    translate('prompt.claudeAccount.autoPickSwitched', 'Switched Claude to {{next}}', { next }),
-    {
-      description: translate(
-        'prompt.claudeAccount.limitRescuedReason',
-        '{{previous}} reached its usage limit. Sessions stopped at the limit continue on {{next}}.',
-        { previous, next }
-      )
-    }
-  )
-  void handleRunningClaudeSessionsAfterSwitch({
-    owner: { kind: 'local' },
-    target: HOST_VIEW,
-    before: { state: before, accountId: previousId },
-    after: { state: after, accountId: nextId }
-  })
 }
 
 export function PromptClaudeAutoPickGate(): null {

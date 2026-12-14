@@ -1,4 +1,8 @@
 import type { TerminalPathExistsCache } from './terminal-path-exists-cache'
+import {
+  clearHoveredTerminalFileLink,
+  setHoveredTerminalFileLink
+} from './terminal-hovered-file-link'
 import { createTerminalPathExistenceBatch } from './terminal-path-existence-batch'
 import type { IDisposable, ILink, ILinkProvider, Terminal } from '@xterm/xterm'
 import { extractTerminalFileLinkReadings } from '../../../../shared/terminal-links'
@@ -159,6 +163,22 @@ export function createFilePathLinkProvider(
                 }
               },
               hover: () => {
+                setHoveredTerminalFileLink({
+                  owner: pane,
+                  filePath: mappedPath,
+                  line: target.line,
+                  column: target.column,
+                  deps: {
+                    worktreeId,
+                    worktreePath,
+                    runtimeEnvironmentId,
+                    wslDistro: deps.wslDistro,
+                    terminalHandle,
+                    sourceTabId: deps.sourceTabId,
+                    onOpenFailure: (failure) => showFileLinkOpenFailureToast(mappedPath, failure)
+                  },
+                  sourceOwner: deps.getLinkActionContext?.(paneId)?.sourceOwner
+                })
                 // Only local paths can use the Shift+modifier OS escape hatch.
                 const canOpenWithSystemDefault =
                   shouldOpenTerminalFileWithSystemDefault(fileContext)
@@ -173,6 +193,7 @@ export function createFilePathLinkProvider(
                 linkTooltip.style.display = ''
               },
               leave: () => {
+                clearHoveredTerminalFileLink(pane, mappedPath)
                 linkTooltip.style.display = 'none'
               }
             }

@@ -1,4 +1,5 @@
 import { AgentStateDot } from '@/components/AgentStateDot'
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import { AgentIcon } from '@/lib/agent-catalog'
 import { cn } from '@/lib/utils'
 import type { TerminalTab } from '../../../../shared/terminal-tab-types'
@@ -61,7 +62,12 @@ export function TerminalTabLeadingIcon({
         )}
         className="mr-1 inline-flex shrink-0 items-center gap-1"
       >
-        <FilledBellIcon className="size-3 text-amber-500 drop-shadow-sm" />
+        {PROMPT_BLOCK_UPSTREAM_SERVICES ? (
+          // Prompt: 종 대신 작은 노란 점(2026-12-10 사용자 답 「머리줄 2」 3A).
+          <span className="size-1.5 rounded-full bg-amber-500" />
+        ) : (
+          <FilledBellIcon className="size-3 text-amber-500 drop-shadow-sm" />
+        )}
         {agent ? <TerminalTabAgentIdentityIcon agent={agent} isActive={isActive} /> : null}
       </span>
     )

@@ -16,6 +16,24 @@ import { runClaudePastedCodeLogin } from './claude-pasted-code-login'
 import type { HostAccountSignInChannel } from '../../shared/host-account-sign-in-types'
 import type { ClaudeRuntimeAuthService } from './runtime-auth-service'
 import type { ClaudeAccountSelectionTarget } from './runtime-selection'
+import { appendClaudeAccountSwitchLog } from '../observability/claude-account-switch-log'
+import type { ClaudeAccountSwitchReason } from '../../shared/claude-account-switch-log-types'
+
+/**
+ * 한도 자동 바꾸기는 앞 바꾸기가 끝난 뒤 이만큼 지나야 다시 한다. 바꾸는 중이거나 막 바꾼 뒤에
+ * 옛 계정 세션의 한도 보고로 또 바꾸면 두 계정을 오가며 세션이 계속 끊겼다(2026-12-06 m1-max-1,
+ * 2026-12-10 사용자: 「바꾸는 와중에도 뭔가 또 바꾸거나 하면 에러나고」).
+ */
+export const CLAUDE_AUTO_SWITCH_COOLDOWN_MS = 10 * 60_000
+
+export const CLAUDE_AUTO_SWITCH_BUSY_MESSAGE =
+  'Another Claude account switch is still in progress or just finished.'
+
+export type ClaudeAccountSelectOptions = {
+  reason?: ClaudeAccountSwitchReason
+  /** 한도 자동일 때: 새 계정의 사용량을 이 시각에 읽어 로그인이 살아 있음을 확인했다. */
+  loginCheckedAt?: number | null
+}
 
 export class ClaudeAccountService {
   private mutationQueue: Promise<unknown> = Promise.resolve()
@@ -24,6 +42,8 @@ export class ClaudeAccountService {
   private openWslSignInLink: ((signInLink: string) => void) | null = null
   private readonly selection: ClaudeAccountSelection
   private readonly registration: ClaudeAccountRegistration
+  private switching = 0
+  private lastSwitchAt = 0
 
   constructor(
     store: ClaudeAccountStore,
@@ -109,17 +129,68 @@ export class ClaudeAccountService {
     return this.serializeMutation(() => this.selection.remove(accountId))
   }
 
-  selectAccount(accountId: string | null): Promise<ClaudeRateLimitAccountsState> {
-    this.supersedePendingLogin()
-    return this.serializeMutation(() => this.selection.select(accountId))
+  selectAccount(
+    accountId: string | null,
+    options: ClaudeAccountSelectOptions = {}
+  ): Promise<ClaudeRateLimitAccountsState> {
+    return this.selectWithLog(accountId, undefined, options)
   }
 
   selectAccountForTarget(
     accountId: string | null,
-    target?: ClaudeAccountSelectionTarget
+    target?: ClaudeAccountSelectionTarget,
+    options: ClaudeAccountSelectOptions = {}
   ): Promise<ClaudeRateLimitAccountsState> {
+    return this.selectWithLog(accountId, target, options)
+  }
+
+  /** 바꾸기 하나: 잠금을 보고, 바꾸고, 결과를 기록 파일에 한 줄 남긴다. */
+  private selectWithLog(
+    accountId: string | null,
+    target: ClaudeAccountSelectionTarget | undefined,
+    options: ClaudeAccountSelectOptions,
+    now: () => number = Date.now
+  ): Promise<ClaudeRateLimitAccountsState> {
+    const reason = options.reason ?? 'manual'
+    const before = this.selection.list()
+    const fromAccountId =
+      target?.runtime === 'wsl'
+        ? null
+        : (before.activeAccountIdsByRuntime?.host ?? before.activeAccountId ?? null)
+    const base = {
+      reason,
+      fromAccountId,
+      toAccountId: accountId,
+      fromEmail: emailOf(before, fromAccountId),
+      toEmail: emailOf(before, accountId),
+      ...(options.loginCheckedAt !== undefined ? { loginCheckedAt: options.loginCheckedAt } : {})
+    }
+    if (
+      reason === 'auto-limit' &&
+      (this.switching > 0 || now() - this.lastSwitchAt < CLAUDE_AUTO_SWITCH_COOLDOWN_MS)
+    ) {
+      appendClaudeAccountSwitchLog({ event: 'switch-refused', ...base, error: 'busy' })
+      return Promise.reject(new Error(CLAUDE_AUTO_SWITCH_BUSY_MESSAGE))
+    }
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.selection.select(accountId, target))
+    this.switching += 1
+    return this.serializeMutation(() => this.selection.select(accountId, target)).then(
+      (after) => {
+        this.switching -= 1
+        this.lastSwitchAt = now()
+        appendClaudeAccountSwitchLog({ event: 'switch', ...base })
+        return after
+      },
+      (error: unknown) => {
+        this.switching -= 1
+        appendClaudeAccountSwitchLog({
+          event: 'switch-failed',
+          ...base,
+          error: error instanceof Error ? error.message : String(error)
+        })
+        throw error
+      }
+    )
   }
 
   getRuntimeConfigDir(target?: ClaudeAccountSelectionTarget): string {
@@ -172,4 +243,11 @@ export class ClaudeAccountService {
     this.mutationQueue = next.catch(() => {})
     return next
   }
+}
+
+function emailOf(state: ClaudeRateLimitAccountsState, accountId: string | null): string | null {
+  if (accountId === null) {
+    return state.systemDefaultEmail ?? null
+  }
+  return state.accounts.find((account) => account.id === accountId)?.email ?? null
 }

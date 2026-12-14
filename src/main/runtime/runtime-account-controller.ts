@@ -171,7 +171,7 @@ export class RuntimeAccountController {
   }
 
   selectClaude(accountId: string | null): Promise<ClaudeRateLimitAccountsState> {
-    return this.requireServices().claudeAccounts.selectAccount(accountId)
+    return this.requireServices().claudeAccounts.selectAccount(accountId, { reason: 'command' })
   }
 
   selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
