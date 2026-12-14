@@ -30,6 +30,7 @@ import { recoverMobileRelayPairing } from '../src/transport/mobile-relay-pairing
 import { appUpdateChecker } from '../src/app-update/app-update-runtime'
 import { SideSafeArea } from '../src/layout/side-safe-area'
 import { useFollowDeviceUiLocale } from '../src/i18n/use-follow-device-ui-locale'
+import { useMobileTranslation } from '../src/i18n/use-mobile-translation'
 import { startMobileUiLanguage } from '../src/i18n/ui-language-preference'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
 import '../src/account/runners-account-setup'
@@ -63,6 +64,7 @@ const handledNotificationIds = new Set<string>()
 export default function RootLayout() {
   const colorScheme = useMobileColorScheme()
   useFollowDeviceUiLocale()
+  const t = useMobileTranslation()
   const pathname = usePathname()
   const { hostId, worktreeId, executionHost } = useGlobalSearchParams<{
     hostId?: string
@@ -221,8 +223,22 @@ export default function RootLayout() {
               <Stack.Screen name="troubleshoot" options={{ headerShown: false }} />
               <Stack.Screen name="connection-log" options={{ headerShown: false }} />
               <Stack.Screen name="about" options={{ headerShown: false }} />
-              <Stack.Screen name="account" options={{ headerBackButtonDisplayMode: 'minimal' }} />
-              <Stack.Screen name="sign-in" options={{ headerBackButtonDisplayMode: 'minimal' }} />
+              <Stack.Screen
+                name="account"
+                // 글자는 안 보이지만 화면 읽기는 이 이름을 읽는다. 비우면 앞 화면 경로 이름(index)이 읽힌다.
+                options={{
+                  headerBackButtonDisplayMode: 'minimal',
+                  headerBackTitle: t('common.back', '뒤로')
+                }}
+              />
+              <Stack.Screen
+                name="sign-in"
+                // 글자는 안 보이지만 화면 읽기는 이 이름을 읽는다. 비우면 앞 화면 경로 이름(index)이 읽힌다.
+                options={{
+                  headerBackButtonDisplayMode: 'minimal',
+                  headerBackTitle: t('common.back', '뒤로')
+                }}
+              />
               <Stack.Screen name="h" options={{ headerShown: false }} />
               <Stack.Screen
                 name="new-workspace"
