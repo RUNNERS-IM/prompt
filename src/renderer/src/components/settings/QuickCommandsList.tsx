@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { Check, Copy, Pencil, TerminalSquare, Trash2 } from 'lucide-react'
 import type { Repo } from '../../../../shared/repo-types'
 import type {
@@ -188,12 +189,15 @@ function QuickCommandsEmptyState({
             'No quick commands saved.'
           )}
         </p>
-        <p className="text-xs text-muted-foreground/80">
-          {translate(
-            'auto.components.settings.QuickCommandsPane.c36912efd5',
-            'Run them from the Quick Commands button in the tab bar, or right-click inside any terminal.'
-          )}
-        </p>
+        {/* Prompt: 쓰는 법 안내 줄은 두지 않는다(12-14 안내 문구 최소화). */}
+        {PROMPT_SIMPLE_SETTINGS ? null : (
+          <p className="text-xs text-muted-foreground/80">
+            {translate(
+              'auto.components.settings.QuickCommandsPane.c36912efd5',
+              'Run them from the Quick Commands button in the tab bar, or right-click inside any terminal.'
+            )}
+          </p>
+        )}
       </div>
     </div>
   )

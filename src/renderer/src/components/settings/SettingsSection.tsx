@@ -8,7 +8,8 @@ import { isPromptCardSection } from './prompt-settings-cards'
 import {
   promptAbsorbedSettingsSectionOrder,
   promptSettingsHostSectionId,
-  promptSettingsSectionCopy
+  promptSettingsSectionCopy,
+  PROMPT_SIMPLE_SETTINGS
 } from '@/lib/prompt-hidden-settings'
 
 // Share active section through context to avoid threading it through every section call.
@@ -106,9 +107,11 @@ export function SettingsSection({
             ) : null}
             {badgeAccessory}
           </h2>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            {promptCopy?.description ?? description}
-          </p>
+          {PROMPT_SIMPLE_SETTINGS ? null : (
+            <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+              {promptCopy?.description ?? description}
+            </p>
+          )}
         </div>
         {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
       </div>

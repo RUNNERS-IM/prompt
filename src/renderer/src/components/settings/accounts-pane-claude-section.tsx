@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- 이미 400줄을 넘은 계정 칸 그리기 파일. 나누기는 따로 한다. */
 import { Loader2, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { selectClaudeProviderAccount } from '@/runtime/runtime-provider-accounts-client'
@@ -227,13 +228,15 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                   </Badge>
                 ) : null}
               </div>
-              <span className="truncate text-[11px] text-muted-foreground">
-                {translate(
-                  'auto.components.settings.AccountsPane.e05d0ff737',
-                  'Use your current {{value0}} Claude login.',
-                  { value0: accountRuntimeSentenceLabel }
-                )}
-              </span>
+              {PROMPT_SIMPLE_SETTINGS ? null : (
+                <span className="truncate text-[11px] text-muted-foreground">
+                  {translate(
+                    'auto.components.settings.AccountsPane.e05d0ff737',
+                    'Use your current {{value0}} Claude login.',
+                    { value0: accountRuntimeSentenceLabel }
+                  )}
+                </span>
+              )}
             </div>
           </button>
           {systemDefaultIsSaved ? (
