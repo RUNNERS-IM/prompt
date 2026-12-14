@@ -221,8 +221,8 @@ export default function RootLayout() {
               <Stack.Screen name="troubleshoot" options={{ headerShown: false }} />
               <Stack.Screen name="connection-log" options={{ headerShown: false }} />
               <Stack.Screen name="about" options={{ headerShown: false }} />
-              <Stack.Screen name="account" />
-              <Stack.Screen name="sign-in" />
+              <Stack.Screen name="account" options={{ headerBackButtonDisplayMode: 'minimal' }} />
+              <Stack.Screen name="sign-in" options={{ headerBackButtonDisplayMode: 'minimal' }} />
               <Stack.Screen name="h" options={{ headerShown: false }} />
               <Stack.Screen
                 name="new-workspace"

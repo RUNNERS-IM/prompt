@@ -20,12 +20,10 @@ const DEFAULT_PERMISSION_STATE: NotificationPermissionState = {
 export default function NotificationsScreen({
   operations,
   onBack,
-  description,
   children
 }: {
   operations: NotificationSettingsOperations
   onBack: () => void
-  description?: string
   children?: (enabled: boolean) => ReactNode
 }) {
   useMobileColorScheme()
@@ -111,16 +109,13 @@ export default function NotificationsScreen({
 
   const switchEnabled = pushEnabled && permissionState.granted
   const notificationsBlocked = permissionState.status === 'denied'
+  // 안내 줄은 알림이 시스템에서 꺼졌을 때만 둔다(12-14 사용자 「모든 안내문구 최소화」).
   const hint = notificationsBlocked
     ? t(
         'settings.notificationSettingsScreen.notificationsBlocked',
         'Notifications are disabled in system settings.'
       )
-    : (description ??
-      t(
-        'settings.notificationSettingsScreen.description',
-        'Get notified on this device when an agent needs your input or finishes a task.'
-      ))
+    : null
 
   return (
     <ScrollView
@@ -167,7 +162,7 @@ export default function NotificationsScreen({
             thumbColor={colors.switchThumb}
           />
         </View>
-        <Text style={styles.hint}>{hint}</Text>
+        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
         {notificationsBlocked && (
           <Pressable
             style={({ pressed }) => [
