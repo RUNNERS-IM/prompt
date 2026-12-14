@@ -269,14 +269,17 @@ export default function Landing(): React.JSX.Element {
 
           {preflightIssues.length > 0 && <PreflightBanner issues={preflightIssues} repos={repos} />}
 
-          <p className="text-sm text-muted-foreground text-center">
-            {hasProjects
-              ? translate(
-                  'auto.components.Landing.9c00bd4adf',
-                  'Select a workspace from the sidebar to begin.'
-                )
-              : translate('auto.components.Landing.cd21242762', 'Add a project to get started.')}
-          </p>
+          {/* Prompt: 안내 줄과 단축키 목록은 뺀다(12-14 사용자 「모든 안내문구 최소화」). 단추만 남긴다. */}
+          {PROMPT_BLOCK_UPSTREAM_SERVICES ? null : (
+            <p className="text-sm text-muted-foreground text-center">
+              {hasProjects
+                ? translate(
+                    'auto.components.Landing.9c00bd4adf',
+                    'Select a workspace from the sidebar to begin.'
+                  )
+                : translate('auto.components.Landing.cd21242762', 'Add a project to get started.')}
+            </p>
+          )}
 
           <div className="flex items-center justify-center gap-2.5 flex-wrap">
             {/* Prompt: one filled button per screen (RUNNERS guide), so the first step stands out. */}
@@ -297,18 +300,20 @@ export default function Landing(): React.JSX.Element {
             </button>
           </div>
 
-          <div className="mt-6 w-full max-w-xs space-y-2">
-            {shortcuts.map((shortcut) => (
-              <div key={shortcut.id} className="grid grid-cols-[1fr_auto] items-center gap-3">
-                <span className="text-sm text-muted-foreground">{shortcut.action}</span>
-                <ShortcutKeyCombo
-                  keys={shortcut.shortcut.keys}
-                  doubleTap={shortcut.shortcut.doubleTap}
-                  separatorClassName="mx-0.5 text-[10px] text-muted-foreground"
-                />
-              </div>
-            ))}
-          </div>
+          {PROMPT_BLOCK_UPSTREAM_SERVICES ? null : (
+            <div className="mt-6 w-full max-w-xs space-y-2">
+              {shortcuts.map((shortcut) => (
+                <div key={shortcut.id} className="grid grid-cols-[1fr_auto] items-center gap-3">
+                  <span className="text-sm text-muted-foreground">{shortcut.action}</span>
+                  <ShortcutKeyCombo
+                    keys={shortcut.shortcut.keys}
+                    doubleTap={shortcut.shortcut.doubleTap}
+                    separatorClassName="mx-0.5 text-[10px] text-muted-foreground"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

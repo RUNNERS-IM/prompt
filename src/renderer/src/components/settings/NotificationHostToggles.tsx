@@ -6,6 +6,7 @@ import { NotificationSettingToggle } from './NotificationSettingToggle'
 import { useNotificationSourceOptions } from './use-notification-source-options'
 import { pickerExecutionHosts } from '../../../../shared/managed-orcad-execution-host'
 import { translate } from '@/i18n/i18n'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { useBoundedHostRows } from '../host-picker/use-bounded-host-rows'
 import { HostListSearchField } from '../host-picker/HostListSearchField'
 import { HostListOverflowNote } from '../host-picker/HostListOverflowNote'
@@ -44,12 +45,14 @@ export function NotificationHostToggles({
               <Server className="size-4" />
               {translate('auto.components.settings.NotificationHostToggles.machines', 'Machines')}
             </span>
-            <span className="block text-xs font-normal text-muted-foreground">
-              {translate(
-                'auto.components.settings.NotificationHostToggles.machinesDescription',
-                'Choose which machines can show notifications on this computer. A paired server’s switch also covers work reached through it.'
-              )}
-            </span>
+            {PROMPT_SIMPLE_SETTINGS ? null : (
+              <span className="block text-xs font-normal text-muted-foreground">
+                {translate(
+                  'auto.components.settings.NotificationHostToggles.machinesDescription',
+                  'Choose which machines can show notifications on this computer. A paired server’s switch also covers work reached through it.'
+                )}
+              </span>
+            )}
           </span>
           <span className="flex shrink-0 items-center gap-2">
             {mutedCount > 0 && (

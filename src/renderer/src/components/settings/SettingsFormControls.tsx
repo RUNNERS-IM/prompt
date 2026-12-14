@@ -71,7 +71,8 @@ export function SettingsRow({
         <Label id={labelId} className="select-text text-[13px] leading-4">
           {label}
         </Label>
-        {description ? (
+        {/* Prompt: 안내 문구는 줄인다(12-14 사용자 「심플이즈 베스트」). 이름과 단추만 남긴다. */}
+        {description && !PROMPT_SIMPLE_SETTINGS ? (
           <p className="select-text text-[11px] leading-[14px] text-muted-foreground">
             {description}
           </p>
@@ -248,7 +249,9 @@ export function SettingsSubsectionHeader({
     >
       <div className="space-y-1">
         <h3 className="text-sm font-semibold">{title}</h3>
-        {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+        {description && !PROMPT_SIMPLE_SETTINGS ? (
+          <p className="text-xs text-muted-foreground">{description}</p>
+        ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

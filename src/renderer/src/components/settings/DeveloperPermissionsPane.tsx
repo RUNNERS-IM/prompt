@@ -143,8 +143,7 @@ const PERMISSIONS: PermissionDefinition[] = [
       )
     },
     icon: <Network className="size-4" />
-  },
-
+  }
 ]
 
 export function DeveloperPermissionsPane({
@@ -297,7 +296,9 @@ export function DeveloperPermissionsPane({
                         {developerPermissionStatusLabel(permission.id, status)}
                       </span>
                     </div>
-                    <p className="text-xs text-muted-foreground">{permission.description}</p>
+                    {PROMPT_SIMPLE_SETTINGS ? null : (
+                      <p className="text-xs text-muted-foreground">{permission.description}</p>
+                    )}
                     {permission.id === 'full-disk-access' && state?.terminalHostStatus && (
                       <p className="text-xs text-muted-foreground">
                         {translate(
@@ -305,7 +306,7 @@ export function DeveloperPermissionsPane({
                           'Terminal hosts: '
                         )}
                         {developerPermissionStatusLabel(permission.id, state.terminalHostStatus)}
-                        {state.terminalHostStatus !== 'granted' && (
+                        {state.terminalHostStatus !== 'granted' && !PROMPT_SIMPLE_SETTINGS && (
                           <span className="mt-1 block">
                             {translate(
                               'auto.components.settings.DeveloperPermissionsPane.terminalHostRecovery',

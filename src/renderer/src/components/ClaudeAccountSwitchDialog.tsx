@@ -72,7 +72,8 @@ function SwitchPromptDialog({ prompt }: { prompt: ClaudeAccountSwitchPrompt }): 
               account: prompt.nextAccountLabel
             })}
           </DialogTitle>
-          <DialogDescription>{promptDescription(prompt)}</DialogDescription>
+          {/* 제목과 세션 목록이 같은 내용을 보여 줘서 설명 문단은 화면 읽기용으로만 둔다(12-14 안내 문구 최소화). */}
+          <DialogDescription className="sr-only">{promptDescription(prompt)}</DialogDescription>
         </DialogHeader>
         {(listedCount > 1 || prompt.review) && (
           <ClaudeAccountSwitchSessionTree
@@ -90,19 +91,11 @@ function SwitchPromptDialog({ prompt }: { prompt: ClaudeAccountSwitchPrompt }): 
               onCheckedChange={(checked) => setDontAskAgain(checked === true)}
               className="mt-0.5"
             />
-            <span className="min-w-0 space-y-0.5">
-              <span className="block text-sm">
-                {translate(
-                  'accounts.claude.switchSessions.dontAskAgain',
-                  "Don't ask again (restart automatically)"
-                )}
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                {translate(
-                  'accounts.claude.switchSessions.dontAskAgainHint',
-                  'You can turn this off in Settings → AI Provider Accounts.'
-                )}
-              </span>
+            <span className="min-w-0 text-sm">
+              {translate(
+                'accounts.claude.switchSessions.dontAskAgain',
+                "Don't ask again (restart automatically)"
+              )}
             </span>
           </label>
         )}

@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { FolderOpen, RotateCcw } from 'lucide-react'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
@@ -252,7 +253,7 @@ export function WorkspaceDirectorySetting({
         </div>
       )}
       {/* Describe only the client-default resolver; host creation semantics differ. */}
-      {!editingHost && (
+      {!editingHost && !PROMPT_SIMPLE_SETTINGS && (
         <p className="text-xs text-muted-foreground">
           {translate(
             'auto.components.settings.WorkspaceDirectorySetting.6f7a8b9cad',

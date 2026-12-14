@@ -631,3 +631,24 @@ html.prompt-mac-vibrancy [data-prompt-picker] [aria-pressed='true'] {
   background: var(--r-active);
   color: var(--r-on-active);
 }
+
+/* 설정 본문의 설명 줄은 숨긴다(12-14 사용자 「모든 안내문구 최소화… 심플이즈 베스트」). 줄 이름 바로 뒤,
+   또는 줄 이름을 담은 상자 바로 뒤에 오는 흐린 문단만 대상이다. 오류 · 경고 알림(role=alert)과 입력 칸 안
+   글은 그대로 둔다. 공용 줄 부품(SettingsRow · SettingsSection)은 코드에서 이미 설명을 그리지 않는다. */
+html.prompt-mac-vibrancy
+  [data-prompt-settings-panel]
+  :is(
+    label,
+    h3,
+    h4,
+    .font-medium,
+    .font-semibold,
+    :has(> label),
+    :has(> h3),
+    :has(> h4),
+    :has(> .font-medium),
+    :has(> .font-semibold)
+  )
+  + p.text-muted-foreground:not([role='alert']) {
+  display: none;
+}
