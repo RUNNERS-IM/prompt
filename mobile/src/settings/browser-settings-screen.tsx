@@ -20,19 +20,11 @@ function linkModeOptions(t: Translate): PickerOption<MobileTerminalLinkOpenMode>
   return [
     {
       value: 'orca-browser',
-      label: t('settings.browserSettingsScreen.desktopBrowser', 'Prompt browser on desktop'),
-      subtitle: t(
-        'settings.browserSettingsScreen.desktopBrowserDescription',
-        'Open in the streamed browser from your paired desktop.'
-      )
+      label: t('settings.browserSettingsScreen.desktopBrowser', 'Prompt browser on desktop')
     },
     {
       value: 'phone-browser',
-      label: t('settings.browserSettingsScreen.phoneBrowser', 'Phone browser'),
-      subtitle: t(
-        'settings.browserSettingsScreen.phoneBrowserDescription',
-        'Open in Safari, Chrome, or another browser on this phone.'
-      )
+      label: t('settings.browserSettingsScreen.phoneBrowser', 'Phone browser')
     }
   ]
 }
@@ -125,12 +117,6 @@ export default function BrowserSettingsScreen({
         <Text style={styles.groupHeading}>
           {t('settings.browserSettingsScreen.linksHeading', 'LINKS')}
         </Text>
-        <WordText style={styles.groupDescription}>
-          {t(
-            'settings.browserSettingsScreen.linksDescription',
-            'Choose where HTTP(S) links tapped in terminal output open.'
-          )}
-        </WordText>
         {error && (
           <WordText accessibilityRole="alert" style={styles.groupDescription}>
             {error === 'load'

@@ -294,12 +294,6 @@ export default function VoiceSettingsScreen({
                 <Text style={styles.rowLabel}>
                   {t('settings.voiceSettingsScreen.enableDictation', 'Enable Voice Dictation')}
                 </Text>
-                <WordText style={styles.rowSublabel}>
-                  {t(
-                    'settings.voiceSettingsScreen.dictationDescription',
-                    'Dictate text into any focused pane on your desktop.'
-                  )}
-                </WordText>
               </View>
               <Switch
                 testID="voice-enabled"
@@ -324,12 +318,6 @@ export default function VoiceSettingsScreen({
                 <Text style={styles.rowLabel}>
                   {t('settings.voiceSettingsScreen.dictationMode', 'Dictation Mode')}
                 </Text>
-                <WordText style={styles.rowSublabel}>
-                  {t(
-                    'settings.voiceSettingsScreen.dictationModeDescription',
-                    'Toggle: press once to start, again to stop. Hold: dictate while held.'
-                  )}
-                </WordText>
               </View>
               <MobileSegmentedControl
                 segments={dictationModes(t)}
