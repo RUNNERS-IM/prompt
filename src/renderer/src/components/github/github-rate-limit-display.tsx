@@ -11,6 +11,7 @@ import type {
 import { getProviderRateLimitScope } from '@/components/settings/provider-account-scope'
 import { ProviderHostScopeControl } from '@/components/settings/ProviderHostScopeControl'
 import { translate } from '@/i18n/i18n'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 
 const REFRESH_INTERVAL_MS = 60_000
 
@@ -196,12 +197,14 @@ export function GitHubRateLimitPanel({
               'GitHub API Budget'
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            {translate(
-              'auto.components.github.github.rate.limit.display.d5e5de9070',
-              'Orca uses REST, Search, and GraphQL through the GitHub CLI.'
-            )}
-          </p>
+          {PROMPT_SIMPLE_SETTINGS ? null : (
+            <p className="text-xs text-muted-foreground">
+              {translate(
+                'auto.components.github.github.rate.limit.display.d5e5de9070',
+                'Orca uses REST, Search, and GraphQL through the GitHub CLI.'
+              )}
+            </p>
+          )}
           <ProviderHostScopeControl
             labelPrefix={translate(
               'auto.components.github.github.rate.limit.display.budget_scope_prefix',
