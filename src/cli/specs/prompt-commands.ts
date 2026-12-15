@@ -285,8 +285,9 @@ export const PROMPT_NEW_COMMAND_SPECS: CommandSpec[] = [
     {
       notes: [
         '--all takes every Claude session on this Mac; --limited only those stopped at their usage limit, including ones waiting on the limit picker. --limited alone means --all --limited.',
-        '--broken takes the sessions that need help: those whose reopen failed and left a shell (the Retry row, e.g. Launch command failed), plus those stopped at their limit. Each reopens in its own window with its name and workspace. The action column shows why a reopen had failed.',
+        '--broken takes the sessions that need help: those whose reopen failed and left a shell (the Retry row, e.g. Launch command failed), plus those stopped at their limit or at the "This session belongs to another account" picker. Each reopens in its own window with its name and workspace. The action column shows why a reopen had failed.',
         'Each session gets what moves it: one already on the selected login only receives the continue line; one on another account folder, or waiting on the limit picker, restarts on the selected account and then receives the line. A session still working restarts after its turn ends.',
+        'A session held at the "belongs to another account" picker picks "Copy to <login> and continue" in place when that login is the selected one; otherwise it restarts on the selected account.',
         'Only sessions stopped at their limit receive the line. --continue replaces its wording.',
         'Needs the Prompt window open; it owns the sessions.'
       ],

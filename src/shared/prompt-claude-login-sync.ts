@@ -43,6 +43,7 @@ export type PromptClaudeRestartRequest = {
 
 /**
  * `continued`: already on the selected login, so the continue line alone resumes it.
+ *   With reason `account-picker` it first picks "Copy to <login> and continue" on Claude's other-account picker.
  * `restarting`: on another account folder, or waiting on the limit picker, so it restarts on the selected one.
  * `current`: already on the selected login and not stopped; nothing to do.
  * `skipped`: can't be moved (own config folder, unknown account, no session to resume).
