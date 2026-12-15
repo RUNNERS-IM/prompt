@@ -5,6 +5,10 @@ import { runtimeTargetForOwnerEnvironment } from '@/runtime/runtime-client-targe
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/worktree-runtime-owner'
 import { agentRetryableFailureKind } from '../../../shared/agent-main-agent-verdict'
 import { claudeUsageLimitScreen } from '../../../shared/claude-usage-limit-screen'
+import {
+  claudeAccountMismatchPicker,
+  type ClaudeAccountMismatchPicker
+} from '../../../shared/claude-account-mismatch-screen'
 import type {
   RuntimeTerminalAgentStatus,
   RuntimeTerminalRead,
@@ -24,6 +28,8 @@ const CONTINUE_POLL_MS = 2_000
 
 /** 한도 고르기 창에 멈춘 세션. 이 창은 훅을 보내지 않아 상태가 '일하는 중'으로 남으므로, 다시 시작을 막지 않게 따로 적어 둔다. */
 const heldAtLimitPicker = new Set<string>()
+/** 「This session belongs to another account」 창에 멈춘 세션. 이 창도 훅을 보내지 않고, 다시 열면 또 뜬다. */
+const heldAtAccountPicker = new Map<string, ClaudeAccountMismatchPicker>()
 /** 다시 시작한 뒤 이어서 하라고 보낼 글, 옛 ptyId 별. */
 const continueAfterRestart = new Map<string, string>()
 
@@ -36,6 +42,11 @@ export function isStoppedAtUsageLimit(candidate: ClaudeSessionMoveCandidate): bo
 
 export function isHeldAtUsageLimitPicker(ptyId: string): boolean {
   return heldAtLimitPicker.has(ptyId)
+}
+
+/** 계정 확인 창에 멈춘 세션이면 그 창 내용(로그인한 계정 · 「Copy to」까지 칸 수). */
+export function accountMismatchPickerHold(ptyId: string): ClaudeAccountMismatchPicker | null {
+  return heldAtAccountPicker.get(ptyId) ?? null
 }
 
 async function readPaneScreen(candidate: ClaudeSessionMoveCandidate): Promise<string[] | null> {
@@ -62,6 +73,7 @@ async function readPaneScreen(candidate: ClaudeSessionMoveCandidate): Promise<st
 
 /**
  * 한도로 멈춘 세션: 훅이 한도 실패로 알린 것, 그리고 화면 아래에 한도 문장이나 한도 고르기 창이 있는 것.
+ * 계정 확인 창(「This session belongs to another account」)에 멈춘 세션도 같이 센다.
  * Why the screen: 고르기 창(「What do you want to do?」)에 멈춘 Claude 는 실패 훅을 보내지 않는다.
  */
 export async function findClaudeSessionsStoppedAtUsageLimit<T extends ClaudeSessionMoveCandidate>(
@@ -72,6 +84,13 @@ export async function findClaudeSessionsStoppedAtUsageLimit<T extends ClaudeSess
       return true
     }
     const lines = await readPaneScreen(candidate)
+    const accountPicker = lines ? claudeAccountMismatchPicker(lines) : null
+    if (accountPicker) {
+      heldAtAccountPicker.set(candidate.ptyId, accountPicker)
+      return true
+    }
+    // 사용자가 창에서 직접 고른 뒤라면 옛 기록이 다음 판단을 흐리지 않게 지운다.
+    heldAtAccountPicker.delete(candidate.ptyId)
     const seen = lines ? claudeUsageLimitScreen(lines) : null
     if (seen === 'picker') {
       heldAtLimitPicker.add(candidate.ptyId)
@@ -103,6 +122,7 @@ export function claudeContinueLine(): string {
 /** The continue line queued for `ptyId`'s restart, taken once; also forgets its picker hold. */
 export function takeContinueAfterRestart(ptyId: string): string | null {
   heldAtLimitPicker.delete(ptyId)
+  heldAtAccountPicker.delete(ptyId)
   const text = continueAfterRestart.get(ptyId) ?? null
   continueAfterRestart.delete(ptyId)
   return text
@@ -178,5 +198,6 @@ export async function sendContinueWhenReady(
 
 export function resetClaudeUsageLimitSessionsForTests(): void {
   heldAtLimitPicker.clear()
+  heldAtAccountPicker.clear()
   continueAfterRestart.clear()
 }

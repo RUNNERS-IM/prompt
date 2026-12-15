@@ -25,7 +25,9 @@ import {
   type ClaudeSessionMoveCandidate,
   type LocalClaudePane
 } from './claude-session-account-move'
+import { chooseCopyInAccountMismatchPicker } from './claude-account-mismatch-answer'
 import {
+  accountMismatchPickerHold,
   claudeContinueLine,
   findClaudeSessionsStoppedAtUsageLimit,
   isHeldAtUsageLimitPicker,
@@ -52,6 +54,17 @@ function decide(
   launchAccountId: string | null,
   restartLimited: boolean
 ): Decision {
+  // 계정 확인 창: 창의 로그인 계정이 고른 계정이면 그 자리에서 「Copy to … and continue」, 아니면 고른 계정으로 다시 연다.
+  const accountPicker = accountMismatchPickerHold(pane.ptyId)
+  if (accountPicker) {
+    const selectedEmail =
+      launchAccountId === null
+        ? host.systemDefaultEmail
+        : host.accounts.find((account) => account.id === launchAccountId)?.email
+    if (selectedEmail?.toLowerCase() === accountPicker.copyTo.toLowerCase()) {
+      return { outcome: 'continued', reason: 'account-picker' }
+    }
+  }
   const folder = resolveClaudePaneFolder(
     pane.transcriptPath,
     useAppStore.getState().settings?.claudeManagedAccounts ?? [],
@@ -65,7 +78,12 @@ function decide(
   }
   if (folder) {
     const onSelected = isClaudePaneOnAccount(folder, launchAccountId, host)
-    if (onSelected && !isHeldAtUsageLimitPicker(pane.ptyId) && !(restartLimited && stopped)) {
+    if (
+      onSelected &&
+      !accountPicker &&
+      !isHeldAtUsageLimitPicker(pane.ptyId) &&
+      !(restartLimited && stopped)
+    ) {
       return { outcome: stopped ? 'continued' : 'current' }
     }
   }
@@ -175,7 +193,15 @@ export async function handleClaudeSessionRestartRequest(
     if (decision.outcome === 'restarting' || decision.outcome === 'waiting-user') {
       restarting.push(pane)
     } else if (decision.outcome === 'continued') {
-      void sendContinueWhenReady(toCandidate(pane), continueText)
+      const picker =
+        decision.reason === 'account-picker' ? accountMismatchPickerHold(pane.ptyId) : null
+      void (
+        picker
+          ? chooseCopyInAccountMismatchPicker(toCandidate(pane), picker.copyTo)
+          : Promise.resolve(true)
+      )
+        .catch(() => false)
+        .then((ready) => (ready ? sendContinueWhenReady(toCandidate(pane), continueText) : false))
     }
   }
   if (restarting.length > 0) {

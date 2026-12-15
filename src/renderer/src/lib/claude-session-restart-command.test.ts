@@ -14,7 +14,9 @@ const stubs = vi.hoisted(() => ({
   notify: vi.fn(),
   send: vi.fn(),
   failures: [] as { tabId: string; leafId: string; ptyId: string; reason?: string }[],
-  retry: vi.fn()
+  retry: vi.fn(),
+  holds: new Map<string, { copyTo: string; stepsToCopy: number }>(),
+  choose: vi.fn()
 }))
 
 vi.mock('@/store', () => ({ useAppStore: { getState: () => stubs.state } }))
@@ -36,6 +38,9 @@ vi.mock('./claude-session-account-move', () => ({
   localClaudePanes: () => stubs.panes,
   claudeLaunchAccountId: () => 'next'
 }))
+vi.mock('./claude-account-mismatch-answer', () => ({
+  chooseCopyInAccountMismatchPicker: stubs.choose
+}))
 vi.mock('./claude-resume-failure', () => ({
   getClaudeResumeFailures: () => stubs.failures,
   retryClaudeResume: stubs.retry
@@ -44,6 +49,7 @@ vi.mock('./claude-usage-limit-sessions', () => ({
   claudeContinueLine: () => '계속',
   findClaudeSessionsStoppedAtUsageLimit: () => Promise.resolve(stubs.stopped),
   isHeldAtUsageLimitPicker: () => false,
+  accountMismatchPickerHold: (ptyId: string) => stubs.holds.get(ptyId) ?? null,
   sendContinueWhenReady: stubs.send
 }))
 
@@ -81,6 +87,7 @@ describe('Claude account restart request', () => {
     stubs.panes = []
     stubs.stopped = []
     stubs.failures = []
+    stubs.holds.clear()
     stubs.state.agentStatusByPaneKey = {}
     stubs.startup.mockReturnValue({ command: 'claude' })
   })
@@ -189,5 +196,36 @@ describe('Claude account restart request', () => {
       async () => host
     )
     expect(stubs.retry.mock.calls).toEqual([['shell']])
+  })
+
+  it('answers the other-account picker in place when it offers the selected login', async () => {
+    const held = pane('held', 1, `${accountHome}/next/home`)
+    stubs.panes = [held]
+    stubs.stopped = [held]
+    stubs.holds.set('held', { copyTo: 'Next@runners.im', stepsToCopy: 2 })
+    stubs.choose.mockResolvedValue(true)
+    const withEmail = {
+      ...host,
+      accounts: [{ id: 'next', email: 'next@runners.im' }]
+    } as ClaudeRateLimitAccountsState
+    const result = await handleClaudeSessionRestartRequest(
+      { limitedOnly: false, broken: true },
+      async () => withEmail
+    )
+    expect(result.sessions).toMatchObject([
+      { tabId: 'held', outcome: 'continued', reason: 'account-picker' }
+    ])
+    await vi.waitFor(() => expect(stubs.send).toHaveBeenCalledTimes(1))
+    expect(stubs.choose.mock.calls[0][1]).toBe('Next@runners.im')
+    expect(stubs.queue).not.toHaveBeenCalled()
+  })
+
+  it('restarts a session whose other-account picker offers a different login', async () => {
+    const held = pane('held', 1, `${accountHome}/next/home`)
+    stubs.panes = [held]
+    stubs.stopped = [held]
+    stubs.holds.set('held', { copyTo: 'old@runners.im', stepsToCopy: 2 })
+    expect((await restart()).sessions[0]).toMatchObject({ outcome: 'restarting' })
+    expect(stubs.choose).not.toHaveBeenCalled()
   })
 })
