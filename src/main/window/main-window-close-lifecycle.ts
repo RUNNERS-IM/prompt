@@ -81,7 +81,8 @@ export function installMainWindowCloseLifecycle(args: {
           body: translateMain(
             'tray.minimizeNotice.body',
             'Orca is still running in the system tray'
-          )
+          ),
+          silent: store.getSettings().notifications?.customSoundId === 'none'
         }).show()
       } catch {
         // Notification is best-effort — never block hiding the window.

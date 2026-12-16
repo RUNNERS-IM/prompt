@@ -2,6 +2,7 @@ import {
   Activity,
   AudioWaveform,
   Bell,
+  BellOff,
   CircleDot,
   FileAudio,
   Keyboard,
@@ -29,6 +30,11 @@ export const getBuiltInNotificationSoundOptions = createLocalizedCatalog(
       id: 'system',
       title: translate('auto.components.notification.sound.options.017abebfa6', 'System Default'),
       icon: Bell
+    },
+    {
+      id: 'none',
+      title: translate('auto.components.notification.sound.options.none', 'No Sound'),
+      icon: BellOff
     },
     {
       id: 'two-tone',

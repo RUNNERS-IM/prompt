@@ -67,7 +67,8 @@ export function observeProviderLoginExpiry(
           const korean = app.getLocale().startsWith('ko')
           new Notification({
             title: `Prompt · ${label}`,
-            body: korean ? notice : `${label} login expired. Sign in again from the account menu.`
+            body: korean ? notice : `${label} login expired. Sign in again from the account menu.`,
+            silent: settings.notifications.customSoundId === 'none'
           }).show()
         }
         void notifyManagementSession(machine, runtime, notice).catch(() => {
