@@ -11,6 +11,8 @@ export type NotificationSettings = {
   suppressWhenFocused: boolean
   customSoundId:
     | 'system'
+    /** 모든 데스크톱 알림을 소리 없이 띄운다. */
+    | 'none'
     | 'two-tone'
     | 'bong'
     | 'thump'

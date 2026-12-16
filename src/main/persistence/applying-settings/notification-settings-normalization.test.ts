@@ -47,3 +47,9 @@ describe('muted notification machines', () => {
     expect(persistedNotificationSettingsRepaired(persisted, normalized)).toBe(true)
   })
 })
+
+describe('notification sound', () => {
+  it('keeps No Sound when the settings are read back', () => {
+    expect(normalizeNotificationSettings({ customSoundId: 'none' }).customSoundId).toBe('none')
+  })
+})
