@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store'
 import type { ProviderHostScope } from './provider-account-scope'
 import { translate } from '@/i18n/i18n'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 
 type ProviderHostScopeControlProps = {
   labelPrefix: string
@@ -14,9 +15,15 @@ export function ProviderHostScopeControl({
   labelPrefix,
   scope,
   className
-}: ProviderHostScopeControlProps): React.JSX.Element {
+}: ProviderHostScopeControlProps): React.JSX.Element | null {
   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
+
+  // Prompt 는 원격 서버 칸을 숨겨 늘 이 컴퓨터만 쓴다. 범위 설명과 「원격 서버 열기」 단추는
+  // 고를 것이 없고 단추는 숨긴 칸으로 가므로 통째로 뺀다.
+  if (PROMPT_SIMPLE_SETTINGS) {
+    return null
+  }
 
   const openHostsSettings = (): void => {
     openSettingsPage()

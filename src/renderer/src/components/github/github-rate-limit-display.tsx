@@ -10,7 +10,7 @@ import type {
 } from '../../../../shared/github/rate-limit-types'
 import { getProviderRateLimitScope } from '@/components/settings/provider-account-scope'
 import { ProviderHostScopeControl } from '@/components/settings/ProviderHostScopeControl'
-import { translate } from '@/i18n/i18n'
+import { getIntlLocale, translate } from '@/i18n/i18n'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 
 const REFRESH_INTERVAL_MS = 60_000
@@ -55,11 +55,14 @@ const BUCKETS: BucketMeta[] = [
 
 export function formatGitHubRateLimitReset(resetAt: number): string {
   const deltaSec = Math.max(0, resetAt - Math.floor(Date.now() / 1000))
-  if (deltaSec < 60) {
-    return `${deltaSec}s`
-  }
-  const mins = Math.round(deltaSec / 60)
-  return `${mins}m`
+  // 화면 언어의 짧은 단위로 적는다(영어 31m · 한국어 31분). 예전엔 영어 단위가 모든 언어에 섞였다.
+  const unit = deltaSec < 60 ? 'second' : 'minute'
+  const value = deltaSec < 60 ? deltaSec : Math.round(deltaSec / 60)
+  return new Intl.NumberFormat(getIntlLocale(), {
+    style: 'unit',
+    unit,
+    unitDisplay: 'narrow'
+  }).format(value)
 }
 
 export function toneForGitHubBucket(remaining: number, limit: number): 'ok' | 'warn' | 'crit' {
