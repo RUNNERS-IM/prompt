@@ -29,7 +29,10 @@ import {
 } from './normalize-loaded-state-collections'
 import { normalizeRetiredNameRegistryMap } from './retired-name-registry-normalization'
 import { hydrateWorktreeMetaAliasProjection } from './worktree-meta-alias-projection'
-import { applyPromptDefaultsOnce } from './prompt-defaults-migration'
+import {
+  applyPromptDefaultsOnce,
+  forcePromptFloatingWorkspaceOff
+} from './prompt-defaults-migration'
 
 export function normalizeLoadedProfileState(
   parsed: PersistedState,
@@ -68,8 +71,11 @@ export function normalizeLoadedProfileState(
     workspaceLineageByChildKey: normalizeWorkspaceLineageByChildKey(
       parsed.workspaceLineageByChildKey
     ),
-    settings: applyPromptDefaultsOnce(
-      normalizeLoadedGlobalSettings(parsed, terminal, profile),
+    settings: forcePromptFloatingWorkspaceOff(
+      applyPromptDefaultsOnce(
+        normalizeLoadedGlobalSettings(parsed, terminal, profile),
+        markNeedsSave
+      ),
       markNeedsSave
     ),
     ui: normalizeLoadedUiState(

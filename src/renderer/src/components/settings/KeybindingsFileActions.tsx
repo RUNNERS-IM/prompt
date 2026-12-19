@@ -3,6 +3,7 @@ import React from 'react'
 import { ChevronDown, Code2, ExternalLink, FileText, FolderOpen, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/constants'
+import { PROMPT_FLOATING_WORKSPACE_OFF } from '../../../../shared/prompt-upstream'
 import { useAppStore } from '../../store'
 import { revealFloatingWorkspacePanel } from '../../lib/floating-workspace-panel-reveal'
 import { detectLanguage } from '../../lib/language-detect'
@@ -159,13 +160,25 @@ export function KeybindingsFileActions(): React.JSX.Element {
         variant="ghost"
         size="xs"
         className="rounded-none border-0 shadow-none"
-        onClick={() => void editKeybindingsInOrca()}
+        onClick={() =>
+          // Prompt 는 떠 있는 작업 창을 쓰지 않아(2026-12-19 사용자 1A) 기본 앱으로 연다.
+          void (PROMPT_FLOATING_WORKSPACE_OFF ? openKeybindingsFile() : editKeybindingsInOrca())
+        }
       >
-        <FileText className="size-3" />
-        {translate(
-          'auto.components.settings.KeybindingsFileActions.1c2be2b2c6',
-          'Edit File in Orca'
+        {PROMPT_FLOATING_WORKSPACE_OFF ? (
+          <ExternalLink className="size-3" />
+        ) : (
+          <FileText className="size-3" />
         )}
+        {PROMPT_FLOATING_WORKSPACE_OFF
+          ? translate(
+              'auto.components.settings.KeybindingsFileActions.98f1a23e1c',
+              'Open with Default App'
+            )
+          : translate(
+              'auto.components.settings.KeybindingsFileActions.1c2be2b2c6',
+              'Edit File in Orca'
+            )}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -183,13 +196,15 @@ export function KeybindingsFileActions(): React.JSX.Element {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => void openKeybindingsFile()}>
-            <ExternalLink className="size-3.5" />
-            {translate(
-              'auto.components.settings.KeybindingsFileActions.98f1a23e1c',
-              'Open with Default App'
-            )}
-          </DropdownMenuItem>
+          {PROMPT_FLOATING_WORKSPACE_OFF ? null : (
+            <DropdownMenuItem onSelect={() => void openKeybindingsFile()}>
+              <ExternalLink className="size-3.5" />
+              {translate(
+                'auto.components.settings.KeybindingsFileActions.98f1a23e1c',
+                'Open with Default App'
+              )}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={() => void openKeybindingsInExternalEditor('code')}>
             <Code2 className="size-3.5" />
             {translate(

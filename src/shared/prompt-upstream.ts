@@ -8,6 +8,12 @@ const RUNNING_UNIT_TESTS = typeof process !== 'undefined' && process.env?.VITEST
 /** True in every real Prompt build: sign-in, relay, push, plugin catalogs and update feeds of Orca stay off. */
 export const PROMPT_BLOCK_UPSTREAM_SERVICES = !RUNNING_UNIT_TESTS
 
+/**
+ * Prompt 는 Orca 의 떠 있는 작업 창(오른쪽 아래 단추 · 떠 있는 파일 창)을 쓰지 않는다(2026-12-19 사용자 1A).
+ * 저장된 값이 true 여도 끄고, 켜는 길(Finder 로 문서 열기 · 단축키 파일 편집 · 활동 줄 열기)도 막는다.
+ */
+export const PROMPT_FLOATING_WORKSPACE_OFF = PROMPT_BLOCK_UPSTREAM_SERVICES
+
 export const PROMPT_REPO_SLUG = 'RUNNERS-IM/prompt'
 export const PROMPT_REPO_URL = `https://github.com/${PROMPT_REPO_SLUG}`
 export const PROMPT_ISSUES_URL = `${PROMPT_REPO_URL}/issues`

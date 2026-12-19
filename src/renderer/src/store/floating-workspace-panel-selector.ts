@@ -1,4 +1,5 @@
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../shared/constants'
+import { PROMPT_FLOATING_WORKSPACE_OFF } from '../../../shared/prompt-upstream'
 import type { TerminalTab } from '../../../shared/terminal-tab-types'
 import type { AppState } from './types'
 
@@ -31,7 +32,14 @@ let floatingVisibleTabCountCache: FloatingVisibleTabCountCache | null = null
 export function selectFloatingWorkspacePanelVisible(
   state: FloatingWorkspacePanelVisibilityState
 ): boolean {
-  return state.settings?.floatingTerminalEnabled === true && state.floatingWorkspacePanelOpen
+  return isFloatingWorkspaceEnabled(state.settings) && state.floatingWorkspacePanelOpen
+}
+
+/** Prompt 는 떠 있는 작업 창을 쓰지 않는다(2026-12-19 사용자 1A): 저장 값과 상관없이 꺼짐으로 본다. */
+export function isFloatingWorkspaceEnabled(
+  settings: Pick<NonNullable<AppState['settings']>, 'floatingTerminalEnabled'> | null | undefined
+): boolean {
+  return !PROMPT_FLOATING_WORKSPACE_OFF && settings?.floatingTerminalEnabled === true
 }
 
 export function selectFloatingVisibleTabCount(state: FloatingVisibleTabCountState): number {
