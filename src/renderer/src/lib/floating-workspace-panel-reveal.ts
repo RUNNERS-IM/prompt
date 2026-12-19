@@ -1,6 +1,7 @@
 import type { AppState } from '@/store/types'
 import { selectFloatingWorkspacePanelVisible } from '@/store/floating-workspace-panel-selector'
 import { TOGGLE_FLOATING_TERMINAL_EVENT } from './floating-terminal'
+import { PROMPT_FLOATING_WORKSPACE_OFF } from '../../../shared/prompt-upstream'
 
 function toggleFloatingWorkspacePanel(): void {
   window.dispatchEvent(new Event(TOGGLE_FLOATING_TERMINAL_EVENT))
@@ -13,7 +14,8 @@ export function revealFloatingWorkspacePanel(
   state: Pick<AppState, 'settings' | 'updateSettings' | 'floatingWorkspacePanelOpen'>
 ): void {
   // Why: host reveals can beat settings hydration; enabling then would overwrite a saved `false`.
-  if (!state.settings) {
+  // Prompt 는 떠 있는 작업 창을 쓰지 않는다(2026-12-19 사용자 1A): 켜지도 열지도 않는다.
+  if (!state.settings || PROMPT_FLOATING_WORKSPACE_OFF) {
     return
   }
   if (state.settings.floatingTerminalEnabled === true) {

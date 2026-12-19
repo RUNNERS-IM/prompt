@@ -197,8 +197,6 @@ const rpmElectronRuntimeDependencies = [
 ]
 
 // Mirror OS document extensions: CJS packager cannot import TS; keep startup/os-opened-documents.ts and NSIS hooks aligned.
-const MARKDOWN_FILE_EXTENSIONS = ['md', 'markdown', 'mdx']
-const TABULAR_FILE_EXTENSIONS = ['csv', 'tsv']
 
 // Config loads without unused Windows addons; beforePack enforces target natives. Only @vscode/windows-process-tree has os:win32; workspace links prove no binary exists.
 const windowsRuntimeResources = existsSync(
@@ -569,23 +567,7 @@ module.exports = {
     include: resolve(__dirname, 'nsis', 'orca-installer-hooks.nsh')
   },
   mac: {
-    // Alternate rank preserves Finder’s default; one entry per extension because app-builder globs the value as a string.
-    fileAssociations: [
-      ...MARKDOWN_FILE_EXTENSIONS.map((ext) => ({
-        ext,
-        name: 'Markdown Document',
-        description: 'Markdown Document',
-        role: 'Editor',
-        rank: 'Alternate'
-      })),
-      ...TABULAR_FILE_EXTENSIONS.map((ext) => ({
-        ext,
-        name: `${ext.toUpperCase()} Document`,
-        description: `${ext.toUpperCase()} Document`,
-        role: 'Editor',
-        rank: 'Alternate'
-      }))
-    ],
+    // Prompt 는 Finder 에서 문서를 여는 앱으로 등록하지 않는다: 연 문서가 떠 있는 작업 창을 켰다(2026-12-19 사용자 1A).
     icon: 'resources/build/icon.icns',
     entitlements: 'resources/build/entitlements.mac.plist',
     entitlementsInherit: 'resources/build/entitlements.mac.plist',

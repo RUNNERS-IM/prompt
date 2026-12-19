@@ -4,11 +4,17 @@ import { revealFloatingWorkspacePanel } from '@/lib/floating-workspace-panel-rev
 import { openDocumentInFloatingWorkspace } from '@/lib/open-document-in-floating-workspace'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '../../store'
+import { PROMPT_FLOATING_WORKSPACE_OFF } from '../../../../shared/prompt-upstream'
 
 /** Open OS shell document requests in the project-independent floating workspace. */
 async function openOsRequestedDocuments(documents: FileDocument[]): Promise<void> {
   // Validate preload payload shape before length/access; older or mismatched preloads may return non-arrays.
   if (!Array.isArray(documents) || documents.length === 0) {
+    return
+  }
+  // Prompt 는 떠 있는 작업 창을 쓰지 않는다(2026-12-19 사용자 1A). Finder 연결도 뺐으니 남은 요청은 기록만 한다.
+  if (PROMPT_FLOATING_WORKSPACE_OFF) {
+    console.info('Prompt ignores OS document open requests:', documents.length)
     return
   }
   const store = useAppStore.getState()

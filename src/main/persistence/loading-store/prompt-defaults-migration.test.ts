@@ -3,7 +3,8 @@ import type { PersistedState } from '../../../shared/persisted-state-types'
 import {
   PROMPT_DEFAULTS_VERSION,
   PROMPT_FORCED_DEFAULTS,
-  applyPromptDefaultsOnce
+  applyPromptDefaultsOnce,
+  forcePromptFloatingWorkspaceOff
 } from './prompt-defaults-migration'
 
 type Settings = PersistedState['settings']
@@ -60,6 +61,30 @@ describe('applyPromptDefaultsOnce', () => {
       promptDefaultsVersion: PROMPT_DEFAULTS_VERSION
     } as unknown as Settings
     expect(applyPromptDefaultsOnce(loaded, markNeedsSave)).toBe(loaded)
+    expect(markNeedsSave).not.toHaveBeenCalled()
+  })
+})
+
+describe('forcePromptFloatingWorkspaceOff', () => {
+  it('turns a saved floating workspace off on every launch and keeps other keys', () => {
+    const markNeedsSave = vi.fn()
+    const loaded = {
+      floatingTerminalEnabled: true,
+      showMobileButton: true,
+      promptDefaultsVersion: PROMPT_DEFAULTS_VERSION
+    } as unknown as Settings
+    const result = forcePromptFloatingWorkspaceOff(loaded, markNeedsSave, true)
+    expect(result.floatingTerminalEnabled).toBe(false)
+    expect(result.showMobileButton).toBe(true)
+    expect(markNeedsSave).toHaveBeenCalledOnce()
+  })
+
+  it('leaves settings untouched when already off or outside Prompt', () => {
+    const markNeedsSave = vi.fn()
+    const off = { floatingTerminalEnabled: false } as unknown as Settings
+    expect(forcePromptFloatingWorkspaceOff(off, markNeedsSave, true)).toBe(off)
+    const on = { floatingTerminalEnabled: true } as unknown as Settings
+    expect(forcePromptFloatingWorkspaceOff(on, markNeedsSave, false)).toBe(on)
     expect(markNeedsSave).not.toHaveBeenCalled()
   })
 })

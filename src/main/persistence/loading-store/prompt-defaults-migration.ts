@@ -1,4 +1,5 @@
 import type { PersistedState } from '../../../shared/persisted-state-types'
+import { PROMPT_FLOATING_WORKSPACE_OFF } from '../../../shared/prompt-upstream'
 
 /** Bump when PROMPT_FORCED_DEFAULTS changes so every Mac applies the new list once more. */
 export const PROMPT_DEFAULTS_VERSION = 5
@@ -48,4 +49,17 @@ export function applyPromptDefaultsOnce(
     promptDefaultsVersion: PROMPT_DEFAULTS_VERSION
   }
   return next
+}
+
+/** Prompt 는 떠 있는 작업 창을 쓰지 않는다(2026-12-19 사용자 1A): 이미 켜진 맥도 켤 때마다 끈다. 창 안 탭 자료는 그대로 둔다. */
+export function forcePromptFloatingWorkspaceOff(
+  settings: PersistedState['settings'],
+  markNeedsSave: () => void,
+  enabled: boolean = PROMPT_FLOATING_WORKSPACE_OFF
+): PersistedState['settings'] {
+  if (!enabled || settings.floatingTerminalEnabled !== true) {
+    return settings
+  }
+  markNeedsSave()
+  return { ...settings, floatingTerminalEnabled: false }
 }
