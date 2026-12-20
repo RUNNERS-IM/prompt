@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react'
+import { installPromptStaleDuplicateSessionCleanup } from '@/lib/prompt-stale-duplicate-session-tabs'
 import { createPortal } from 'react-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -65,6 +66,8 @@ function App(): React.JSX.Element {
   useGlobalKeybindings({ layout, floatingWorkspace })
   // App owns active-selection removal; the Space window only mirrors selection.
   useEffect(() => installActiveWorktreeRemovalSuccessor(), [])
+  // Prompt: 같은 대화를 새 탭이 이어받으면 터미널이 꺼진 옛 탭 · 남긴 줄을 치운다.
+  useEffect(() => installPromptStaleDuplicateSessionCleanup(), [])
 
   // Portaled sheets/dialogs live outside .app-layout and need root offsets to clear Windows/Linux controls.
   useEffect(() => {

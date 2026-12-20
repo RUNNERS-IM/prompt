@@ -12,6 +12,7 @@ import type { RuntimeClient, RuntimeRpcSuccess } from '../runtime-client'
 import { RuntimeClientError } from '../runtime/types'
 import { idBody, shortenHomePath, shortId } from './prompt-output'
 import { listDurableProjects, repoLessProjects } from './prompt-project-catalog'
+import { pickProjectDefaultWorktree } from './prompt-project-default-workspace'
 
 /** Shortest id prefix accepted, like a git short sha: shorter prefixes collide too easily. */
 export const MIN_SHORT_ID_LENGTH = 6
@@ -262,11 +263,26 @@ export async function resolvePromptWorkspaceSelector(
     project: shortenHomePath(worktree.path),
     otherIds: [worktree.id]
   }))
-  const match = matchSelector(value, candidates, 'workspace')
+  const match =
+    matchSelector(value, candidates, 'workspace') ??
+    (await projectDefaultWorkspaceCandidate(client, value, worktrees, candidates))
   if (!match) {
     return value
   }
   return match.id.startsWith('wt2:') ? `identity:${match.id}` : `id:${match.id}`
+}
+
+// 작업 공간 이름이 아니면 프로젝트 이름(예: 「푸딩」)으로 보고 그 기본 작업 공간을 쓴다(2026-12-20 m3).
+async function projectDefaultWorkspaceCandidate(
+  client: RuntimeClient,
+  value: string,
+  worktrees: RuntimeWorktreeListResult['worktrees'],
+  candidates: (SelectorCandidate & { otherIds: string[] })[]
+): Promise<SelectorCandidate | null> {
+  const repos = await listRepos(client).catch(() => [] as Repo[])
+  const project = matchSelector(value, projectCandidates(repos), 'project')
+  const chosen = project ? pickProjectDefaultWorktree(worktrees, project.id) : null
+  return chosen ? (candidates.find((c) => c.otherIds.includes(chosen.id)) ?? null) : null
 }
 
 export function terminalName(terminal: RuntimeTerminalSummary): string {

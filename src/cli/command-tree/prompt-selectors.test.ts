@@ -75,3 +75,51 @@ describe('resolvePromptWorkspaceSelector', () => {
     )
   })
 })
+
+describe('resolvePromptWorkspaceSelector with a project name', () => {
+  const worktree = (id: string, repoId: string, displayName: string, isMainWorktree: boolean) => ({
+    id,
+    repoId,
+    displayName,
+    path: `/Users/me/git/${displayName}`,
+    isMainWorktree,
+    isArchived: false
+  })
+  const clientWith = (worktrees: unknown[]) => ({
+    call: (method: string) =>
+      Promise.resolve(
+        method === 'repo.list'
+          ? {
+              result: {
+                repos: [{ id: 'repo-p', displayName: '푸딩', path: '/Users/me/git/pudding' }]
+              }
+            }
+          : { result: { worktrees } }
+      )
+  })
+
+  it('uses the main workspace of the named project', async () => {
+    const client = clientWith([
+      worktree('repo-p::/Users/me/git/main', 'repo-p', 'main', true),
+      worktree('repo-p::/Users/me/git/side', 'repo-p', 'side', false)
+    ])
+    await expect(resolvePromptWorkspaceSelector(client as never, '푸딩')).resolves.toBe(
+      'id:repo-p::/Users/me/git/main'
+    )
+  })
+
+  it('still prefers a workspace with that exact name', async () => {
+    const client = clientWith([
+      worktree('repo-p::/Users/me/git/main', 'repo-p', 'main', true),
+      worktree('repo-x::/Users/me/git/푸딩', 'repo-x', '푸딩', false)
+    ])
+    await expect(resolvePromptWorkspaceSelector(client as never, '푸딩')).resolves.toBe(
+      'id:repo-x::/Users/me/git/푸딩'
+    )
+  })
+
+  it('passes an unknown name through unchanged', async () => {
+    const client = clientWith([worktree('repo-p::/Users/me/git/main', 'repo-p', 'main', true)])
+    await expect(resolvePromptWorkspaceSelector(client as never, '센스')).resolves.toBe('센스')
+  })
+})
