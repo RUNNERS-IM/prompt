@@ -30,7 +30,9 @@ export function installCodexDetachedPaneRestartExecutor(): () => void {
         previousState.pendingPaneAccountRestarts
       ) ||
       // Why: a deferred Claude restart runs once its turn ends, which only a status change reports.
-      (state.agentStatusByPaneKey !== previousState.agentStatusByPaneKey &&
+      // A re-queue of a waiting Claude pane (restart --limited after reading its screen) also re-sweeps.
+      ((state.agentStatusByPaneKey !== previousState.agentStatusByPaneKey ||
+        state.pendingPaneAccountRestarts !== previousState.pendingPaneAccountRestarts) &&
         Object.values(state.pendingPaneAccountRestarts).includes('claude'))
     ) {
       scheduleClaimSweep()

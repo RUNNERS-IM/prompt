@@ -1,12 +1,13 @@
 import type { AppState } from '@/store'
 import { isClaudePaneMidTurn } from '@/lib/claude-session-account-move'
-import { isHeldAtUsageLimitPicker } from '@/lib/claude-usage-limit-sessions'
+import { isScreenStoppedForRestart } from '@/lib/claude-usage-limit-sessions'
 import { agentRetryableFailureKind } from '../../../../shared/agent-main-agent-verdict'
 import { makePaneKey } from '../../../../shared/stable-pane-id'
 
 /**
- * Why the limit: Claude waiting on its usage-limit choice, or whose turn the hook reported as stopped
- * at the limit, can still read as mid-turn, yet only a restart moves it on.
+ * Why the limit: Claude waiting on its usage-limit choice, ending its screen on the limit sentence, held at
+ * the account picker, or whose turn the hook reported as stopped at the limit, can still read as mid-turn,
+ * yet only a restart moves it on.
  */
 export function isClaudeRestartReady(
   state: AppState,
@@ -15,7 +16,7 @@ export function isClaudeRestartReady(
   ptyId: string
 ): boolean {
   const paneKey = makePaneKey(tabId, leafId)
-  if (!isClaudePaneMidTurn(state, paneKey) || isHeldAtUsageLimitPicker(ptyId)) {
+  if (!isClaudePaneMidTurn(state, paneKey) || isScreenStoppedForRestart(ptyId)) {
     return true
   }
   const row = state.agentStatusByPaneKey[paneKey]

@@ -17,6 +17,7 @@ import { restoreProvisionalPtySize } from './spawn-options-assembly'
 import { spawnWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
 import { parsePaneKey } from '../../../shared/stable-pane-id'
 import { releaseStoppedPaneBinding } from './pane/pane-owner-replacement'
+import { recordDurableCrashBreadcrumb } from '../../crash-reporting/durable-crash-breadcrumb'
 import {
   admitColdRestoreReattach,
   captureSavedResumeCleanup,
@@ -255,6 +256,14 @@ export async function runPtySpawn<State extends PtySpawnOperationState>(
       : fresh(ctx.paneSpawnOperation ?? { mustExist: false }))
   } catch (caught) {
     const error = adapter.onError?.(caught) ?? caught
+    if (adapter.replace) {
+      // 옛 터미널을 끈 뒤 새 터미널이 못 뜨면 칸이 빈다. 어느 단계에서 왜 실패했는지 남는 기록에 적는다(2026-12-20 m1-max-1).
+      recordDurableCrashBreadcrumb('pty_replacement_spawn_failed', {
+        replacedOwnerReleased:
+          ctx.replacedPaneOwner !== undefined && ctx.replacedPaneOwner !== null,
+        error: String(error instanceof Error ? error.message : error).slice(0, 300)
+      })
+    }
     adapter.releasePreparation?.()
     adapter.releaseHiddenMark?.()
     cancelRegistration(ctx)

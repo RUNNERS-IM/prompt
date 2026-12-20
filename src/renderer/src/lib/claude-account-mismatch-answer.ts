@@ -2,7 +2,10 @@ import { useAppStore } from '@/store'
 import { callRuntimeRpc } from '@/runtime/runtime-rpc-client'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/runtime-client-target'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/worktree-runtime-owner'
-import { claudeAccountMismatchPicker } from '../../../shared/claude-account-mismatch-screen'
+import {
+  claudeAccountCopyConfirm,
+  claudeAccountMismatchPicker
+} from '../../../shared/claude-account-mismatch-screen'
 import type { RuntimeTerminalRead } from '../../../shared/runtime-types'
 import { findActiveRuntimeTerminal } from './active-agent-note-target'
 import { ORCA_DESKTOP_TERMINAL_CLIENT } from './active-agent-note-send-delivery'
@@ -37,15 +40,16 @@ export async function chooseCopyInAccountMismatchPicker(
   if (!terminal) {
     return false
   }
-  const readPicker = async () => {
+  const readScreen = async () => {
     const { terminal: screen } = await callRuntimeRpc<{ terminal: RuntimeTerminalRead }>(
       runtimeTarget,
       'terminal.read',
       { terminal: terminal.handle, screen: true, limit: SCREEN_LINES },
       { timeoutMs: ACTIVE_AGENT_SEND_RPC_TIMEOUT_MS }
     )
-    return claudeAccountMismatchPicker(screen.tail)
+    return screen.tail
   }
+  const readPicker = async () => claudeAccountMismatchPicker(await readScreen())
   const send = (text: string | undefined, enter: boolean) =>
     callRuntimeRpc(
       runtimeTarget,
@@ -58,12 +62,21 @@ export async function chooseCopyInAccountMismatchPicker(
       },
       { timeoutMs: ACTIVE_AGENT_SEND_RPC_TIMEOUT_MS }
     )
-  const picker = await readPicker()
-  if (!picker || picker.copyTo.toLowerCase() !== copyTo.toLowerCase()) {
+  const sameAccount = (account: string) => account.toLowerCase() === copyTo.toLowerCase()
+  const step = (steps: number) => send(steps > 0 ? DOWN : UP, false)
+
+  // 앞서 「Copy to」를 고른 채 확인 창에서 멈춘 칸(resume 으로 연 칸 등)은 확인 창부터 답한다.
+  const firstScreen = await readScreen()
+  const waitingConfirm = claudeAccountCopyConfirm(firstScreen)
+  if (waitingConfirm) {
+    return sameAccount(waitingConfirm.copyTo) ? answerCopyConfirm(readScreen, step, send) : false
+  }
+  const picker = claudeAccountMismatchPicker(firstScreen)
+  if (!picker || !sameAccount(picker.copyTo)) {
     return false
   }
   for (let i = 0; i < Math.abs(picker.stepsToCopy); i++) {
-    await send(picker.stepsToCopy > 0 ? DOWN : UP, false)
+    await step(picker.stepsToCopy)
     await pause(KEY_GAP_MS)
   }
   // Enter 가 「Exit Claude Code」에 떨어지면 세션이 꺼진다. 커서가 「Copy to」 줄에 있을 때만 누른다.
@@ -71,6 +84,43 @@ export async function chooseCopyInAccountMismatchPicker(
     return false
   }
   await send(undefined, true)
-  await pause(1_500)
-  return (await readPicker()) === null
+  return answerCopyConfirm(readScreen, step, send)
+}
+
+// 확인 창은 잠깐 지나야 고를 수 있어 몇 번 다시 본다. 「Go Back」에 Enter 가 떨어지면 처음 창으로 돌아갈 뿐이다.
+const CONFIRM_TRIES = 8
+const CONFIRM_GAP_MS = 750
+
+/**
+ * 「Copy this session to …?」 확인 창이 뜨면 「Continue」로 옮겨 Enter 를 누른다.
+ * 두 창이 모두 사라졌으면 true. 확인 창 모양을 모르면(커서 표시 없음) 키를 보내지 않고 false.
+ */
+async function answerCopyConfirm(
+  readScreen: () => Promise<readonly string[]>,
+  step: (steps: number) => Promise<unknown>,
+  send: (text: string | undefined, enter: boolean) => Promise<unknown>
+): Promise<boolean> {
+  for (let attempt = 0; attempt < CONFIRM_TRIES; attempt++) {
+    await pause(CONFIRM_GAP_MS)
+    const lines = await readScreen()
+    const confirm = claudeAccountCopyConfirm(lines)
+    if (!confirm) {
+      const stillHeld =
+        claudeAccountMismatchPicker(lines) !== null ||
+        lines.some((line) => /Copy this session to/i.test(line))
+      if (!stillHeld) {
+        return true
+      }
+      continue
+    }
+    if (confirm.stepsToContinue !== 0) {
+      for (let i = 0; i < Math.abs(confirm.stepsToContinue); i++) {
+        await step(confirm.stepsToContinue)
+        await pause(KEY_GAP_MS)
+      }
+      continue
+    }
+    await send(undefined, true)
+  }
+  return false
 }

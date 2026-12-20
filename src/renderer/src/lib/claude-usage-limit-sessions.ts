@@ -6,6 +6,7 @@ import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/worktree-runtime-ow
 import { agentRetryableFailureKind } from '../../../shared/agent-main-agent-verdict'
 import { claudeUsageLimitScreen } from '../../../shared/claude-usage-limit-screen'
 import {
+  claudeAccountCopyConfirm,
   claudeAccountMismatchPicker,
   type ClaudeAccountMismatchPicker
 } from '../../../shared/claude-account-mismatch-screen'
@@ -30,6 +31,8 @@ const CONTINUE_POLL_MS = 2_000
 const heldAtLimitPicker = new Set<string>()
 /** 「This session belongs to another account」 창에 멈춘 세션. 이 창도 훅을 보내지 않고, 다시 열면 또 뜬다. */
 const heldAtAccountPicker = new Map<string, ClaudeAccountMismatchPicker>()
+/** 화면 아래가 한도 문장으로 끝난 세션. 훅이 한도를 못 알린 채 '일하는 중'으로 남아도 다시 시작을 막지 않는다. */
+const stoppedAtLimitSentence = new Set<string>()
 /** 다시 시작한 뒤 이어서 하라고 보낼 글, 옛 ptyId 별. */
 const continueAfterRestart = new Map<string, string>()
 
@@ -42,6 +45,19 @@ export function isStoppedAtUsageLimit(candidate: ClaudeSessionMoveCandidate): bo
 
 export function isHeldAtUsageLimitPicker(ptyId: string): boolean {
   return heldAtLimitPicker.has(ptyId)
+}
+
+/**
+ * 화면으로 본 멈춤(한도 고르기 창 · 한도 문장 · 계정 확인 창). 다시 시작 차례 판정이 이것을 본다.
+ * Why: `prompt session restart --limited` 가 이 화면을 보고 「restarting」이라 답한 칸이, 훅이 없어
+ * '일하는 중'으로 남는 바람에 실제로는 다시 켜지지 않고 옛 계정에 머물렀다(2026-12-20 m1-max-1).
+ */
+export function isScreenStoppedForRestart(ptyId: string): boolean {
+  return (
+    heldAtLimitPicker.has(ptyId) ||
+    stoppedAtLimitSentence.has(ptyId) ||
+    heldAtAccountPicker.has(ptyId)
+  )
 }
 
 /** 계정 확인 창에 멈춘 세션이면 그 창 내용(로그인한 계정 · 「Copy to」까지 칸 수). */
@@ -84,7 +100,11 @@ export async function findClaudeSessionsStoppedAtUsageLimit<T extends ClaudeSess
       return true
     }
     const lines = await readPaneScreen(candidate)
-    const accountPicker = lines ? claudeAccountMismatchPicker(lines) : null
+    // 「Copy to」를 고른 뒤 확인 창에서 멈춘 칸도 같은 계정 창으로 센다(답하는 쪽이 확인 창부터 답함).
+    const copyConfirm = lines ? claudeAccountCopyConfirm(lines) : null
+    const accountPicker =
+      (lines ? claudeAccountMismatchPicker(lines) : null) ??
+      (copyConfirm ? { copyTo: copyConfirm.copyTo, stepsToCopy: 0 } : null)
     if (accountPicker) {
       heldAtAccountPicker.set(candidate.ptyId, accountPicker)
       return true
@@ -94,6 +114,11 @@ export async function findClaudeSessionsStoppedAtUsageLimit<T extends ClaudeSess
     const seen = lines ? claudeUsageLimitScreen(lines) : null
     if (seen === 'picker') {
       heldAtLimitPicker.add(candidate.ptyId)
+    }
+    if (seen === 'stopped') {
+      stoppedAtLimitSentence.add(candidate.ptyId)
+    } else {
+      stoppedAtLimitSentence.delete(candidate.ptyId)
     }
     return seen !== null
   }
@@ -123,6 +148,7 @@ export function claudeContinueLine(): string {
 export function takeContinueAfterRestart(ptyId: string): string | null {
   heldAtLimitPicker.delete(ptyId)
   heldAtAccountPicker.delete(ptyId)
+  stoppedAtLimitSentence.delete(ptyId)
   const text = continueAfterRestart.get(ptyId) ?? null
   continueAfterRestart.delete(ptyId)
   return text
@@ -199,5 +225,6 @@ export async function sendContinueWhenReady(
 export function resetClaudeUsageLimitSessionsForTests(): void {
   heldAtLimitPicker.clear()
   heldAtAccountPicker.clear()
+  stoppedAtLimitSentence.clear()
   continueAfterRestart.clear()
 }

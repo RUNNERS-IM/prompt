@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { claudeAccountMismatchPicker } from './claude-account-mismatch-screen'
+import {
+  claudeAccountCopyConfirm,
+  claudeAccountMismatchPicker
+} from './claude-account-mismatch-screen'
 
 const PICKER = [
   '  결과는 _docs/검수 에 적었습니다.',
@@ -39,5 +42,38 @@ describe('claudeAccountMismatchPicker', () => {
 
   it('returns null for an ordinary prompt', () => {
     expect(claudeAccountMismatchPicker(['❯ ', '  ⏵⏵ auto mode on'])).toBeNull()
+  })
+})
+
+const CONFIRM = [
+  '  결과는 _docs/검수 에 적었습니다.',
+  '▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔',
+  '  Copy this session to support@runners.im?',
+  '  Continuing this conversation in a new account shares its history, including the files that Claude read, with that account.',
+  '  ❯ Go Back',
+  '    Continue'
+]
+
+describe('claudeAccountCopyConfirm', () => {
+  it('reads the target account and how far Continue is from the cursor', () => {
+    expect(claudeAccountCopyConfirm(CONFIRM)).toEqual({
+      copyTo: 'support@runners.im',
+      stepsToContinue: 1
+    })
+  })
+
+  it('is zero once the cursor sits on Continue, whatever the order', () => {
+    const swapped = [...CONFIRM.slice(0, 4), '  ❯ Continue', '    Go Back']
+    expect(claudeAccountCopyConfirm(swapped)?.stepsToContinue).toBe(0)
+  })
+
+  it('leaves an unknown layout alone when no cursor is drawn', () => {
+    const noCursor = [...CONFIRM.slice(0, 4), '  [ Go Back ]  [ Continue ]']
+    expect(claudeAccountCopyConfirm(noCursor)).toBeNull()
+  })
+
+  it('does not read the first picker as the confirm', () => {
+    expect(claudeAccountCopyConfirm(PICKER)).toBeNull()
+    expect(claudeAccountMismatchPicker(CONFIRM)).toBeNull()
   })
 })
