@@ -60,7 +60,11 @@ export async function fetchActiveClaudeRateLimits(
     )
   }
   try {
-    return await fetchClaudeOAuthUsage(credentials.token, options?.signal)
+    const usage = await fetchClaudeOAuthUsage(credentials.token, options?.signal)
+    // 2026-12-21 사용자 답 2A: 계정 줄에 그 로그인의 요금제(Pro · Max 20x)를 보인다.
+    return usage.status === 'ok' && credentials.planType
+      ? { ...usage, planType: credentials.planType }
+      : usage
   } catch (error) {
     const { failureKind } = classifyClaudeOAuthUsageError(error)
     if (failureKind === 'stale-token' && !canClaudeRenewLogin(credentials, error)) {

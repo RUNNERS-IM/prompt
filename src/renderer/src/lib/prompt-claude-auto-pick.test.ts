@@ -66,6 +66,54 @@ describe('runClaudeAutoPick', () => {
     expect(select).not.toHaveBeenCalled()
   })
 
+  // 2026-12-21 사용자 답 1A: 쉬게 둔 계정은 한도에 걸려 저절로 바꿀 때 고르지 않는다.
+  it('skips a paused account and takes the next one with room', async () => {
+    const select = vi.fn(async () => roster('c', account('a'), account('b'), account('c')))
+    const picked = await runClaudeAutoPick(
+      {
+        listAccounts: async () => roster('a', account('a'), account('b'), account('c')),
+        select,
+        readUsage: () => ({
+          active: limits(100, 6 * 24 * HOUR),
+          inactive: [
+            { accountId: 'b', rateLimits: limits(10, 2 * HOUR), updatedAt: NOW, isFetching: false },
+            { accountId: 'c', rateLimits: limits(10, 3 * HOUR), updatedAt: NOW, isFetching: false }
+          ]
+        }),
+        onSwitched: vi.fn(),
+        now: () => NOW
+      },
+      { pausedAccountIds: new Set(['b']) }
+    )
+
+    expect(picked).toEqual({ accountId: 'c', rescued: true })
+  })
+
+  it('stays put when the only account with room is paused', async () => {
+    const select = vi.fn()
+    const onAllFull = vi.fn()
+    const picked = await runClaudeAutoPick(
+      {
+        listAccounts: async () => roster('a', account('a'), account('b')),
+        select,
+        readUsage: () => ({
+          active: limits(100, 6 * 24 * HOUR),
+          inactive: [
+            { accountId: 'b', rateLimits: limits(10, 2 * HOUR), updatedAt: NOW, isFetching: false }
+          ]
+        }),
+        onSwitched: vi.fn(),
+        onAllFull,
+        now: () => NOW
+      },
+      { pausedAccountIds: new Set(['b']) }
+    )
+
+    expect(picked).toBeNull()
+    expect(select).not.toHaveBeenCalled()
+    expect(onAllFull).toHaveBeenCalled()
+  })
+
   describe('rescue when the current account is full', () => {
     const usage = (activeWeekly: number) => () => ({
       active: limits(activeWeekly, 6 * 24 * HOUR),

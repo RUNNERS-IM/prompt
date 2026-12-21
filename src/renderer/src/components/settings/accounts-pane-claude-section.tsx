@@ -22,6 +22,12 @@ import {
   ClaudeSignInLinkMenu,
   withCopiedClaudeLink
 } from './claude-sign-in-link-menu'
+import {
+  ClaudeAccountPauseButton,
+  ClaudeAccountPausedBadge,
+  ClaudeAccountPausedDim,
+  ClaudeAccountPlan
+} from './claude-account-row-pause-plan'
 import { addClaudeAccountOnHost } from '@/runtime/runtime-host-account-sign-in-client'
 import { HostAccountSignInPrompt } from './HostAccountSignInPrompt'
 import {
@@ -355,38 +361,48 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                       disabled={isBusy || account.needsSignIn}
                       className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:cursor-default"
                     >
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="truncate text-sm font-medium">{account.email}</span>
-                        <Badge
-                          variant="outline"
-                          className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
-                        >
-                          {getClaudeAccountRuntimeLabel(account, accountRuntime.label)}
-                        </Badge>
-                        {isActive ? (
+                      <ClaudeAccountPausedDim accountId={account.id}>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="truncate text-sm font-medium">{account.email}</span>
                           <Badge
                             variant="outline"
-                            className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/80"
+                            className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
                           >
-                            {translate(
-                              'auto.components.settings.AccountsPane.e74831fb6b',
-                              'Active'
-                            )}
+                            {getClaudeAccountRuntimeLabel(account, accountRuntime.label)}
                           </Badge>
-                        ) : null}
-                      </div>
-                      <span className="truncate text-[11px] text-muted-foreground">
-                        {account.needsSignIn
-                          ? translate(
+                          {isActive ? (
+                            <Badge
+                              variant="outline"
+                              className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/80"
+                            >
+                              {translate(
+                                'auto.components.settings.AccountsPane.e74831fb6b',
+                                'Active'
+                              )}
+                            </Badge>
+                          ) : null}
+                          <ClaudeAccountPausedBadge accountId={account.id} />
+                        </div>
+                        <span className="truncate text-[11px] text-muted-foreground">
+                          {account.needsSignIn ? (
+                            translate(
                               'accounts.claude.signInRequired',
                               'Sign in again to use this account'
                             )
-                          : account.organizationName
-                            ? `${account.organizationName} · ${formatAccountTimestamp(account.lastAuthenticatedAt)}`
-                            : formatAccountTimestamp(account.lastAuthenticatedAt)}
-                      </span>
+                          ) : (
+                            <>
+                              {account.organizationName ? `${account.organizationName} · ` : null}
+                              <ClaudeAccountPlan accountId={account.id} accounts={claudeAccounts} />
+                              {formatAccountTimestamp(account.lastAuthenticatedAt)}
+                            </>
+                          )}
+                        </span>
+                      </ClaudeAccountPausedDim>
                     </button>
                     <div className="flex shrink-0 items-center justify-end gap-1 max-md:w-full max-md:flex-wrap">
+                      {isRemoteAccountScope || accountRuntimeView.runtime !== 'host' ? null : (
+                        <ClaudeAccountPauseButton accountId={account.id} disabled={isBusy} />
+                      )}
                       <ButtonGroup>
                         <Button
                           variant="ghost"
