@@ -188,7 +188,11 @@ async function readLiveTerminals(): Promise<LiveTerminal[] | null> {
     }))
 }
 
-/** 앱이 떠 있는 동안 상태가 바뀔 때마다(2초 모아서) 옛 탭 · 줄을 치운다. Prompt 판에서만. */
+/**
+ * 앱이 떠 있는 동안 상태가 바뀔 때마다(2초 모아서) 같은 대화가 다른 탭에서 살아 있는 남긴 줄을 치운다. Prompt 판에서만.
+ * 꺼진 것으로 보이는 탭은 닫지 않고 기록(prompt_stale_duplicate_tab_seen)만 남긴다. 터미널이 살아 있는 탭을
+ * 꺼진 것으로 잘못 보아 닫은 일이 세 번 있었다(2026-12-21 m1-max-1).
+ */
 export function installPromptStaleDuplicateSessionCleanup(): () => void {
   // 탭을 닫는 일은 주 창 한 곳만 한다(창마다 돌면 같은 탭을 여러 번 닫으려 든다).
   if (!PROMPT_BLOCK_UPSTREAM_SERVICES || isPromptExtraWindow) {
@@ -198,6 +202,7 @@ export function installPromptStaleDuplicateSessionCleanup(): () => void {
   let running = false
   // 탭 → 처음 꺼진 것으로 본 시각. 다음 판정에서 살아 있으면 지운다.
   const deadSince = new Map<string, number>()
+  const reported = new Set<string>()
   const run = async (): Promise<void> => {
     timer = null
     if (running) {
@@ -233,13 +238,15 @@ export function installPromptStaleDuplicateSessionCleanup(): () => void {
         if (now - since < DEAD_FOR_MS) {
           continue
         }
-        deadSince.delete(tabId)
-        console.info('[prompt] closing stale duplicate session tab', tabId)
-        recordRendererCrashBreadcrumb('prompt_stale_duplicate_tab_closed', {
-          tabId,
-          deadForMs: now - since
-        })
-        useAppStore.getState().closeTab(tabId, { reason: 'cleanup', captureRecentlyClosed: false })
+        // 닫지 않고 기록만 한다(탭마다 한 번). 2026-12-21 m1-max-1 에서 resume 한 살아 있는 탭이 뜬 지 10초 만에
+        // 하나씩, 또 쉬게 두기 판정이 뒤집힌 뒤 여러 개가 한꺼번에 닫혀, 자동으로 탭을 닫는 일은 끔.
+        if (!reported.has(tabId)) {
+          reported.add(tabId)
+          recordRendererCrashBreadcrumb('prompt_stale_duplicate_tab_seen', {
+            tabId,
+            deadForMs: now - since
+          })
+        }
       }
     } catch (error) {
       console.warn('[prompt] stale duplicate session check failed', error)
