@@ -7,6 +7,7 @@ import { parseAgentStatusPaneIdentity } from '../../../shared/agent-status-workt
 import type { RuntimeTerminalListResult } from '../../../shared/runtime-types'
 import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../shared/prompt-upstream'
 import { isPromptExtraWindow } from './prompt-windows'
+import { recordRendererCrashBreadcrumb } from './crash-breadcrumb-recorder'
 
 /**
  * 같은 대화를 이어 쓰는 탭이 이미 살아 있는데, 터미널이 꺼진 옛 탭 · 남겨 둔 줄이 같은 대화를
@@ -23,10 +24,18 @@ export type StaleDuplicateSessions = {
 }
 
 /** Prompt 본체가 지금 붙잡고 있는 터미널(`prompt session list` 와 같은 출처). */
-export type LiveTerminal = { tabId: string; agentSessionId?: string }
+export type LiveTerminal = {
+  tabId: string
+  agentSessionId?: string
+  ptyId?: string | null
+  /** 탭이 잠깐 화면에서 빠진(주인 없는) 터미널이 마지막으로 있던 칸. */
+  recordedPaneKey?: string
+}
 
 type StaleDuplicateInput = {
   tabsByWorktree: Record<string, TerminalTab[] | undefined>
+  /** 탭마다 묶인 터미널 id. 목록의 탭 id 가 달라도 이 터미널이 살아 있으면 그 탭은 살아 있다. */
+  ptyIdsByTabId?: Record<string, readonly string[] | undefined>
   liveTerminals: readonly LiveTerminal[]
   agentStatusByPaneKey: Record<string, AgentStatusEntry>
   retainedAgentsByPaneKey: Record<string, RetainedAgentEntry>
@@ -44,7 +53,25 @@ export function findStaleDuplicateSessions(state: StaleDuplicateInput): StaleDup
   const liveTabsByConversation = new Map<string, Set<string>>()
   // 터미널이 꺼진 탭 → 그 탭이 들고 있는 대화들
   const conversationsByDeadTab = new Map<string, Set<string>>()
+  // 살아 있는 탭: 목록의 탭 id, 주인 없는 터미널이 마지막으로 있던 칸의 탭, 살아 있는 터미널 id 가 묶인 탭.
   const liveTabIds = new Set(state.liveTerminals.map((terminal) => terminal.tabId))
+  const livePtyIds = new Set(state.liveTerminals.flatMap((terminal) => terminal.ptyId ?? []))
+  for (const terminal of state.liveTerminals) {
+    const recordedTabId = terminal.recordedPaneKey
+      ? parseAgentStatusPaneIdentity(terminal.recordedPaneKey)?.tabId
+      : undefined
+    if (recordedTabId) {
+      liveTabIds.add(recordedTabId)
+    }
+  }
+  for (const tabs of Object.values(state.tabsByWorktree)) {
+    for (const tab of tabs ?? []) {
+      const bound = [tab.ptyId, ...(state.ptyIdsByTabId?.[tab.id] ?? [])]
+      if (bound.some((ptyId) => ptyId && livePtyIds.has(ptyId))) {
+        liveTabIds.add(tab.id)
+      }
+    }
+  }
   const markLive = (tabId: string, key: string): void => {
     const live = liveTabsByConversation.get(key) ?? new Set<string>()
     live.add(tabId)
@@ -127,6 +154,13 @@ export function findStaleDuplicateSessions(state: StaleDuplicateInput): StaleDup
 }
 
 const CHECK_DELAY_MS = 2_000
+/**
+ * 꺼졌다는 판정이 이만큼 이어진 탭만 닫는다. 쉬게 둔(park) 터미널은 잠깐 목록에서 꺼진 것처럼 보일 수 있다.
+ * Why: 2026-12-21 m1-max-1 에서 쉬게 두기 판정이 뒤집힌 직후, 대화 기록이 큰(1.2GB) 살아 있는 사주맵 탭이
+ * 한꺼번에 닫혔다(daemon.log operator_close · 앱 창). 한 번 본 판정만으로 닫지 않는다.
+ */
+const DEAD_FOR_MS = 120_000
+const RECHECK_MS = 30_000
 
 /** 본체의 터미널 목록. 다 못 셌거나(잘림 · 오류) 못 물으면 null — 그때는 아무것도 닫지 않는다. */
 async function readLiveTerminals(): Promise<LiveTerminal[] | null> {
@@ -146,7 +180,12 @@ async function readLiveTerminals(): Promise<LiveTerminal[] | null> {
   }
   return result.terminals
     .filter((terminal) => terminal.connected !== false)
-    .map((terminal) => ({ tabId: terminal.tabId, agentSessionId: terminal.agentSessionId }))
+    .map((terminal) => ({
+      tabId: terminal.tabId,
+      agentSessionId: terminal.agentSessionId,
+      ptyId: terminal.ptyId,
+      recordedPaneKey: terminal.recordedPaneKey
+    }))
 }
 
 /** 앱이 떠 있는 동안 상태가 바뀔 때마다(2초 모아서) 옛 탭 · 줄을 치운다. Prompt 판에서만. */
@@ -157,6 +196,8 @@ export function installPromptStaleDuplicateSessionCleanup(): () => void {
   }
   let timer: ReturnType<typeof setTimeout> | null = null
   let running = false
+  // 탭 → 처음 꺼진 것으로 본 시각. 다음 판정에서 살아 있으면 지운다.
+  const deadSince = new Map<string, number>()
   const run = async (): Promise<void> => {
     timer = null
     if (running) {
@@ -171,6 +212,7 @@ export function installPromptStaleDuplicateSessionCleanup(): () => void {
       const state = useAppStore.getState()
       const { tabIds, retainedPaneKeys } = findStaleDuplicateSessions({
         tabsByWorktree: state.tabsByWorktree ?? {},
+        ptyIdsByTabId: state.ptyIdsByTabId ?? {},
         liveTerminals,
         agentStatusByPaneKey: state.agentStatusByPaneKey ?? {},
         retainedAgentsByPaneKey: state.retainedAgentsByPaneKey ?? {},
@@ -179,8 +221,24 @@ export function installPromptStaleDuplicateSessionCleanup(): () => void {
       if (retainedPaneKeys.length > 0) {
         state.dismissRetainedAgents(retainedPaneKeys)
       }
+      const now = Date.now()
+      for (const tabId of deadSince.keys()) {
+        if (!tabIds.includes(tabId)) {
+          deadSince.delete(tabId)
+        }
+      }
       for (const tabId of tabIds) {
+        const since = deadSince.get(tabId) ?? now
+        deadSince.set(tabId, since)
+        if (now - since < DEAD_FOR_MS) {
+          continue
+        }
+        deadSince.delete(tabId)
         console.info('[prompt] closing stale duplicate session tab', tabId)
+        recordRendererCrashBreadcrumb('prompt_stale_duplicate_tab_closed', {
+          tabId,
+          deadForMs: now - since
+        })
         useAppStore.getState().closeTab(tabId, { reason: 'cleanup', captureRecentlyClosed: false })
       }
     } catch (error) {
@@ -203,8 +261,15 @@ export function installPromptStaleDuplicateSessionCleanup(): () => void {
     }
   })
   timer = setTimeout(() => void run(), CHECK_DELAY_MS)
+  // 상태가 안 바뀌어도 꺼진 판정이 이어지는지 다시 본다(닫기 전 기다리는 시간이 차도록).
+  const recheck = setInterval(() => {
+    if (deadSince.size > 0 && timer === null) {
+      timer = setTimeout(() => void run(), 0)
+    }
+  }, RECHECK_MS)
   return () => {
     unsubscribe()
+    clearInterval(recheck)
     if (timer !== null) {
       clearTimeout(timer)
     }
