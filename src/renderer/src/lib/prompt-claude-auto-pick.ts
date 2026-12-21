@@ -8,6 +8,7 @@ import {
   isClaudeLimitsFull,
   pickClaudeAccountBySoonestReset
 } from '../../../shared/claude-account-auto-pick'
+import { readClaudePausedAccountIds } from '../../../shared/claude-account-switch-settings'
 import { getProviderAccountActiveIdForView } from '@/components/settings/provider-account-visibility'
 import { localClaudePanes } from './claude-session-account-move'
 import { handleClaudeSessionRestartRequest } from './claude-session-restart-command'
@@ -53,6 +54,8 @@ export type ClaudeAutoPickDeps = {
 }
 
 export type ClaudeAutoPickOptions = {
+  /** Accounts the user paused: never switched to here, though the current one may stay paused. */
+  pausedAccountIds?: ReadonlySet<string>
   /** A session just stopped at its usage limit; the usage reading may not show 100% yet. */
   currentReportedFull?: boolean
   /**
@@ -82,7 +85,12 @@ export async function runClaudeAutoPick(
     return null
   }
   const candidates = before.accounts
-    .filter((account) => account.managedAuthRuntime !== 'wsl' && !account.needsSignIn)
+    .filter(
+      (account) =>
+        account.managedAuthRuntime !== 'wsl' &&
+        !account.needsSignIn &&
+        (account.id === current || !options.pausedAccountIds?.has(account.id))
+    )
     .map((account) => ({
       accountId: account.id,
       duplicateOf: account.duplicateOf,
@@ -199,6 +207,7 @@ export function startPromptClaudeAutoPick(): () => void {
           }
         },
         {
+          pausedAccountIds: readClaudePausedAccountIds(useAppStore.getState().settings),
           currentReportedFull: limitReported,
           reportedOnCurrent: (accounts, currentId) =>
             anyReportOnCurrent(reported, accounts, currentId)
