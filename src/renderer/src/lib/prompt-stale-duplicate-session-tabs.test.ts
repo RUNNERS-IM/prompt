@@ -16,6 +16,35 @@ const entry = (tabId: string, sessionId: string) =>
   }) as never
 
 describe('findStaleDuplicateSessions', () => {
+  // 2026-12-21 m1-max-1: 화면에서 잠깐 빠진 살아 있는 터미널이 다른 탭 id 로 목록에 나와, 원래 탭을 닫아 버렸다.
+  it('keeps a tab whose terminal is listed as an orphan last recorded in that tab', () => {
+    const result = findStaleDuplicateSessions({
+      tabsByWorktree: { w: [tab('home', 'conv-1'), tab('other')] },
+      liveTerminals: [
+        {
+          tabId: 'other',
+          agentSessionId: 'conv-1',
+          ptyId: 'pty-home',
+          recordedPaneKey: 'home:11111111-1111-4111-8111-111111111111'
+        }
+      ],
+      agentStatusByPaneKey: {},
+      retainedAgentsByPaneKey: {}
+    })
+    expect(result.tabIds).toEqual([])
+  })
+
+  it('keeps a tab whose bound terminal id is still live under another tab id', () => {
+    const result = findStaleDuplicateSessions({
+      tabsByWorktree: { w: [tab('home', 'conv-1'), tab('other')] },
+      ptyIdsByTabId: { home: ['pty-home'] },
+      liveTerminals: [{ tabId: 'other', agentSessionId: 'conv-1', ptyId: 'pty-home' }],
+      agentStatusByPaneKey: {},
+      retainedAgentsByPaneKey: {}
+    })
+    expect(result.tabIds).toEqual([])
+  })
+
   it('reads the live conversation from the runtime terminal list', () => {
     const result = findStaleDuplicateSessions({
       tabsByWorktree: { w: [tab('old', 'conv-1'), tab('new')] },
