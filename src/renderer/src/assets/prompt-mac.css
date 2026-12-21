@@ -235,8 +235,14 @@ html.prompt-mac-vibrancy [data-prompt-workspace-tab-row] .prompt-main-frame,
 html.prompt-mac-vibrancy [data-prompt-landing-row] .prompt-main-frame {
   margin-top: 0;
   border-top: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  /* 2026-12-21 사용자: 「우측엔 이상한 영역이 있는데 헤더에는 없네???」. 위만 창 끝에 붙고 오른쪽 · 아래는
+     8px 띄운 채 테두리가 남아, 머리줄 오른쪽 끝과 본문 오른쪽 끝이 어긋났다. 왼쪽 목록 쪽 선 하나만 두고
+     오른쪽 · 아래도 창 끝까지 채운다(아랍어 화면은 목록이 오른쪽이라 inline-end 로 적는다). */
+  margin-inline-end: 0;
+  margin-bottom: 0;
+  border-inline-end: 0;
+  border-bottom: 0;
+  border-radius: 0;
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] {
