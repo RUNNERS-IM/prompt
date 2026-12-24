@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { promptTabLabel } from './prompt-tab-label'
 
 describe('promptTabLabel', () => {
-  it('drops the brackets around a leading project name', () => {
-    expect(promptTabLabel('[PROMPT] 개발')).toBe('PROMPT 개발')
-    expect(promptTabLabel('[RUNNERS] m2-pro-1')).toBe('RUNNERS m2-pro-1')
+  it('drops a leading project tag and keeps the topic', () => {
+    expect(promptTabLabel('[PROMPT] 개발')).toBe('개발')
+    expect(promptTabLabel('[RUNNERS] m2-pro-1 (프로그램)')).toBe('m2-pro-1 (프로그램)')
   })
 
   it('drops a leading status glyph before the brackets', () => {
-    expect(promptTabLabel('✳ [PUDDING] 관리')).toBe('PUDDING 관리')
+    expect(promptTabLabel('✳ [PUDDING] 관리')).toBe('관리')
   })
 
   it('keeps titles without a leading bracket as they are', () => {

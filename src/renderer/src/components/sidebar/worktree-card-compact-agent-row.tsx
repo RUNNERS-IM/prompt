@@ -27,7 +27,7 @@ import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presenta
 import { promptSessionRowName, promptSessionRowText } from './prompt-session-row-name'
 import { PROMPT_SESSION_TIME_HOVER_CLASS } from './prompt-session-row-menu'
 import { promptChildRowWithoutRoleTail } from './prompt-child-row'
-import { promptSessionStatusLine } from './prompt-session-status-line'
+import { promptSessionAlertLine, promptSessionStatusLine } from './prompt-session-status-line'
 import { getCompactAgentTime } from './compact-agent-row-time'
 import { PromptHelperPill } from './prompt-helper-pill'
 import { PromptSessionStateIcon } from './PromptSessionStateIcon'
@@ -311,13 +311,14 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const promptStatus = usePromptLayout
     ? promptSessionStatusLine(agent, dotState, secondary, now)
     : ''
+  const promptAlertLine = promptSessionAlertLine(agent, dotState, promptStatus)
+  const promptNameTitle = promptStatus && !promptAlertLine ? `${promptName}\n${promptStatus}` : promptName
   const dimText = highlighted ? 'text-foreground/70' : 'text-muted-foreground/65'
   const helperPill = (
     <PromptHelperPill
       count={childAgentCount ?? 0}
       expanded={childAgentsExpanded}
       onToggle={onToggleChildAgents ?? (() => {})}
-      className={promptStatus ? 'mr-1 -ml-1' : undefined}
     />
   )
 
@@ -341,13 +342,13 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         ) : (
           <span
             className={cn('min-w-0 flex-1 truncate', leadClassName)}
-            title={sendTargetDisabledReason ? undefined : promptName}
+            title={sendTargetDisabledReason ? undefined : promptNameTitle}
             data-prompt-session-name=""
           >
             {promptName}
           </span>
         )}
-        {/* While renaming, the box takes the rest of the line; the status icon and second line stay. */}
+        {/* While renaming, the box takes the rest of the line; the status icon stays. */}
         {model && !rename && (
           <span
             className={cn('min-w-0 max-w-24 truncate font-mono text-[10px]', dimText)}
@@ -364,7 +365,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
             {trailingLabel}
           </span>
         ) : null}
-        {hasChildDisclosure && !rename && !promptStatus ? helperPill : null}
+        {hasChildDisclosure && !rename ? helperPill : null}
         {cacheTimer && !rename && (
           <CacheTimer startedAt={cacheTimer.startedAt} ttlMs={cacheTimer.ttlMs} />
         )}
@@ -373,18 +374,17 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       {usePromptLayout ? (
         <ClaudeSessionRowNotices tabId={agent.tab.id} paneKey={agent.paneKey} />
       ) : null}
-      {promptStatus ? (
+      {promptAlertLine ? (
         <div
           className={cn(
             'min-w-0 truncate pl-[17px] text-[10px] leading-4',
             // A session silent past the stale threshold may be stuck; set it apart from routine status.
             agent.state === 'unverifiable' ? 'text-status-warning-text' : dimText
           )}
-          title={sendTargetDisabledReason ? undefined : promptStatus}
+          title={sendTargetDisabledReason ? undefined : promptAlertLine}
           data-prompt-session-status=""
         >
-          {hasChildDisclosure && !rename ? helperPill : null}
-          {promptStatus}
+          {promptAlertLine}
         </div>
       ) : null}
     </>

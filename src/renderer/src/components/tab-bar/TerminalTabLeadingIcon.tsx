@@ -75,6 +75,30 @@ export function TerminalTabLeadingIcon({
 
   // Share activity mapping with recent-tab badges; idle states retain agent/shell identity.
   const dotState = terminalTabActivityToAgentDotState(activityStatus)
+  // Prompt: 탭 앞 아이콘은 에이전트 로고 하나, 일하는 중이면 로고가 돈다. 답을 기다림 · 실패처럼 사람이 봐야 하는
+  // 상태만 지금처럼 상태 표시를 같이 둔다(2026-12-24 사용자 답 「창 전체 새 설계」 2A).
+  if (
+    PROMPT_BLOCK_UPSTREAM_SERVICES &&
+    agent &&
+    dotState &&
+    dotState !== 'permission' &&
+    dotState !== 'failed'
+  ) {
+    const spinning = dotState === 'working' || dotState === 'monitoring'
+    return (
+      <span
+        data-testid="tab-agent-activity-indicator"
+        data-agent-activity-status={activityStatus}
+        className="mr-1 inline-flex shrink-0 items-center"
+      >
+        <TerminalTabAgentIdentityIcon
+          agent={agent}
+          isActive={isActive}
+          className={spinning ? 'animate-spin [animation-duration:2.4s]' : undefined}
+        />
+      </span>
+    )
+  }
   if (dotState) {
     return (
       <span
