@@ -2,6 +2,7 @@ import type { CommandSpec } from '../args'
 import { GLOBAL_FLAGS, LOCAL_COMMAND_FLAGS } from '../args'
 import { TERMINAL_SEND_COMMAND_SPEC } from './terminal-send'
 import { PROMPT_SESSION_DEDUPE_SPEC } from './prompt-session-dedupe'
+import { PROMPT_TERMINAL_PRUNE_SPEC } from './prompt-terminal-prune'
 
 // Commands that exist only in the `prompt` tree; their handlers live under the `prompt` key prefix.
 function promptSpec(spec: Omit<CommandSpec, 'handlerPath'>): CommandSpec {
@@ -279,6 +280,7 @@ export const PROMPT_NEW_COMMAND_SPECS: CommandSpec[] = [
     }
   ),
   PROMPT_SESSION_DEDUPE_SPEC,
+  PROMPT_TERMINAL_PRUNE_SPEC,
   sessionSpec(
     'restart',
     'Move Claude sessions onto the selected account and continue their work',

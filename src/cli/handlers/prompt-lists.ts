@@ -22,6 +22,7 @@ import {
   resolvePromptProjectSelector,
   terminalName
 } from '../command-tree/prompt-selectors'
+import { pruneTerminals } from './prompt-terminal-prune'
 
 type NamedRef = { id: string; name: string }
 
@@ -150,6 +151,7 @@ export const PROMPT_LIST_HANDLERS: Record<string, CommandHandler> = {
       formatWorkspaceItems
     )
   },
+  'prompt terminal prune': pruneTerminals,
   'prompt terminal list': async ({ flags, client, cwd, json }) => {
     const worktree = await getOptionalWorktreeSelector(flags, 'workspace', cwd, client)
     const [response, repos] = await Promise.all([
