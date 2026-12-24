@@ -10,6 +10,7 @@ import { WORKTREE_METHODS } from './worktree'
 import { REFERENCE_METHODS } from './reference'
 import { TERMINAL_METHODS } from './terminal'
 import { TERMINAL_ORPHAN_METHODS } from './terminal-orphan'
+import { PROMPT_TAB_CONVERSATION_METHODS } from './prompt-tab-conversations'
 import { BROWSER_CORE_METHODS } from './browser-core'
 import { BROWSER_IDENTITY_METHODS } from './browser-identity-rpc'
 import { BROWSER_EXTRA_METHODS } from './browser-extras'
@@ -99,6 +100,7 @@ export const ALL_RPC_METHODS = [
   ...CONNECTOR_METHODS,
   ...TERMINAL_METHODS,
   ...TERMINAL_ORPHAN_METHODS,
+  ...PROMPT_TAB_CONVERSATION_METHODS,
   ...BROWSER_CORE_METHODS,
   ...BROWSER_IDENTITY_METHODS,
   ...BROWSER_SCREENCAST_METHODS,

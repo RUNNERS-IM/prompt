@@ -5,6 +5,7 @@
 // 답을 쓰는 중 · 입력칸에 글이 있는 세션은 닫을 차례여도 닫지 않는다.
 
 import type { RuntimeTerminalClose, RuntimeTerminalRead } from '../../shared/runtime-types'
+import type { RuntimeTerminalSummary } from '../../shared/runtime-terminal-contracts'
 import type { HandlerContext } from '../dispatch'
 import { printResult } from '../format'
 import type { RuntimeClient } from '../runtime-client'
@@ -18,6 +19,7 @@ import {
   skippedHostLabel
 } from './prompt-session-hosts'
 import { listLocalSessions, type SessionItem } from './prompt-session-listing'
+import { dedupeStaleTabs } from './prompt-session-dedupe-tabs'
 
 /** 화면으로 본 세션 상태. busy = 답을 쓰는 중 · 뒤 작업, draft = 입력칸에 글. */
 export type DedupeScreenState = 'busy' | 'draft' | 'idle' | 'unknown'
@@ -132,13 +134,13 @@ async function readScreen(client: RuntimeClient, id: string): Promise<RuntimeTer
   }
 }
 
-async function readCandidates(client: RuntimeClient): Promise<DedupeCandidate[]> {
-  const [{ items }, terminals] = await Promise.all([
-    listLocalSessions(client, undefined),
-    listTerminals(client)
-  ])
+async function readCandidates(
+  client: RuntimeClient,
+  terminals: readonly RuntimeTerminalSummary[]
+): Promise<DedupeCandidate[]> {
+  const { items } = await listLocalSessions(client, undefined)
   const orphanedById = new Map(
-    terminals.result.terminals.map((terminal) => [terminal.handle, terminal.orphaned === true])
+    terminals.map((terminal) => [terminal.handle, terminal.orphaned === true])
   )
   const live = items.filter(
     (item): item is SessionItem & { resumeId: string } =>
@@ -167,9 +169,10 @@ async function readCandidates(client: RuntimeClient): Promise<DedupeCandidate[]>
 
 export async function dedupeLocal(client: RuntimeClient, dryRun: boolean): Promise<DedupeItem[]> {
   const caller = process.env.ORCA_TERMINAL_HANDLE
-  const { items } = planDedupe(await readCandidates(client), caller)
+  const terminals = (await listTerminals(client)).result.terminals
+  const { items } = planDedupe(await readCandidates(client, terminals), caller)
   if (dryRun) {
-    return items
+    return [...items, ...(await dedupeStaleTabs(client, terminals, true))]
   }
   const results: DedupeItem[] = []
   for (const item of items) {
@@ -193,7 +196,11 @@ export async function dedupeLocal(client: RuntimeClient, dryRun: boolean): Promi
       results.push({ ...item, outcome: 'held', reason: 'close-failed' })
     }
   }
-  return results
+  // 겹친 터미널을 닫은 뒤의 목록으로, 터미널 없이 남은 같은 대화 탭을 닫는다.
+  const after = results.some((item) => item.outcome === 'closed')
+    ? (await listTerminals(client)).result.terminals
+    : terminals
+  return [...results, ...(await dedupeStaleTabs(client, after, false))]
 }
 
 function outcomeLabel(item: DedupeItem): string {

@@ -43,6 +43,7 @@ import {
 } from '../orcad-peer-desktops-contract'
 import { OrcadTerminalCensusParamsSchema } from '../orcad-terminal-census'
 import { pluginConsentRequestSchema } from '../plugins/approval/plugin-consent-request'
+import { PromptTabConversationsParamsSchema } from '../prompt-tab-conversations'
 import {
   AccountsUnsubscribeParams,
   AddClaudeFromConfigDirParams,
@@ -1320,6 +1321,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.list': null,
   'projectHostSetup.setupExistingFolder': ProjectHostSetupExistingFolder,
   'projectHostSetup.update': ProjectHostSetupUpdate,
+  'prompt.tabs.conversations': PromptTabConversationsParamsSchema,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
   'repo.add': RepoPath,
