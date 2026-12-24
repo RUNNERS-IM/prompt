@@ -55,8 +55,51 @@ export function refreshClaudeRunningSessions(
   return inFlight
 }
 
+// Why short: a restore wave opens many panes within a second; one ps answers them all.
+const CONVERSATION_PROBE_REUSE_MS = 2_000
+let conversationProbe: {
+  at: number
+  sessions: Promise<readonly ClaudeRunningSessionEvidence[] | null>
+} | null = null
+
+/**
+ * Whether a Claude process on this Mac already runs this conversation, read from ps and the
+ * session files, not from tabs: a terminal its tab lost still counts. null when ps could not be read.
+ * Why: 2026-12-24 m3-pro-1 restored 19 tabs into new Claude processes while the old ones, cut off
+ * from their tabs, kept running the same conversations with their background work.
+ */
+export async function isClaudeConversationRunning(
+  sessionId: string,
+  configDirs: () => Promise<string[]> = defaultConfigDirs,
+  now = Date.now()
+): Promise<boolean | null> {
+  const id = sessionId.trim()
+  if (!id) {
+    return false
+  }
+  if (!conversationProbe || now - conversationProbe.at >= CONVERSATION_PROBE_REUSE_MS) {
+    conversationProbe = {
+      at: now,
+      sessions: (async () => {
+        try {
+          const snapshot = await probeClaudeRunningSessions(await configDirs())
+          if (snapshot) {
+            rememberClaudeRunningSessions(snapshot.sessions, now)
+          }
+          return snapshot?.sessions ?? null
+        } catch {
+          return null
+        }
+      })()
+    }
+  }
+  const sessions = await conversationProbe.sessions
+  return sessions ? sessions.some((session) => session.sessionId === id) : null
+}
+
 export function resetClaudeRunningSessionCacheForTests(): void {
   byPaneKey = new Map()
   refreshedAt = 0
   inFlight = null
+  conversationProbe = null
 }

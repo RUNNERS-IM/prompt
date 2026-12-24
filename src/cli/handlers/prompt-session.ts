@@ -17,6 +17,7 @@ import { terminalRow } from './prompt-lists'
 import { assertNoAttachWithoutHost, sendToHost } from './prompt-session-hosts'
 import { listAllHosts, listLocalSessions, type SessionItem } from './prompt-session-listing'
 import { compactSessions } from './prompt-session-compact'
+import { dedupeSessions } from './prompt-session-dedupe'
 import { acquireResumeLock } from './prompt-session-resume-lock'
 
 function formatSessionItems(result: { items: SessionItem[] }): string {
@@ -296,6 +297,7 @@ export const PROMPT_SESSION_HANDLERS: Record<string, CommandHandler> = {
   },
   'prompt session wait': onSessionTerminal('wait'),
   'prompt session compact': compactSessions,
+  'prompt session dedupe': dedupeSessions,
   'prompt session restart': async (ctx) => {
     const panes = await restartPanes(ctx)
     const continueText = getOptionalStringFlag(ctx.flags, 'continue')

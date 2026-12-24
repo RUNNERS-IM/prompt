@@ -15,12 +15,17 @@ import {
   classifyAgentResumeFailure,
   type AgentResumeFailureReason
 } from '../../../shared/agent-resume-failure-reason'
-import type { RuntimeTerminalRead } from '../../../shared/runtime-types'
-import { callRuntimeRpc } from '@/runtime/runtime-rpc-client'
-import { runtimeTargetForOwnerEnvironment } from '@/runtime/runtime-client-target'
-import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/worktree-runtime-owner'
-import { findActiveRuntimeTerminal } from './active-agent-note-target'
 import type { AgentAccountRestartStartup } from './agent-account-restart-startup'
+import {
+  claudeResumeFailureReasonLabel,
+  readFailedPaneScreen
+} from './claude-resume-failure-screen'
+import {
+  conversationLiveInOtherTerminal,
+  readLiveTerminalRows
+} from './agent-conversation-live-elsewhere'
+
+export { claudeResumeFailureReasonLabel }
 
 export type ClaudeResumeFailure = {
   tabId: string
@@ -36,8 +41,6 @@ const RUNNING_POLLS_TO_CONFIRM = 5
 // One empty read can span a process handoff.
 const SHELL_POLLS_TO_CONFIRM = 2
 const START_DEADLINE_MS = 45_000
-const SCREEN_LINES = 12
-const SCREEN_READ_TIMEOUT_MS = 3_000
 
 let failures: readonly ClaudeResumeFailure[] = []
 const listeners = new Set<() => void>()
@@ -152,73 +155,6 @@ function showsBareShell(inspection: RuntimeTerminalProcessInspection): boolean {
     : inspection.foregroundProcessEvidence?.verdict === 'live'
 }
 
-function worktreeIdOfTab(tabId: string): string | undefined {
-  for (const [worktreeId, tabs] of Object.entries(useAppStore.getState().tabsByWorktree)) {
-    if (tabs.some((tab) => tab.id === tabId)) {
-      return worktreeId
-    }
-  }
-  return undefined
-}
-
-/** 실패한 탭 화면의 끝 몇 줄. 읽지 못하면 null 이고, 그때 까닭은 에이전트가 떴었는지로만 정한다. */
-async function readFailedPaneScreen(
-  pane: Pick<ClaudeResumeFailure, 'tabId' | 'leafId'>
-): Promise<string[] | null> {
-  try {
-    const worktreeId = worktreeIdOfTab(pane.tabId)
-    if (!worktreeId) {
-      return null
-    }
-    const runtimeTarget = runtimeTargetForOwnerEnvironment(
-      runtimeEnvironmentIdOrLocalUnlessTwin(useAppStore.getState(), worktreeId)
-    )
-    const terminal = await findActiveRuntimeTerminal(
-      runtimeTarget,
-      worktreeId,
-      { tabId: pane.tabId, leafId: pane.leafId },
-      SCREEN_READ_TIMEOUT_MS
-    )
-    if (!terminal) {
-      return null
-    }
-    const { terminal: screen } = await callRuntimeRpc<{ terminal: RuntimeTerminalRead }>(
-      runtimeTarget,
-      'terminal.read',
-      { terminal: terminal.handle, screen: true, limit: SCREEN_LINES },
-      { timeoutMs: SCREEN_READ_TIMEOUT_MS }
-    )
-    return screen.tail
-  } catch {
-    return null
-  }
-}
-
-export function claudeResumeFailureReasonLabel(reason: AgentResumeFailureReason): string {
-  switch (reason) {
-    case 'launch-command-error':
-      return translate(
-        'prompt.sessionRow.resumeFailedReason.launchCommandError',
-        'Launch command failed'
-      )
-    case 'conversation-missing':
-      return translate(
-        'prompt.sessionRow.resumeFailedReason.conversationMissing',
-        'Conversation not found'
-      )
-    case 'agent-exited':
-      return translate(
-        'prompt.sessionRow.resumeFailedReason.agentExited',
-        'Quit right after starting'
-      )
-    case 'did-not-start':
-      return translate(
-        'prompt.sessionRow.resumeFailedReason.didNotStart',
-        "Didn't start within 45 seconds"
-      )
-  }
-}
-
 function tabTitle(tabId: string): string | undefined {
   for (const tabs of Object.values(useAppStore.getState().tabsByWorktree)) {
     const tab = tabs.find((candidate) => candidate.id === tabId)
@@ -290,6 +226,23 @@ export function watchClaudeResumeStart(
     })
 }
 
+type ResumePane = Pick<ClaudeResumeFailure, 'tabId' | 'leafId' | 'ptyId' | 'startup'>
+
+/** 저절로 다시 열기 직전: 같은 대화가 다른 터미널에서 살아 있으면 열지 않고 기록만 남긴다. */
+async function autoReopenAllowed(pane: ResumePane, startedAt: number): Promise<boolean> {
+  const live = conversationLiveInOtherTerminal(
+    await readLiveTerminalRows(),
+    pane.startup.launchAgent,
+    pane.startup.resumeProviderSession?.id,
+    pane.ptyId
+  )
+  if (live === true) {
+    recordResumeDiagnostic('skipped-live-elsewhere', startedAt, pane.startup.launchAgent)
+    return false
+  }
+  return true
+}
+
 /**
  * 재부팅 뒤 명령 없이 맨 셸로 복원된 탭인데 마지막 저장 때 Claude 대화가 붙어 있었으면,
  * 45초 뒤에도 셸에 머물러 있을 때 그 대화를 한 번 저절로 다시 연다.
@@ -300,9 +253,12 @@ export function watchBareShellClaudeRestore(
 ): void {
   const key = `${pane.tabId}:${pane.leafId}`
   const startedAt = Date.now()
-  void readResumeOutcome(pane).then((outcome) => {
+  void readResumeOutcome(pane).then(async (outcome) => {
     // 셸에 머문 경우만 다시 연다. 사용자가 직접 Claude 나 다른 프로그램을 켰으면 손대지 않는다.
     if (outcome.kind !== 'failed' || boundPtyId(pane) !== pane.ptyId) {
+      return
+    }
+    if (!(await autoReopenAllowed(pane, startedAt)) || boundPtyId(pane) !== pane.ptyId) {
       return
     }
     recordResumeDiagnostic('bare-shell-auto-retry', startedAt, pane.startup.launchAgent)
@@ -341,11 +297,15 @@ function scheduleAutoRetry(
 ): void {
   const delay = AUTO_RETRY_BASE_DELAY_MS + pendingAutoRetries * AUTO_RETRY_STAGGER_MS
   pendingAutoRetries += 1
-  const timer = setTimeout(() => {
+  const startedAt = Date.now()
+  const timer = setTimeout(async () => {
     autoRetryTimers.delete(timer)
     pendingAutoRetries -= 1
     // 그사이 사용자가 탭을 닫았거나 다른 것을 켰으면 손대지 않는다.
     if (boundPtyId(pane) !== pane.ptyId) {
+      return
+    }
+    if (!(await autoReopenAllowed(pane, startedAt)) || boundPtyId(pane) !== pane.ptyId) {
       return
     }
     autoRetried.add(key)

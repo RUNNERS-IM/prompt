@@ -14,7 +14,9 @@ export const AGENT_RESUME_DIAGNOSTIC_STAGES = [
   // 저절로 다시 연 대화도 뜨지 않아 「다시 시도」 줄을 띄웠다.
   'auto-retry-failed',
   // 그 밖의 다시 열기가 셸로 돌아왔다.
-  'resume-failed'
+  'resume-failed',
+  // 같은 대화를 다른 터미널이 이미 돌리고 있어 저절로 다시 열지 않았다.
+  'skipped-live-elsewhere'
 ] as const
 
 export type AgentResumeDiagnosticStage = (typeof AGENT_RESUME_DIAGNOSTIC_STAGES)[number]
