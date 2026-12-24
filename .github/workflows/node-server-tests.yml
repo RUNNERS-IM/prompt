@@ -361,7 +361,9 @@ jobs:
           - os: macos-15-intel
             arch: x64
     runs-on: [self-hosted, macOS, ARM64, m2-ultra-sun-1]
-    timeout-minutes: 45
+    # Why: the shared Mac Studio also runs other repos' builds; under load install alone took 20 minutes and both
+    # lanes were cut at 45 minutes (run 51612788459) while their tests were still passing.
+    timeout-minutes: 90
     env:
       ORCA_BACKGROUND_LAUNCH: '1'
     steps:
@@ -673,8 +675,8 @@ jobs:
       contents: read
       actions: read
     runs-on: ${{ inputs.fast_runners && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
-    # A cancelled GitHub Mac lane is followed by its Mac Studio rerun.
-    timeout-minutes: 90
+    # A cancelled GitHub Mac lane is followed by its Mac Studio reruns, which run one after the other (up to 90 minutes each).
+    timeout-minutes: 240
     outputs:
       ready: ${{ steps.assembled.outputs.ready }}
     steps:
@@ -687,7 +689,7 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const deadline = Date.now() + 80 * 60_000
+            const deadline = Date.now() + 230 * 60_000
             const macStudioLanes = ['macos-15', 'macos-15-intel']
             const expected = {
               persistence: 6,
