@@ -4,6 +4,7 @@ import { formatAgentTypeLabel } from '@/lib/agent-status'
 import { agentRowToolInput, formatAgentToolPreview } from '@/lib/agent-row-tool-preview'
 import { translate } from '@/i18n/i18n'
 import { agentStatusEvidenceObservedAt } from '../../../../shared/agent-status-freshness'
+import { promptSessionIconKind } from './PromptSessionStateIcon'
 
 /** What the tool is doing, in plain words ("Running a command"), keyed by the tool name reported by the agent. */
 function toolActivityLabel(toolName: string): string {
@@ -121,4 +122,18 @@ export function promptSessionStatusLine(
     return agentStateLabel('working')
   }
   return secondary === agentLabel ? '' : secondary
+}
+
+/**
+ * Prompt 목록은 한 줄이다(2026-12-24 사용자 답 「창 전체 새 설계」 3A). 사람이 봐야 하는 상태(답을 기다림 · 실패 ·
+ * 소식 없음)만 둘째 줄로 남기고, 「명령 실행 중 · …」 같은 하는 일 글은 이름 설명으로만 보인다.
+ */
+export function promptSessionAlertLine(
+  agent: DashboardAgentRowData,
+  dotState: AgentDotState,
+  statusLine: string
+): string {
+  const kind = promptSessionIconKind(dotState)
+  const alert = agent.state === 'unverifiable' || kind === 'attention' || kind === 'failed'
+  return alert ? statusLine : ''
 }

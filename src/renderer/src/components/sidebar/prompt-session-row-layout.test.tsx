@@ -88,14 +88,16 @@ function renderRow(
 }
 
 describe('Prompt session row layout', () => {
-  it('puts the session name on line one and the plain-words activity on line two', () => {
+  it('keeps a working row on one line and puts the plain-words activity in the name tooltip', () => {
     const container = renderRow(
       makeAgent({ toolName: 'Bash', toolInput: 'cd ~/git/runners/prompt' })
     )
     const name = container.querySelector('[data-prompt-session-name]')
-    const status = container.querySelector('[data-prompt-session-status]')
     expect(name?.textContent).toBe('[PROMPT] 개선')
-    expect(status?.textContent).toBe('Running a command · cd ~/git/runners/prompt')
+    expect(container.querySelector('[data-prompt-session-status]')).toBeNull()
+    expect(name?.getAttribute('title')).toBe(
+      '[PROMPT] 개선\nRunning a command · cd ~/git/runners/prompt'
+    )
     expect(container.textContent).not.toContain(' - ')
     expect(container.textContent).not.toContain('Bash:')
   })
