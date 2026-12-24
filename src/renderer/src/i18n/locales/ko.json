@@ -585,7 +585,7 @@
     "quitApp": "Prompt 종료",
     "openAtLogin": "로그인할 때 열기",
     "autoCheckUpdates": "업데이트 자동 확인",
-    "restartApp": "Prompt 재시작"
+    "restartApp": "Prompt 다시 시작"
   },
   "worktreeJumpPalette": {
     "matchLabel": {
