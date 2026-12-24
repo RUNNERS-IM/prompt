@@ -106,6 +106,20 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     }
   }
 
+  private lastDroppedLiveUsageRecheckAt = 0
+
+  /** At most once per MIN_REFETCH_MS so idle-session snapshots cannot hammer the endpoint. */
+  private recheckClaudeAfterDroppedLiveUsage(now: number): void {
+    if (now - this.lastDroppedLiveUsageRecheckAt < MIN_REFETCH_MS) {
+      return
+    }
+    this.lastDroppedLiveUsageRecheckAt = now
+    this.requestClaudeUsageRecheck()
+  }
+
+  /** Overridden by the fetch queue; automated, so Claude's Retry-After still applies. */
+  protected requestClaudeUsageRecheck(): void {}
+
   ingestLiveClaudeRateLimits(event: ClaudeStatusLineRateLimits): void {
     // Wait for a selected-account snapshot rather than guessing live-post attribution.
     const snapshot = this.lastClaudeAuthSnapshot
@@ -139,6 +153,11 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     const incomingWeekly = mapClaudeUsageWindow(event.sevenDay ?? undefined, 10080)
     const freshSession = keepIfNewer(incomingSession, previous?.session)
     const freshWeekly = keepIfNewer(incomingWeekly, previous?.weekly)
+    // Prompt: a lower value in the same window may be a real limit reset, not an idle session's old
+    // snapshot (2026-12-24 m2-pro-3: 99% stayed after the limit was reset). Ask the usage endpoint.
+    if ((incomingSession && !freshSession) || (incomingWeekly && !freshWeekly)) {
+      this.recheckClaudeAfterDroppedLiveUsage(now)
+    }
     if (!freshSession && !freshWeekly) {
       return
     }

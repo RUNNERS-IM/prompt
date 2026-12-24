@@ -122,6 +122,10 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
     }
   }
 
+  protected override requestClaudeUsageRecheck(): void {
+    void this.fetchClaudeOnly()
+  }
+
   protected async fetchClaudeOnly(options?: { force?: boolean }): Promise<void> {
     if (this.isFetching) {
       if (options?.force) {

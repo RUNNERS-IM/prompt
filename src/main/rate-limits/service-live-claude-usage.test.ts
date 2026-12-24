@@ -716,6 +716,49 @@ describe('RateLimitService', () => {
     }
   })
 
+  it('rechecks the usage endpoint when a live post is lower in the same window, at most every 5 minutes', async () => {
+    vi.useFakeTimers()
+    try {
+      const weeklyReset = Date.now() + 80 * 60 * 60 * 1000
+      const weekly = (usedPercent: number) => ({
+        usedPercent,
+        windowMinutes: 10080,
+        resetsAt: weeklyReset,
+        resetDescription: null
+      })
+      vi.mocked(fetchClaudeRateLimits).mockResolvedValue({
+        ...okProvider('claude', 10),
+        weekly: weekly(99)
+      })
+      mockFreshBackgroundProviderFetches()
+      const service = new RateLimitService()
+      await service.refresh()
+      const calls = vi.mocked(fetchClaudeRateLimits).mock.calls.length
+      // The limit was reset: the endpoint now reports 3% while the window end stays the same.
+      vi.mocked(fetchClaudeRateLimits).mockResolvedValue({
+        ...okProvider('claude', 10),
+        weekly: weekly(3)
+      })
+      const post = (used: number) =>
+        service.ingestLiveClaudeRateLimits({
+          configDir: null,
+          fiveHour: null,
+          sevenDay: { used_percentage: used, resets_at: Math.floor(weeklyReset / 1000) }
+        })
+      await vi.advanceTimersByTimeAsync(60 * 1000)
+      post(3)
+      await flushMicrotasks()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(vi.mocked(fetchClaudeRateLimits).mock.calls.length).toBe(calls + 1)
+      expect(service.getState().claude?.weekly?.usedPercent).toBe(3)
+      post(2)
+      await flushMicrotasks()
+      expect(vi.mocked(fetchClaudeRateLimits).mock.calls.length).toBe(calls + 1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('keeps the newer weekly value when an idle session re-posts an older one for the same window', async () => {
     vi.useFakeTimers()
     try {
