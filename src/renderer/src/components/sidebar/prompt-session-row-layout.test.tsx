@@ -88,6 +88,14 @@ function renderRow(
 }
 
 describe('Prompt session row layout', () => {
+  it('shows the program logo and model on a Claude row too', () => {
+    const agent = makeAgent({ state: 'working' })
+    ;(agent.entry as { model?: string }).model = 'Opus 5.5 (1M context)'
+    const container = renderRow(agent)
+    expect(container.textContent).toContain('Opus 5.5 (1M context)')
+    expect(container.querySelector('[title="Claude"]')).not.toBeNull()
+  })
+
   it('keeps a working row on one line and puts the plain-words activity in the name tooltip', () => {
     const container = renderRow(
       makeAgent({ toolName: 'Bash', toolInput: 'cd ~/git/runners/prompt' })
@@ -102,10 +110,10 @@ describe('Prompt session row layout', () => {
     expect(container.textContent).not.toContain('Bash:')
   })
 
-  it('drops the Claude mark and draws the line icon instead of the old dot', () => {
+  it('keeps the Claude mark and draws the line icon instead of the old dot', () => {
     const container = renderRow(makeAgent({}))
     expect(container.querySelector('[data-prompt-session-icon="working"]')).not.toBeNull()
-    expect(container.querySelector('[title="Claude"]')).toBeNull()
+    expect(container.querySelector('[title="Claude"]')).not.toBeNull()
     const other = renderRow(makeAgent({ agentType: 'codex' }))
     expect(other.querySelector('[title="Codex"]')).not.toBeNull()
   })

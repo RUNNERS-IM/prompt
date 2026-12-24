@@ -32,7 +32,6 @@ import { getCompactAgentTime } from './compact-agent-row-time'
 import { PromptHelperPill } from './prompt-helper-pill'
 import { PromptSessionStateIcon } from './PromptSessionStateIcon'
 import { PromptSessionRowRename, usePromptSessionRowRename } from './prompt-session-row-rename'
-import { usePromptVisibleModelLabel } from '@/components/prompt-session-card/prompt-default-model'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -163,8 +162,8 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     getCompactAgentLineOrder(agent, dotState, primary, secondary)
   )
   const rowTitle = `${leadingText}${trailingText ? ` - ${trailingText}` : ''}`
-  // Prompt: the label only shows when the session runs a model other than the default.
-  const model = usePromptVisibleModelLabel(agent.entry.model)
+  // Prompt: every row names its model, Claude's default included (2026-12-24 사용자: 「모델들 싹다 체크해줘」).
+  const model = agent.entry.model?.trim() ?? ''
   const shortTime = getCompactAgentTime(agent, now)
   const cacheTimer = usePromptCacheCountdownForPane(agent.paneKey, cacheTimerActive)
 
@@ -331,8 +330,8 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           title={sendTargetDisabledReason ? null : undefined}
           animationKey={agent.paneKey}
         />
-        {/* Prompt: every row is Claude by default, so only other agents get an identity mark. */}
-        {!hideIcon && agent.agentType !== 'claude' && (
+        {/* Prompt: every row shows its program's logo, Claude too (2026-12-24 사용자: 「클로드 코드는 로고가 안나와」). */}
+        {!hideIcon && (
           <span className="inline-flex shrink-0" title={formatAgentTypeLabel(agent.agentType)}>
             <AgentTypeIcon agentType={agent.agentType} size={13} />
           </span>
