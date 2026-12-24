@@ -47,6 +47,7 @@ import { installWindowsIsolatedSpawner } from './startup/windows-isolated-spawne
 import { dropE2eSpawnLogOutsideE2e } from './startup/e2e-spawn-log-env'
 import { scheduleLegacyUserDataRemoval } from './startup/prompt-legacy-user-data-removal'
 import { preparePromptTestShots, startPromptTestShots } from './startup/prompt-test-shots'
+import { startPromptSessionSweep } from './startup/prompt-session-sweep'
 
 // Before anything spawns, so no daemon, PTY or agent inherits it outside e2e.
 dropE2eSpawnLogOutsideE2e()
@@ -181,6 +182,9 @@ if (preflightReady) {
       })
       scheduleLegacyUserDataRemoval(app.getPath('userData'))
       void startPromptTestShots()
+      if (!state.isServeMode && !isOrcadSidecarLaunch()) {
+        startPromptSessionSweep()
+      }
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error)
       const message =
