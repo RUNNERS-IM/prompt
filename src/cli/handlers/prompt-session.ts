@@ -18,6 +18,7 @@ import { assertNoAttachWithoutHost, sendToHost } from './prompt-session-hosts'
 import { listAllHosts, listLocalSessions, type SessionItem } from './prompt-session-listing'
 import { compactSessions } from './prompt-session-compact'
 import { dedupeSessions } from './prompt-session-dedupe'
+import { printSessionList, resumeIntoSleepingTab } from './prompt-session-saved-tabs'
 import { acquireResumeLock } from './prompt-session-resume-lock'
 
 function formatSessionItems(result: { items: SessionItem[] }): string {
@@ -169,23 +170,18 @@ export const PROMPT_SESSION_HANDLERS: Record<string, CommandHandler> = {
       await listAllHosts(ctx)
       return
     }
-    const { flags, client, cwd, json } = ctx
+    const { flags, client, cwd } = ctx
     const projectFlag = getOptionalStringFlag(flags, 'project')
     const project = projectFlag ? await resolvePromptProjectSelector(client, projectFlag) : null
     const worktree = await getOptionalWorktreeSelector(flags, 'workspace', cwd, client)
     const { response, items: sessions } = await listLocalSessions(client, worktree)
     const projectId = project?.startsWith('id:') ? project.slice(3) : null
     const items = sessions.filter((item) => !projectFlag || item.project?.id === projectId)
-    printResult(
-      {
-        ...response,
-        result: {
-          items,
-          totalCount: items.length,
-          truncated: response.result.truncated
-        }
-      },
-      json,
+    await printSessionList(
+      ctx,
+      response,
+      items,
+      Boolean(projectFlag || worktree),
       formatSessionItems
     )
   },
@@ -199,9 +195,8 @@ export const PROMPT_SESSION_HANDLERS: Record<string, CommandHandler> = {
     }
     const agent = getOptionalStringFlag(ctx.flags, 'agent') ?? 'claude'
     const command = resumeCommand(agent, resumeId)
-    const live = (await listTerminals(ctx.client)).result.terminals.find(
-      (terminal) => terminal.agentSessionId === resumeId
-    )
+    const terminals = (await listTerminals(ctx.client)).result.terminals
+    const live = terminals.find((terminal) => terminal.agentSessionId === resumeId)
     if (live) {
       // Two terminals writing one conversation would interleave its transcript.
       throw new RuntimeClientError(
@@ -212,6 +207,10 @@ export const PROMPT_SESSION_HANDLERS: Record<string, CommandHandler> = {
           nextSteps: [`Use \`prompt session read ${shortId(live.handle)}\`.`]
         }
       )
+    }
+    // 이 대화를 든 잠든 탭이 있으면 새 탭을 만들지 않고 그 탭을 깨운다(2026-12-23 m3 탭 두 벌).
+    if (await resumeIntoSleepingTab(ctx, terminals, resumeId)) {
+      return
     }
     // 같은 때 온 두 resume 이 둘 다 위 검사를 지나치지 않게, 대화 번호로 잠근다.
     const target =
