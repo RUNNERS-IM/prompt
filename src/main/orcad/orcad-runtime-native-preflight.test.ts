@@ -5,7 +5,11 @@ import type {
   WatcherProcessHooks
 } from '../ipc/filesystem/watcher-process/parcel-watcher-process-subscription'
 import { PtySpawnHealthTimeoutError } from '../daemon/pty-subprocess/spawn-preflight'
-import { preflightOrcadNativeRuntime } from './orcad-runtime-native-preflight'
+import {
+  preflightOrcadNativeRuntime,
+  WATCHER_READINESS_REWRITE_MS,
+  WATCHER_READINESS_TIMEOUT_MS
+} from './orcad-runtime-native-preflight'
 import { WindowsProcessTableTimeoutError } from '../windows/windows-process-table-timeout-error'
 
 const fixture = vi.hoisted(() => ({
@@ -158,6 +162,24 @@ describe('bundled native readiness', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it('writes the ready file again when the first event is lost', async () => {
+    fixture.subscribe.mockImplementation(
+      async (directory: string, callback: WatcherProcessCallback) => {
+        fixture.write
+          .mockImplementationOnce(async () => undefined)
+          .mockImplementation(async () =>
+            callback(null, [{ path: join(directory, 'ready'), type: 'update' }])
+          )
+        return { unsubscribe: fixture.unsubscribe }
+      }
+    )
+    const readiness = preflightOrcadNativeRuntime()
+    await vi.advanceTimersByTimeAsync(WATCHER_READINESS_REWRITE_MS)
+    await readiness
+    expect(fixture.write).toHaveBeenCalledTimes(2)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('cancels a subscribe blocked on capacity by the same readiness deadline', async () => {
     fixture.subscribe.mockImplementation(
       (
@@ -174,7 +196,7 @@ describe('bundled native readiness', () => {
     )
     const readiness = preflightOrcadNativeRuntime()
     const rejected = expect(readiness).rejects.toThrow('readiness timed out')
-    await vi.advanceTimersByTimeAsync(5_000)
+    await vi.advanceTimersByTimeAsync(WATCHER_READINESS_TIMEOUT_MS)
     await rejected
     expect(fixture.dispose).toHaveBeenCalledOnce()
     expect(fixture.remove).toHaveBeenCalledOnce()

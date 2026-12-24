@@ -19,6 +19,11 @@ import { WindowsProcessTableTimeoutError } from '../windows/windows-process-tabl
 
 // Antivirus and cold arm64 conpty startup can exceed the steady-state budget.
 const WINDOWS_FIRST_PTY_PROBE_TIMEOUT_MS = 15_000
+// Why: a busy macOS build host can drop the event for a file written right as an FSEvents stream
+// starts, or deliver it late. The Prompt release build failed here three times on 2026-12-24 with no
+// watcher change since the last good release, so the probe writes again until delivered.
+export const WATCHER_READINESS_TIMEOUT_MS = 15_000
+export const WATCHER_READINESS_REWRITE_MS = 1_000
 
 export async function preflightOrcadNativeRuntime(
   options: { nativeFeatures?: boolean } = {}
@@ -39,6 +44,7 @@ export async function preflightOrcadNativeRuntime(
   const cancellation = new AbortController()
   let subscription: { unsubscribe(): Promise<void> } | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
+  let rewrite: ReturnType<typeof setInterval> | undefined
   try {
     let resolveDelivery: () => void = () => {}
     let rejectDelivery: (error: unknown) => void = () => {}
@@ -52,7 +58,7 @@ export async function preflightOrcadNativeRuntime(
       const error = new Error('Bundled file watcher readiness timed out')
       cancellation.abort(error)
       rejectDelivery(error)
-    }, 5_000)
+    }, WATCHER_READINESS_TIMEOUT_MS)
     subscription = await supervisor.subscribe(
       directory,
       (error, events) => {
@@ -63,12 +69,21 @@ export async function preflightOrcadNativeRuntime(
         }
       },
       process.platform === 'win32' ? { backend: 'windows' } : {},
-      { signal: cancellation.signal, subscribeTimeoutMs: 5_000, onTerminalError: rejectDelivery }
+      {
+        signal: cancellation.signal,
+        subscribeTimeoutMs: WATCHER_READINESS_TIMEOUT_MS,
+        onTerminalError: rejectDelivery
+      }
     )
-    await writeFile(join(directory, 'ready'), '')
+    const ready = join(directory, 'ready')
+    await writeFile(ready, '')
+    rewrite = setInterval(() => {
+      writeFile(ready, String(Date.now())).catch(rejectDelivery)
+    }, WATCHER_READINESS_REWRITE_MS)
     await delivered
   } finally {
     clearTimeout(timer)
+    clearInterval(rewrite)
     try {
       await subscription?.unsubscribe()
     } finally {
