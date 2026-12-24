@@ -23383,7 +23383,9 @@
       "start": "नया शुरू करें",
       "resume": "फिर से शुरू करें",
       "showAll": "सभी दिखाएँ…",
-      "launchFailed": "इन विकल्पों के साथ Claude शुरू नहीं हो सका।"
+      "launchFailed": "इन विकल्पों के साथ Claude शुरू नहीं हो सका।",
+      "launchFailedCodex": "इन विकल्पों से Codex शुरू नहीं हो सका।",
+      "program": "प्रोग्राम"
     },
     "sessionMove": {
       "waiting": "यह सत्र काम कर रहा है। पूरा होने पर यह “{{name}}” में चला जाएगा।",
@@ -23464,6 +23466,8 @@
         "shellArgsGroup": "Shell शुरू करने के आर्ग्युमेंट"
       },
       "group": {
+        "basics": "मूल",
+        "optional": "वैकल्पिक",
         "more": "अधिक",
         "claude": "Claude और खाते",
         "tools": "टर्मिनल और टूल",
@@ -23478,6 +23482,10 @@
       "about": {
         "title": "जानकारी",
         "description": "संस्करण, RUNNERS ऐप और ओपन सोर्स सूचनाएँ।"
+      },
+      "claudeDetail": {
+        "title": "Claude विवरण",
+        "description": "शुरू करने का कमांड, स्थिति हुक, टैब शीर्षक और उपयोग विश्लेषण।"
       },
       "account": {
         "title": "खाता",

@@ -23,6 +23,7 @@ import { matchesSettingsSearch, type SettingsSearchEntry } from './settings-sear
 import { SearchableSetting } from './SearchableSetting'
 import { SettingsSubsectionHeader, SettingsSwitchRow } from './SettingsFormControls'
 import { translate } from '@/i18n/i18n'
+import { usePromptSettingsPart } from '@/lib/prompt-settings-parts'
 import { DefaultWindowsProjectRuntimeSetting } from './DefaultWindowsProjectRuntimeSetting'
 import { defaultScopeHost } from '@/lib/default-creation-host'
 import { PromptGeneralAppSettingsSection } from './PromptGeneralAppSettingsSection'
@@ -99,6 +100,7 @@ export function GeneralPane({
   wslDistros = EMPTY_WSL_DISTROS,
   wslCapabilitiesLoading
 }: GeneralPaneProps): React.JSX.Element {
+  const promptPart = usePromptSettingsPart()
   const searchQuery = useAppStore((s) => s.settingsSearchQuery)
   const sourceDefaultsSupportedRuntimeEnvironmentId = useAppStore(
     (s) => s.worktreeVisibilitySourceDefaultsSupportedRuntimeEnvironmentId
@@ -121,7 +123,11 @@ export function GeneralPane({
     ? getGeneralProjectRuntimeSearchEntries()
     : []
 
+  // Prompt 설정 정리 1B: 「기본」 쪽은 앱 · 업데이트, 탐색 · 작업 공간 · CLI 는 고급 쪽 아래에 붙는다.
+  const showMust = promptPart !== 'optional'
+  const showOptional = promptPart !== 'must'
   const visibleSections = [
+    showMust &&
     PROMPT_BLOCK_UPSTREAM_SERVICES &&
     matchesSettingsSearch(searchQuery, getPromptGeneralAppSearchEntries()) ? (
       <PromptGeneralAppSettingsSection
@@ -130,7 +136,7 @@ export function GeneralPane({
         updateSettings={updateSettings}
       />
     ) : null,
-    matchesSettingsSearch(searchQuery, generalNavigationSearchEntries) ? (
+    showOptional && matchesSettingsSearch(searchQuery, generalNavigationSearchEntries) ? (
       <section key="navigation" className="space-y-4">
         <SettingsSubsectionHeader
           title={translate('auto.components.settings.GeneralPane.d58fccfd84', 'Navigation')}
@@ -225,7 +231,7 @@ export function GeneralPane({
         </SearchableSetting>
       </section>
     ) : null,
-    matchesSettingsSearch(searchQuery, getGeneralWorkspaceSearchEntries()) ? (
+    showOptional && matchesSettingsSearch(searchQuery, getGeneralWorkspaceSearchEntries()) ? (
       <GeneralWorkspaceSettingsSection
         key="workspace"
         settings={settings}
@@ -271,7 +277,7 @@ export function GeneralPane({
         onRequestFontSuggestions={onRequestFontSuggestions}
       />
     ) : null,
-    matchesSettingsSearch(searchQuery, getGeneralCliSearchEntries()) ? (
+    showOptional && matchesSettingsSearch(searchQuery, getGeneralCliSearchEntries()) ? (
       <CliSection
         key="cli"
         currentPlatform={getDesktopPlatformFromUserAgent(navigator.userAgent)}
@@ -281,7 +287,7 @@ export function GeneralPane({
         wslCapabilitiesLoading={wslCapabilitiesLoading}
       />
     ) : null,
-    matchesSettingsSearch(searchQuery, getGeneralUpdateSearchEntries()) ? (
+    showMust && matchesSettingsSearch(searchQuery, getGeneralUpdateSearchEntries()) ? (
       <GeneralUpdateSettingsSection key="updates" />
     ) : null
     // Render Support separately so its placeholder/divider can collapse without leaving a dangling separator.
@@ -292,6 +298,7 @@ export function GeneralPane({
       <SettingsSectionStack sections={visibleSections} spacing="section" />
       {/* Prompt: no "Star on GitHub" row in an in-house app. */}
       {!PROMPT_BLOCK_UPSTREAM_SERVICES &&
+      showMust &&
       matchesSettingsSearch(searchQuery, getGeneralSupportSearchEntries()) ? (
         <GeneralSupportSection
           hasPrecedingSections={visibleSections.some((section) => section !== null)}

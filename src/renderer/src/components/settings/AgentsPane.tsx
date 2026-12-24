@@ -35,6 +35,7 @@ import {
 } from './AgentPermissionsSetting'
 import type { SettingsHostScope } from './settings-host-scope'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
+import { PromptSettingsRow } from '@/lib/prompt-settings-parts'
 import { translate } from '@/i18n/i18n'
 
 export {
@@ -103,21 +104,27 @@ export function AgentsPane({
           wslDistros={wslDistros}
           wslCapabilitiesLoading={wslCapabilitiesLoading}
         />
-        <AgentStatusHooksSetting settings={settings} updateSettings={updateSettings} />
-        <SettingsSwitchRow
-          label={getClaudeSubagentNavigationTitle()}
-          description={getClaudeSubagentNavigationDescription()}
-          checked={settings.claudeSubagentNavigationEnabled !== false}
-          onChange={() =>
-            updateSettings({
-              claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled === false
-            })
-          }
-          ariaLabel={getClaudeSubagentNavigationTitle()}
-        />
+        <PromptSettingsRow part="optional">
+          <AgentStatusHooksSetting settings={settings} updateSettings={updateSettings} />
+        </PromptSettingsRow>
+        <PromptSettingsRow part="optional">
+          <SettingsSwitchRow
+            label={getClaudeSubagentNavigationTitle()}
+            description={getClaudeSubagentNavigationDescription()}
+            checked={settings.claudeSubagentNavigationEnabled !== false}
+            onChange={() =>
+              updateSettings({
+                claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled === false
+              })
+            }
+            ariaLabel={getClaudeSubagentNavigationTitle()}
+          />
+        </PromptSettingsRow>
         {!isPairedWebClientWindow() ? (
           <>
-            <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
+            <PromptSettingsRow part="optional">
+              <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
+            </PromptSettingsRow>
             {!PROMPT_SIMPLE_SETTINGS ? (
               <CodexTerminalServerIsolationSetting
                 settings={settings}
@@ -126,19 +133,23 @@ export function AgentsPane({
             ) : null}
           </>
         ) : null}
-        <AgentGeneratedTabTitlesSetting settings={settings} updateSettings={updateSettings} />
+        <PromptSettingsRow part="optional">
+          <AgentGeneratedTabTitlesSetting settings={settings} updateSettings={updateSettings} />
+        </PromptSettingsRow>
         {!isPairedWebClientWindow() ? (
-          <AgentAwakeSetting settings={settings} updateSettings={updateSettings} />
+          <PromptSettingsRow part="must">
+            <AgentAwakeSetting settings={settings} updateSettings={updateSettings} />
+          </PromptSettingsRow>
         ) : null}
-        <PromptDefaultModelSetting settings={settings} updateSettings={updateSettings} />
+        <PromptSettingsRow part="must">
+          <PromptDefaultModelSetting settings={settings} updateSettings={updateSettings} />
+        </PromptSettingsRow>
         {!PROMPT_SIMPLE_SETTINGS ? (
           <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
         ) : null}
       </section>
       {/* 캐시 타이머는 제목이 있는 묶음이라 Prompt 에서는 칸 안에 넣지 않고 따로 둔다. */}
-      {PROMPT_SIMPLE_SETTINGS ? (
-        <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
-      ) : null}
+      {/* 캐시 타이머는 Prompt 에서 지웠다(2026-12-24 설정 정리 2B). */}
     </div>
   )
 }

@@ -20,7 +20,31 @@ import { CLAUDE_SESSION_OPTION_CATALOG } from '../../../../shared/agent-session-
 export const PROMPT_CLAUDE_START_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
 export type PromptClaudeStartEffort = (typeof PROMPT_CLAUDE_START_EFFORTS)[number]
 
+/** The programs the box can start (decision 2026-12-24 1B: one box, Claude or Codex on top). */
+export const PROMPT_START_AGENTS = ['claude', 'codex'] as const
+export type PromptStartAgent = (typeof PROMPT_START_AGENTS)[number]
+
+/**
+ * Codex models the box lists, as `~/.codex/models_cache.json` lists them for our accounts on
+ * 2026-12-24 (visibility "list"). Null in the box launches without `-m`, so `~/.codex/config.toml`
+ * decides (every Mac: gpt-6.2-sol, medium). An id Codex no longer knows is refused by Codex itself.
+ */
+export const PROMPT_CODEX_START_MODELS: readonly { id: string; label: string }[] = [
+  { id: 'gpt-6.3-astra', label: 'GPT-6.3-Astra' },
+  { id: 'gpt-6.2-astra', label: 'GPT-6.2-Astra' },
+  { id: 'gpt-6.2-sol', label: 'GPT-6.2-Sol' },
+  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra' },
+  { id: 'gpt-6.1-sol', label: 'GPT-6.1-Sol' },
+  { id: 'gpt-6-luna', label: 'GPT-6-Luna' }
+]
+
 export type PromptClaudeStartChoices = {
+  /** Which program Start opens. Not remembered: every box opens on Claude. */
+  agent: PromptStartAgent
+  /** A Codex model id from PROMPT_CODEX_START_MODELS; null leaves it to config.toml. */
+  codexModel: string | null
+  /** Codex `model_reasoning_effort`; null leaves it to config.toml. */
+  codexEffort: PromptClaudeStartEffort | null
   /** A Claude catalog model id; null launches without `--model`. */
   model: string | null
   effort: PromptClaudeStartEffort | null
@@ -104,6 +128,13 @@ export function promptClaudeSwitchValue(
 
 const RESUME_SESSION_ID = /^[A-Za-z0-9_-]+$/
 
+export type PromptStartLaunch = {
+  /** Absent means Claude. */
+  agent?: PromptStartAgent
+  sessionOptions?: Record<string, string>
+  agentArgs?: string
+}
+
 /**
  * The launchAgentInNewTab inputs for these picks. `agentArgs` stays undefined unless a switch or
  * a resume needs raw tokens, so a plain start takes exactly the app's usual path; when present
@@ -114,8 +145,25 @@ export function buildPromptClaudeStartLaunch(args: {
   context: PromptClaudeStartContext
   settings: AgentLaunchProfileSettings | null | undefined
   resumeSessionId?: string | null
-}): { sessionOptions?: Record<string, string>; agentArgs?: string } {
+}): PromptStartLaunch {
   const { choices, context } = args
+  if (choices.agent === 'codex') {
+    // Codex takes the model and effort as session options (-m, -c model_reasoning_effort); the
+    // Claude switches and the Claude resume list do not apply to it.
+    const sessionOptions: Record<string, string> = {}
+    if (
+      choices.codexModel &&
+      PROMPT_CODEX_START_MODELS.some((model) => model.id === choices.codexModel)
+    ) {
+      sessionOptions.model = choices.codexModel
+    }
+    if (choices.codexEffort && PROMPT_CLAUDE_START_EFFORTS.includes(choices.codexEffort)) {
+      sessionOptions.effort = choices.codexEffort
+    }
+    return Object.keys(sessionOptions).length > 0
+      ? { agent: 'codex', sessionOptions }
+      : { agent: 'codex' }
+  }
   const sessionOptions: Record<string, string> = {}
   const switchArgs: string[] = []
   if (choices.model && PROMPT_CLAUDE_START_MODELS.some((model) => model.id === choices.model)) {
@@ -179,5 +227,12 @@ export function parsePromptClaudeStartChoices(value: unknown): PromptClaudeStart
       switches[entry.id] = rawSwitches[entry.id] as boolean
     }
   }
-  return { model, effort, switches }
+  const codexModel =
+    typeof record.codexModel === 'string' &&
+    PROMPT_CODEX_START_MODELS.some((entry) => entry.id === record.codexModel)
+      ? record.codexModel
+      : null
+  const codexEffort =
+    PROMPT_CLAUDE_START_EFFORTS.find((level) => level === record.codexEffort) ?? null
+  return { agent: 'claude', codexModel, codexEffort, model, effort, switches }
 }

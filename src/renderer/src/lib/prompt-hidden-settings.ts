@@ -1,4 +1,4 @@
-import { Bot, CircleUserRound, Info } from 'lucide-react'
+import { Bot, CircleUserRound, Info, SlidersHorizontal } from 'lucide-react'
 import type { SettingsNavSection } from '@/lib/settings-navigation-types'
 import { translate } from '@/i18n/i18n'
 import { getRendererAppPlatform } from '@/lib/renderer-app-platform'
@@ -39,20 +39,26 @@ export const PROMPT_SIMPLE_SETTINGS = PROMPT_BLOCK_UPSTREAM_SERVICES
 
 // 개편 때 더 숨기는 칸: 온보딩(다른 칸과 겹침), 입력 및 편집(맥에서 안 쓰는 가운데 클릭 붙여넣기 하나뿐),
 // Linear(작업 칸이 숨어 있음).
+// 실험 기능 칸은 2026-12-24 설정 정리 2B 로 지웠다(값은 그대로 남아 동작한다).
 const PROMPT_SIMPLE_HIDDEN_SECTION_IDS: ReadonlySet<string> = new Set([
   'setup-guide',
   'input',
-  'linear'
+  'linear',
+  'experimental'
 ])
 
 // 합친 칸: 왼쪽 목록에서 빠지고, 고른 칸(값) 페이지 아래에 이 순서로 이어 붙는다.
+// 「…-more」 칸은 같은 화면의 선택 줄만 그린 두 번째 판이다(prompt-settings-parts.tsx, 설정 정리 1B):
+// 알림 · 일반의 선택 줄은 고급 쪽, 모양의 선택 줄(글꼴 · 테마 가져오기)은 터미널 쪽 아래에 붙는다.
 const PROMPT_ABSORBED_SETTINGS_SECTIONS: ReadonlyMap<string, string> = new Map([
   ['agents', 'accounts'],
-  ['stats', 'accounts'],
+  ['stats', 'prompt-claude-detail'],
   ['integrations', 'git'],
+  ['prompt-appearance-more', 'terminal'],
   ['session-history', 'advanced'],
   ['developer-permissions', 'advanced'],
-  ['experimental', 'advanced']
+  ['prompt-notifications-more', 'advanced'],
+  ['prompt-general-more', 'advanced']
 ])
 const PROMPT_ABSORBED_ORDER: readonly string[] = [...PROMPT_ABSORBED_SETTINGS_SECTIONS.keys()]
 
@@ -146,10 +152,10 @@ export function promptSettingsSectionCopy(
 }
 
 // 묶음 이름: Claude 와 계정 · 터미널과 도구 · 앱 (runners-wiki 2026-11-19 사용자 위주 화면 개선 5B).
+// 2026-12-24 설정 정리 1B: 「기본」(필수 줄만) · 「선택」 두 묶음.
 const PROMPT_SETTINGS_GROUP_TITLES: Readonly<Record<string, readonly [string, string]>> = {
-  setup: ['prompt.settings.group.claude', 'Claude & Accounts'],
-  workflows: ['prompt.settings.group.tools', 'Terminal & Tools'],
-  interface: ['prompt.settings.group.app', 'App']
+  setup: ['prompt.settings.group.basics', 'Basics'],
+  workflows: ['prompt.settings.group.optional', 'Optional']
 }
 
 export function promptSettingsGroupTitle(groupId: string, upstreamTitle: string): string {
@@ -160,12 +166,28 @@ export function promptSettingsGroupTitle(groupId: string, upstreamTitle: string)
 // 묶음마다 이 순서로 둔다. 목록에 없는 칸은 「앱」 묶음 끝에 붙는다.
 const PROMPT_ABOUT_SETTINGS_SECTION_ID = 'prompt-about'
 const PROMPT_ACCOUNT_SETTINGS_SECTION_ID = 'prompt-account'
+const PROMPT_CLAUDE_DETAIL_SETTINGS_SECTION_ID = 'prompt-claude-detail'
 const PROMPT_SETTINGS_GROUP_SECTION_IDS: readonly (readonly [string, readonly string[]])[] = [
-  ['setup', ['accounts', PROMPT_ACCOUNT_SETTINGS_SECTION_ID, 'notifications']],
-  ['workflows', ['terminal', 'shortcuts', 'quick-commands', 'git', 'browser', 'ssh']],
-  ['interface', ['appearance', 'general', 'advanced', PROMPT_ABOUT_SETTINGS_SECTION_ID]]
+  [
+    'setup',
+    ['accounts', PROMPT_ACCOUNT_SETTINGS_SECTION_ID, 'notifications', 'appearance', 'general']
+  ],
+  [
+    'workflows',
+    [
+      PROMPT_CLAUDE_DETAIL_SETTINGS_SECTION_ID,
+      'terminal',
+      'shortcuts',
+      'quick-commands',
+      'git',
+      'browser',
+      'ssh',
+      'advanced',
+      PROMPT_ABOUT_SETTINGS_SECTION_ID
+    ]
+  ]
 ]
-const PROMPT_FALLBACK_SETTINGS_GROUP = 'interface'
+const PROMPT_FALLBACK_SETTINGS_GROUP = 'workflows'
 
 /** The pane Settings opens on when nothing asked for a specific one. */
 export const DEFAULT_SETTINGS_SECTION_ID = PROMPT_BLOCK_UPSTREAM_SERVICES ? 'accounts' : 'general'
@@ -184,6 +206,28 @@ function promptAboutSettingsSection(): SettingsNavSection {
     icon: Info,
     searchEntries: [{ title, description, keywords: ['version', 'about', 'license', 'RUNNERS'] }],
     group: 'setup'
+  }
+}
+/** Settings › Claude details: the optional Claude rows (the Claude page keeps only the must ones). */
+function promptClaudeDetailSettingsSection(): SettingsNavSection {
+  const title = translate('prompt.settings.claudeDetail.title', 'Claude Details')
+  const description = translate(
+    'prompt.settings.claudeDetail.description',
+    'Launch command, status hooks, tab titles, and usage analytics.'
+  )
+  return {
+    id: PROMPT_CLAUDE_DETAIL_SETTINGS_SECTION_ID,
+    title,
+    description,
+    icon: SlidersHorizontal,
+    searchEntries: [
+      {
+        title,
+        description,
+        keywords: ['Claude', 'command', 'arguments', 'environment', 'hooks', 'tab title', 'usage']
+      }
+    ],
+    group: 'workflows'
   }
 }
 /** Settings › Account: the RUNNERS account the five RUNNERS apps share (moved off the tab strip). */
@@ -238,6 +282,7 @@ export function arrangePromptSettingsSections(
   const shown = [
     ...visible.filter((section) => promptSettingsHostSectionId(section.id) === section.id),
     promptAccountSettingsSection(),
+    promptClaudeDetailSettingsSection(),
     promptAboutSettingsSection()
   ]
   const listedIds = new Set(PROMPT_SETTINGS_GROUP_SECTION_IDS.flatMap(([, ids]) => ids))

@@ -2,6 +2,10 @@ import { UiTextDirectionScope } from '../ui/ui-text-direction-scope'
 import { ActiveSettingsSectionProvider } from './SettingsSection'
 import { SettingsContentScrollElementProvider } from './settings-content-scroll-element'
 import { SettingsSidebar } from './SettingsSidebar'
+import {
+  renderPromptClaudeDetailSettingsSection,
+  renderPromptOptionalCopySettingsSections
+} from './prompt-settings-part-section-renderers'
 import { cn } from '@/lib/utils'
 import { translate } from '@/i18n/i18n'
 import { promptSettingsSectionUsesHostScope } from '@/lib/prompt-hidden-settings'
@@ -156,6 +160,8 @@ export function renderSettingsPage(context: SettingsRenderContext): React.JSX.El
                     {PROMPT_BLOCK_UPSTREAM_SERVICES
                       ? renderPromptAboutSettingsSection(context)
                       : null}
+                    {renderPromptClaudeDetailSettingsSection(context)}
+                    {renderPromptOptionalCopySettingsSections(context)}
                     {renderIntegrationsSettingsSection(context)}
                     {renderMobileSettingsSection(context)}
                     {renderAutomationsSettingsSection(context)}

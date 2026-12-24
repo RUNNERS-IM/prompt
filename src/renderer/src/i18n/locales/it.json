@@ -23774,7 +23774,9 @@
       "start": "Avvia nuova",
       "resume": "Riprendi",
       "showAll": "Mostra tutto…",
-      "launchFailed": "Impossibile avviare Claude con queste opzioni."
+      "launchFailed": "Impossibile avviare Claude con queste opzioni.",
+      "launchFailedCodex": "Impossibile avviare Codex con queste opzioni.",
+      "program": "Programma"
     },
     "sessionMove": {
       "waiting": "Questa sessione è al lavoro. Verrà spostata in \"{{name}}\" al termine.",
@@ -23855,6 +23857,8 @@
         "shellArgsGroup": "Argomenti di avvio della shell"
       },
       "group": {
+        "basics": "Base",
+        "optional": "Facoltativo",
         "more": "Altro",
         "claude": "Claude e account",
         "tools": "Terminale e strumenti",
@@ -23869,6 +23873,10 @@
       "about": {
         "title": "Informazioni",
         "description": "Versione, app RUNNERS e note open source."
+      },
+      "claudeDetail": {
+        "title": "Dettagli di Claude",
+        "description": "Comando di avvio, hook di stato, titoli delle schede e analisi dell’uso."
       },
       "account": {
         "title": "Account",

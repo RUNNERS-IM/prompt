@@ -332,17 +332,13 @@ describe('PromptSessionCloseButton', () => {
 })
 
 describe('PromptNewSessionMenuButton', () => {
-  it('lists New Claude Session, New Terminal and New Workspace… with their shortcuts', () => {
+  it('lists New Session, New Terminal and New Workspace… with their shortcuts', () => {
     const onSelect = vi.fn()
     const container = render(
       <PromptNewSessionMenuButton worktreeId="wt-1" label="prompt" onNewWorkspace={onSelect} />
     )
-    expect(items(container)).toEqual([
-      'New Claude Session⌥⌘T',
-      'New Terminal⌘T',
-      'New Workspace…⌘N'
-    ])
-    click(container, 'New Claude Session')
+    expect(items(container)).toEqual(['New Session⌥⌘T', 'New Terminal⌘T', 'New Workspace…⌘N'])
+    click(container, 'New Session')
     expect(mocks.startClaude).toHaveBeenCalledWith('wt-1')
     click(container, 'New Terminal')
     expect(mocks.startTerminal).toHaveBeenCalledWith('wt-1')
@@ -352,7 +348,7 @@ describe('PromptNewSessionMenuButton', () => {
 
   it('leaves out New Workspace… on a workspace line', () => {
     const container = render(<PromptNewSessionMenuButton worktreeId="wt-1" label="feature" />)
-    expect(items(container)).toEqual(['New Claude Session⌥⌘T', 'New Terminal⌘T'])
+    expect(items(container)).toEqual(['New Session⌥⌘T', 'New Terminal⌘T'])
     expect(container.querySelector('[data-prompt-new-menu]')?.getAttribute('aria-label')).toBe(
       'New in feature'
     )
@@ -385,7 +381,7 @@ describe('PromptRepoHeaderNewButton', () => {
         onCreateForRepo={onCreateForRepo}
       />
     )
-    click(container, 'New Claude Session')
+    click(container, 'New Session')
     expect(mocks.startClaude).toHaveBeenCalledWith('wt-main')
     click(container, 'New Workspace')
     expect(onCreateForRepo).toHaveBeenCalledWith(repo, { pinHost: true })

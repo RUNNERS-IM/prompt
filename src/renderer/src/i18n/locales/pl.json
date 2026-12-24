@@ -24165,7 +24165,9 @@
       "start": "Rozpocznij nową",
       "resume": "Wznów",
       "showAll": "Pokaż wszystkie…",
-      "launchFailed": "Nie udało się uruchomić Claude z tymi opcjami."
+      "launchFailed": "Nie udało się uruchomić Claude z tymi opcjami.",
+      "launchFailedCodex": "Nie udało się uruchomić Codex z tymi opcjami.",
+      "program": "Program"
     },
     "sessionMove": {
       "waiting": "Ta sesja jest w toku. Po zakończeniu zostanie przeniesiona do „{{name}}”.",
@@ -24246,6 +24248,8 @@
         "shellArgsGroup": "Argumenty startowe powłoki"
       },
       "group": {
+        "basics": "Podstawowe",
+        "optional": "Opcjonalne",
         "more": "Więcej",
         "claude": "Claude i konta",
         "tools": "Terminal i narzędzia",
@@ -24260,6 +24264,10 @@
       "about": {
         "title": "Informacje",
         "description": "Wersja, aplikacje RUNNERS i informacje o open source."
+      },
+      "claudeDetail": {
+        "title": "Szczegóły Claude",
+        "description": "Polecenie uruchomienia, hooki stanu, tytuły kart i analiza użycia."
       },
       "account": {
         "title": "Konto",

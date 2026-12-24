@@ -22992,7 +22992,9 @@
       "start": "เริ่มใหม่",
       "resume": "ทำงานต่อ",
       "showAll": "แสดงทั้งหมด…",
-      "launchFailed": "เริ่ม Claude ด้วยตัวเลือกเหล่านี้ไม่ได้"
+      "launchFailed": "เริ่ม Claude ด้วยตัวเลือกเหล่านี้ไม่ได้",
+      "launchFailedCodex": "ไม่สามารถเริ่ม Codex ด้วยตัวเลือกเหล่านี้",
+      "program": "โปรแกรม"
     },
     "sessionMove": {
       "waiting": "session นี้กำลังทำงานอยู่ และจะย้ายไปที่ \"{{name}}\" เมื่อเสร็จ",
@@ -23073,6 +23075,8 @@
         "shellArgsGroup": "อาร์กิวเมนต์เริ่มต้น shell"
       },
       "group": {
+        "basics": "พื้นฐาน",
+        "optional": "ไม่บังคับ",
         "more": "มากขึ้น",
         "claude": "Claude และบัญชี",
         "tools": "เทอร์มินัลและเครื่องมือ",
@@ -23087,6 +23091,10 @@
       "about": {
         "title": "เกี่ยวกับ",
         "description": "เวอร์ชัน แอป RUNNERS และประกาศโอเพนซอร์ส"
+      },
+      "claudeDetail": {
+        "title": "รายละเอียด Claude",
+        "description": "คำสั่งเริ่ม ฮุกสถานะ ชื่อแท็บ และการวิเคราะห์การใช้งาน"
       },
       "account": {
         "title": "บัญชี",

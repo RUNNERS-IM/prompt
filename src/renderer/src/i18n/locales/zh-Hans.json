@@ -39,7 +39,9 @@
       "start": "新建开始",
       "resume": "继续会话",
       "showAll": "查看全部…",
-      "launchFailed": "无法使用这些选项启动 Claude。"
+      "launchFailed": "无法使用这些选项启动 Claude。",
+      "launchFailedCodex": "无法使用这些选项启动 Codex。",
+      "program": "程序"
     },
     "about": {
       "menuLabel": "关于 {{name}}",
@@ -165,6 +167,8 @@
         "shellArgsGroup": "Shell 启动参数"
       },
       "group": {
+        "basics": "基本",
+        "optional": "可选",
         "more": "更多",
         "claude": "Claude 与账户",
         "tools": "终端与工具",
@@ -179,6 +183,10 @@
       "about": {
         "title": "关于",
         "description": "版本、RUNNERS 应用和开源声明。"
+      },
+      "claudeDetail": {
+        "title": "Claude 详情",
+        "description": "启动命令、状态钩子、标签页标题和用量分析。"
       },
       "account": {
         "title": "账户",

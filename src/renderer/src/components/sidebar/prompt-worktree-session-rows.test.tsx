@@ -174,7 +174,7 @@ describe('PromptWorktreeSessionRows', () => {
     expect(markup).not.toContain('Terminal 2')
   })
 
-  it('calls a tab still on the start box "New Claude Session" with the Claude icon', async () => {
+  it('calls a tab still on the start box "New Session" with the Claude icon', async () => {
     const { PromptWorktreeSessionRows } = await import('./prompt-worktree-session-rows')
     state.tabsByWorktree = {
       'wt-1': [
@@ -184,7 +184,7 @@ describe('PromptWorktreeSessionRows', () => {
     }
     startBoxTabIds.add('box')
     const markup = renderToStaticMarkup(<PromptWorktreeSessionRows card={card()} />)
-    expect(markup).toContain('data-row-menu="box" data-row-menu-name="New Claude Session"')
+    expect(markup).toContain('data-row-menu="box" data-row-menu-name="New Session"')
     // Once started, the real Claude tab is an ordinary session row again.
     expect(markup).toContain('data-row-menu="claude" data-row-menu-name="New Session"')
     const boxRow = markup.slice(

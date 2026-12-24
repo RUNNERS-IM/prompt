@@ -58,6 +58,10 @@ export const PROMPT_KO_WORDING: Readonly<Record<string, string>> = {
 /** Keys that exist only in Prompt (English text is the translate() fallback in code). */
 export const PROMPT_KO_ONLY_KEYS: Readonly<Record<string, string>> = {
   'prompt.settings.sidebarTitle': 'Prompt 설정',
+  'prompt.settings.group.basics': '기본',
+  'prompt.settings.group.optional': '선택',
+  'prompt.settings.claudeDetail.title': 'Claude 세부',
+  'prompt.settings.claudeDetail.description': '실행 명령, 상태 훅, 탭 제목, 사용량 분석.',
   'prompt.settings.group.claude': 'Claude 와 계정',
   'prompt.settings.group.tools': '터미널과 도구',
   'prompt.settings.group.app': '앱',

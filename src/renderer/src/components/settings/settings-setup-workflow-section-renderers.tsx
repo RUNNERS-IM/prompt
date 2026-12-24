@@ -9,6 +9,7 @@ import { SettingsSetupGuidePane } from './SettingsSetupGuidePane'
 import { ShareSkillsSettingsPane } from './ShareSkillsSettingsPane'
 import { SettingsSection } from './SettingsSection'
 import { translate } from '@/i18n/i18n'
+import { PromptSettingsPartProvider } from '@/lib/prompt-settings-parts'
 import type { SettingsRenderContext } from './settings-render-context'
 import { PromptAboutPage } from '../prompt-runners-apps/PromptAboutPage'
 import { PromptRunnersAccountSettings } from '../prompt-runners-account/PromptRunnersAccountSettings'
@@ -52,7 +53,7 @@ export function renderSetupGuideSettingsSection(context: SettingsRenderContext):
 }
 
 export function renderGeneralSettingsSection(context: SettingsRenderContext): React.JSX.Element {
-  const { model, interactions, navigation, terminal, view } = context
+  const { navigation, view } = context
   return (
     <SettingsSection
       id="general"
@@ -64,19 +65,27 @@ export function renderGeneralSettingsSection(context: SettingsRenderContext): Re
       searchEntries={navigation.getSectionSearchEntries('general')}
     >
       {view.isSectionMounted('general') ? (
-        <GeneralPane
-          settings={model.settings}
-          updateSettings={model.updateSettings}
-          updateSettingsOrThrow={model.updateSettingsOrThrow}
-          fontSuggestions={model.terminalFontSuggestions}
-          onRequestFontSuggestions={interactions.requestFontSuggestions}
-          wslSupportedPlatform={terminal.localWslSupportedPlatform}
-          wslAvailable={terminal.localWindowsRuntimeCapabilities.wslAvailable}
-          wslDistros={terminal.localWindowsRuntimeCapabilities.wslDistros}
-          wslCapabilitiesLoading={terminal.localWindowsRuntimeCapabilities.isLoading}
-        />
+        <PromptSettingsPartProvider value="must">{generalPane(context)}</PromptSettingsPartProvider>
       ) : null}
     </SettingsSection>
+  )
+}
+
+/** The General pane; Prompt also draws it under Advanced with only its optional rows. */
+export function generalPane(context: SettingsRenderContext): React.JSX.Element {
+  const { model, interactions, terminal } = context
+  return (
+    <GeneralPane
+      settings={model.settings}
+      updateSettings={model.updateSettings}
+      updateSettingsOrThrow={model.updateSettingsOrThrow}
+      fontSuggestions={model.terminalFontSuggestions}
+      onRequestFontSuggestions={interactions.requestFontSuggestions}
+      wslSupportedPlatform={terminal.localWslSupportedPlatform}
+      wslAvailable={terminal.localWindowsRuntimeCapabilities.wslAvailable}
+      wslDistros={terminal.localWindowsRuntimeCapabilities.wslDistros}
+      wslCapabilitiesLoading={terminal.localWindowsRuntimeCapabilities.isLoading}
+    />
   )
 }
 

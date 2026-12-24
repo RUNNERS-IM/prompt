@@ -15,7 +15,14 @@ import {
   type PromptClaudeStartChoices
 } from './prompt-claude-start-launch'
 
-const NONE: PromptClaudeStartChoices = { model: null, effort: null, switches: {} }
+const NONE: PromptClaudeStartChoices = {
+  agent: 'claude',
+  codexModel: null,
+  codexEffort: null,
+  model: null,
+  effort: null,
+  switches: {}
+}
 
 /** The command launchAgentInNewTab would queue for these inputs (same steps, local posix). */
 function launchCommand(
@@ -70,7 +77,7 @@ describe('buildPromptClaudeStartLaunch', () => {
   })
 
   it('adds --model and --effort only when picked', () => {
-    const launch = build(YOLO, { model: 'opus', effort: 'xhigh', switches: {} })
+    const launch = build(YOLO, { ...NONE, model: 'opus', effort: 'xhigh' })
     expect(launch).toEqual({ sessionOptions: { model: 'opus', effort: 'xhigh' } })
     expect(launchCommand(YOLO, launch)).toBe(
       "claude '--dangerously-skip-permissions' '--model' 'opus' '--effort' 'xhigh'"
@@ -78,7 +85,7 @@ describe('buildPromptClaudeStartLaunch', () => {
   })
 
   it('ignores a model or effort this build does not know', () => {
-    expect(build(YOLO, { model: 'gpt', effort: 'huge' as never, switches: {} })).toEqual({})
+    expect(build(YOLO, { ...NONE, model: 'gpt', effort: 'huge' as never })).toEqual({})
   })
 
   it('adds --chrome next to the permission flag and the user Arguments', () => {
@@ -118,8 +125,8 @@ describe('buildPromptClaudeStartLaunch', () => {
     const launch = build(
       ASK,
       {
+        ...NONE,
         model: 'sonnet',
-        effort: null,
         switches: { chrome: true, skipPermissions: true }
       },
       'abc-123'
@@ -175,7 +182,7 @@ describe('parsePromptClaudeStartChoices', () => {
         effort: 'max',
         switches: { chrome: true, skipPermissions: 'yes', gone: true }
       })
-    ).toEqual({ model: 'opus', effort: 'max', switches: { chrome: true } })
+    ).toEqual({ ...NONE, model: 'opus', effort: 'max', switches: { chrome: true } })
     expect(parsePromptClaudeStartChoices({ model: 'gpt', effort: 'loud' })).toEqual(NONE)
     expect(parsePromptClaudeStartChoices(null)).toEqual(NONE)
   })

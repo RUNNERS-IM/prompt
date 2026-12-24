@@ -156,16 +156,25 @@ describe('remembered picks', () => {
     expect(promptClaudeStartProjectKey('wt-1')).toBe('repo-a')
     expect(promptClaudeStartProjectKey('folder-x')).toBe('folder-x')
     writePromptClaudeStartChoices('repo-a', {
+      agent: 'claude',
+      codexModel: null,
+      codexEffort: null,
       model: 'opus',
       effort: 'high',
       switches: { chrome: true }
     })
     expect(readPromptClaudeStartChoices(promptClaudeStartProjectKey('wt-2'))).toEqual({
+      agent: 'claude',
+      codexModel: null,
+      codexEffort: null,
       model: 'opus',
       effort: 'high',
       switches: { chrome: true }
     })
     expect(readPromptClaudeStartChoices('repo-b')).toEqual({
+      agent: 'claude',
+      codexModel: null,
+      codexEffort: null,
       model: null,
       effort: null,
       switches: {}
@@ -175,6 +184,9 @@ describe('remembered picks', () => {
   it('survive unreadable storage', () => {
     mocks.storage.set('orca.prompt.claude-start.choices.v1', '{not json')
     expect(readPromptClaudeStartChoices('repo-a')).toEqual({
+      agent: 'claude',
+      codexModel: null,
+      codexEffort: null,
       model: null,
       effort: null,
       switches: {}

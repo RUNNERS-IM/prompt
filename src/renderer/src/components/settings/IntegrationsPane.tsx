@@ -29,11 +29,8 @@ export function IntegrationsPane(): React.JSX.Element {
               'Connect the source hosts Orca can use for pull requests, merge requests, checks, and review status.'
             )}
           />
+          {/* GitLab · Bitbucket · Azure DevOps · Gitea 는 지웠다(2026-12-24 설정 정리 2B, 맥 8대 모두 GitHub 만 씀). */}
           <GitHubIntegrationCard />
-          <GitLabIntegrationCard />
-          <BitbucketIntegrationCard />
-          <AzureDevOpsIntegrationCard />
-          <GiteaIntegrationCard />
         </div>
       </IntegrationCardPresentationProvider>
     )

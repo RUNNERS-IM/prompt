@@ -6,10 +6,11 @@ import { NotificationsPane } from './NotificationsPane'
 import { ShortcutsPane } from './ShortcutsPane'
 import { SettingsSection } from './SettingsSection'
 import { translate } from '@/i18n/i18n'
+import { PromptSettingsPartProvider } from '@/lib/prompt-settings-parts'
 import type { SettingsRenderContext } from './settings-render-context'
 
 export function renderAppearanceSettingsSection(context: SettingsRenderContext): React.JSX.Element {
-  const { model, interactions, navigation, view } = context
+  const { navigation, view } = context
   return (
     <SettingsSection
       id="appearance"
@@ -21,19 +22,29 @@ export function renderAppearanceSettingsSection(context: SettingsRenderContext):
       searchEntries={navigation.getSectionSearchEntries('appearance')}
     >
       {view.isSectionMounted('appearance') ? (
-        <AppearancePane
-          settings={model.settings}
-          updateSettings={model.updateSettings}
-          applyTheme={navigation.applyTheme}
-          fontSuggestions={model.fontSuggestions}
-          terminalFontSuggestions={model.terminalFontSuggestions}
-          onRequestFontSuggestions={interactions.requestFontSuggestions}
-          systemPrefersDark={model.systemPrefersDark}
-          ghostty={model.ghostty}
-          warpThemes={model.warpThemes}
-        />
+        <PromptSettingsPartProvider value="must">
+          {appearancePane(context)}
+        </PromptSettingsPartProvider>
       ) : null}
     </SettingsSection>
+  )
+}
+
+/** The Appearance pane; Prompt also draws it under Terminal with only its optional rows. */
+export function appearancePane(context: SettingsRenderContext): React.JSX.Element {
+  const { model, interactions, navigation } = context
+  return (
+    <AppearancePane
+      settings={model.settings}
+      updateSettings={model.updateSettings}
+      applyTheme={navigation.applyTheme}
+      fontSuggestions={model.fontSuggestions}
+      terminalFontSuggestions={model.terminalFontSuggestions}
+      onRequestFontSuggestions={interactions.requestFontSuggestions}
+      systemPrefersDark={model.systemPrefersDark}
+      ghostty={model.ghostty}
+      warpThemes={model.warpThemes}
+    />
   )
 }
 
@@ -107,7 +118,9 @@ export function renderNotificationsSettingsSection(
       searchEntries={navigation.getSectionSearchEntries('notifications')}
     >
       {view.isSectionMounted('notifications') ? (
-        <NotificationsPane settings={model.settings} updateSettings={model.updateSettings} />
+        <PromptSettingsPartProvider value="must">
+          <NotificationsPane settings={model.settings} updateSettings={model.updateSettings} />
+        </PromptSettingsPartProvider>
       ) : null}
     </SettingsSection>
   ) : null

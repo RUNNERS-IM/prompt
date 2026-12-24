@@ -362,10 +362,13 @@ export function AdvancedNetworkSettingsSection({
               </p>
             </div>
 
-            <NodeDistMirrorSettingField
-              value={settings.nodeDistMirrorUrl}
-              onCommit={(nodeDistMirrorUrl) => updateSettings({ nodeDistMirrorUrl })}
-            />
+            {/* Prompt: Node.js 내려받기 주소는 지웠다(2026-12-24 설정 정리 2B). */}
+            {PROMPT_SIMPLE_SETTINGS ? null : (
+              <NodeDistMirrorSettingField
+                value={settings.nodeDistMirrorUrl}
+                onCommit={(nodeDistMirrorUrl) => updateSettings({ nodeDistMirrorUrl })}
+              />
+            )}
           </div>
         </CollapsibleContent>
       </Collapsible>

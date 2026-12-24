@@ -23383,7 +23383,9 @@
       "start": "Nieuwe starten",
       "resume": "Hervatten",
       "showAll": "Alles tonen…",
-      "launchFailed": "Claude kon niet met deze opties worden gestart."
+      "launchFailed": "Claude kon niet met deze opties worden gestart.",
+      "launchFailedCodex": "Kan Codex niet starten met deze opties.",
+      "program": "Programma"
     },
     "sessionMove": {
       "waiting": "Deze sessie is bezig. Na afloop wordt de sessie verplaatst naar \"{{name}}\".",
@@ -23464,6 +23466,8 @@
         "shellArgsGroup": "Startargumenten van shell"
       },
       "group": {
+        "basics": "Basis",
+        "optional": "Optioneel",
         "more": "Meer",
         "claude": "Claude & accounts",
         "tools": "Terminal & tools",
@@ -23478,6 +23482,10 @@
       "about": {
         "title": "Over",
         "description": "Versie, RUNNERS-apps en opensourcevermeldingen."
+      },
+      "claudeDetail": {
+        "title": "Claude-details",
+        "description": "Startopdracht, status-hooks, tabtitels en gebruiksanalyse."
       },
       "account": {
         "title": "Account",

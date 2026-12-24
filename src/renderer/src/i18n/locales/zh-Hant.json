@@ -39,7 +39,9 @@
       "start": "重新開始",
       "resume": "繼續工作階段",
       "showAll": "檢視全部…",
-      "launchFailed": "無法使用這些選項啟動 Claude。"
+      "launchFailed": "無法使用這些選項啟動 Claude。",
+      "launchFailedCodex": "無法以這些選項啟動 Codex。",
+      "program": "程式"
     },
     "about": {
       "menuLabel": "關於 {{name}}",
@@ -165,6 +167,8 @@
         "shellArgsGroup": "Shell 啟動引數"
       },
       "group": {
+        "basics": "基本",
+        "optional": "選用",
         "more": "更多",
         "claude": "Claude 與帳號",
         "tools": "終端機與工具",
@@ -179,6 +183,10 @@
       "about": {
         "title": "關於",
         "description": "版本、RUNNERS App 與開放原始碼聲明。"
+      },
+      "claudeDetail": {
+        "title": "Claude 詳細",
+        "description": "啟動指令、狀態掛鉤、分頁標題與用量分析。"
       },
       "account": {
         "title": "帳號",

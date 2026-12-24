@@ -18,6 +18,7 @@ import {
 } from './notification-settings-copy'
 import { translate } from '@/i18n/i18n'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
+import { usePromptSettingsPart } from '@/lib/prompt-settings-parts'
 import { SettingsSubsectionHeader } from './SettingsFormControls'
 export { getNotificationsPaneSearchEntries } from './notifications-search'
 export {
@@ -35,6 +36,7 @@ export function NotificationsPane({
   settings,
   updateSettings
 }: NotificationsPaneProps): React.JSX.Element {
+  const promptPart = usePromptSettingsPart()
   const notificationSettings = settings.notifications
   const notificationSettingsRef = useRef(notificationSettings)
   const [macPermissionState, setMacPermissionState] = useMacNotificationPermissionState(
@@ -276,33 +278,50 @@ export function NotificationsPane({
 
   if (PROMPT_SIMPLE_SETTINGS) {
     // Prompt: titled boxes for what notifies, how it sounds, and when the screen already shows it.
+    // The Basics page shows the must rows; the optional ones show again under Advanced (1B).
+    const optional = promptPart === 'optional'
     return (
       <div className="space-y-6">
-        {permissionCard}
+        {optional ? null : permissionCard}
         <section>
           <SettingsSubsectionHeader
             title={translate('prompt.settings.notifications.alertsGroup', 'Notifications')}
           />
-          {enableToggle}
-          {agentTaskToggle}
-          {agentLoginToggle}
-          {terminalBellToggle}
-          {hostToggles}
-          {hiddenWorkspacesToggle}
+          {optional ? (
+            <>
+              {terminalBellToggle}
+              {hostToggles}
+              {hiddenWorkspacesToggle}
+            </>
+          ) : (
+            <>
+              {enableToggle}
+              {agentTaskToggle}
+              {agentLoginToggle}
+            </>
+          )}
         </section>
-        <section>
-          <SettingsSubsectionHeader
-            title={translate('prompt.settings.notifications.soundGroup', 'Sound')}
-          />
-          {soundSection}
-        </section>
-        <section>
-          <SettingsSubsectionHeader
-            title={translate('prompt.settings.notifications.visibleScreenGroup', 'Visible Screen')}
-          />
-          {suppressToggle}
-        </section>
-        {testButton}
+        {optional ? (
+          <section>
+            <SettingsSubsectionHeader
+              title={translate(
+                'prompt.settings.notifications.visibleScreenGroup',
+                'Visible Screen'
+              )}
+            />
+            {suppressToggle}
+          </section>
+        ) : (
+          <>
+            <section>
+              <SettingsSubsectionHeader
+                title={translate('prompt.settings.notifications.soundGroup', 'Sound')}
+              />
+              {soundSection}
+            </section>
+            {testButton}
+          </>
+        )}
       </div>
     )
   }

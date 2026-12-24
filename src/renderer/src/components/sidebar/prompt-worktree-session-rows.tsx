@@ -60,7 +60,7 @@ function PromptTerminalRow({
   // A tab launched as an agent is a session: "New Session" until its first conversation names it.
   const name = showsClaudeStartBox
     ? promptSessionTabName(tab, 'claude') ||
-      translate('prompt.sidebarSessions.newClaudeSession', 'New Claude Session')
+      translate('prompt.sidebarSessions.newSession', 'New Session')
     : tab.launchAgent
       ? promptSessionTabName(tab, tab.launchAgent) || promptNewSessionLabel()
       : promptTerminalTabName(tab) || translate('prompt.sidebar.terminal', 'Terminal')

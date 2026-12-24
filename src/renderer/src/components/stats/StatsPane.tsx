@@ -107,6 +107,9 @@ function StatValue({ value }: { value: string }): React.JSX.Element {
   return <span className="text-[13px] leading-4 tabular-nums text-muted-foreground">{value}</span>
 }
 
+// Prompt 판에서 사용 통계 묶음을 지운다. 묶음 코드는 다음 upstream 합치기에서 부딪치지 않게 남겨 둔다.
+const PROMPT_SIMPLE_SETTINGS_REMOVES_STATS = true
+
 export function StatsPane(): React.JSX.Element {
   const summary = useAppStore((s) => s.statsSummary)
   const fetchStatsSummary = useAppStore((s) => s.fetchStatsSummary)
@@ -124,7 +127,8 @@ export function StatsPane(): React.JSX.Element {
   if (PROMPT_SIMPLE_SETTINGS) {
     return (
       <div className="space-y-8">
-        {summary ? (
+        {/* 사용 통계 세 줄은 지웠다(2026-12-24 설정 정리 2B). Claude 사용량 분석은 「Claude 세부」 쪽에 남는다. */}
+        {summary && !PROMPT_SIMPLE_SETTINGS_REMOVES_STATS ? (
           <section className="space-y-4">
             <SettingsSubsectionHeader
               title={translate('prompt.settings.claude.usageGroup', 'Usage')}

@@ -39,7 +39,9 @@
       "start": "新しく開始",
       "resume": "続きを開く",
       "showAll": "すべて表示…",
-      "launchFailed": "この設定で Claude を開始できませんでした。"
+      "launchFailed": "この設定で Claude を開始できませんでした。",
+      "launchFailedCodex": "この設定で Codex を起動できませんでした。",
+      "program": "プログラム"
     },
     "about": {
       "menuLabel": "{{name}}について",
@@ -165,6 +167,8 @@
         "shellArgsGroup": "シェル起動引数"
       },
       "group": {
+        "basics": "基本",
+        "optional": "オプション",
         "more": "その他",
         "claude": "Claude とアカウント",
         "tools": "ターミナルとツール",
@@ -179,6 +183,10 @@
       "about": {
         "title": "情報",
         "description": "バージョン、RUNNERS のアプリ、オープンソースの表示。"
+      },
+      "claudeDetail": {
+        "title": "Claude の詳細",
+        "description": "起動コマンド、状態フック、タブ名、使用量の分析。"
       },
       "account": {
         "title": "アカウント",

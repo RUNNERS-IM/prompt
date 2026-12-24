@@ -104,7 +104,7 @@ export const PromptNewSessionMenuButton = React.memo(function PromptNewSessionMe
           onSelect={() => worktreeId && startPromptClaudeSession(worktreeId)}
         >
           <Plus className="size-3.5" />
-          {translate('prompt.sidebarSessions.newClaudeSession', 'New Claude Session')}
+          {translate('prompt.sidebarSessions.newSession', 'New Session')}
           {agentShortcut ? <DropdownMenuShortcut>{agentShortcut}</DropdownMenuShortcut> : null}
         </DropdownMenuItem>
         <DropdownMenuItem

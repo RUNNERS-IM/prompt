@@ -10,7 +10,8 @@ import { insertUnifiedTabAfterAnchor } from '@/lib/unified-tab-anchor-insertion'
 import { findWorktreeById } from '@/store/github/worktree-refresh'
 import {
   parsePromptClaudeStartChoices,
-  type PromptClaudeStartChoices
+  type PromptClaudeStartChoices,
+  type PromptStartLaunch
 } from './prompt-claude-start-launch'
 
 // A "new Claude session" first opens a tab that shows the start box instead of a terminal. The
@@ -115,7 +116,7 @@ function unifiedTabIdFor(worktreeId: string, terminalTabId: string): string | nu
 export function startPromptClaudeFromBox(args: {
   tabId: string
   worktreeId: string
-  launch: { sessionOptions?: Record<string, string>; agentArgs?: string }
+  launch: PromptStartLaunch
 }): boolean {
   const { tabId, worktreeId, launch } = args
   const store = useAppStore.getState()
@@ -126,7 +127,7 @@ export function startPromptClaudeFromBox(args: {
   const before = new Set((store.tabsByWorktree[worktreeId] ?? []).map((tab) => tab.id))
   const result = launchAgentInNewTab({
     requestId: newAgentLaunchRequestId(),
-    agent: 'claude',
+    agent: launch.agent ?? 'claude',
     worktreeId,
     ...(groupId ? { groupId } : {}),
     ...(launch.sessionOptions ? { sessionOptions: launch.sessionOptions } : {}),
@@ -135,7 +136,12 @@ export function startPromptClaudeFromBox(args: {
   })
   if (!result) {
     toast.error(
-      translate('prompt.claudeStart.launchFailed', 'Could not start Claude with these options.')
+      launch.agent === 'codex'
+        ? translate(
+            'prompt.claudeStart.launchFailedCodex',
+            'Could not start Codex with these options.'
+          )
+        : translate('prompt.claudeStart.launchFailed', 'Could not start Claude with these options.')
     )
     return false
   }
@@ -170,6 +176,8 @@ export function writePromptClaudeStartChoices(
   const stored = readStoredJson(CHOICES_STORAGE_KEY)
   const byProject =
     stored && typeof stored === 'object' ? { ...(stored as Record<string, unknown>) } : {}
-  byProject[projectKey] = choices
+  // The program is not remembered, so the next box opens on Claude.
+  const { agent: _agent, ...remembered } = choices
+  byProject[projectKey] = remembered
   writeStoredJson(CHOICES_STORAGE_KEY, byProject)
 }

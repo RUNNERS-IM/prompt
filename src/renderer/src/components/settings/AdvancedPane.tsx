@@ -10,6 +10,7 @@ import { SearchableSetting } from './SearchableSetting'
 import { SettingsSubsectionHeader, SettingsSwitch } from './SettingsFormControls'
 import { getAdvancedPaneSearchEntries, getAdvancedSearchEntry } from './advanced-search'
 import { translate } from '@/i18n/i18n'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 
 export { getAdvancedPaneSearchEntries }
 
@@ -42,7 +43,8 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
 
   return (
     <div className="space-y-4">
-      <section className="space-y-3">
+      {/* Prompt: HTTP/1.1 호환성 묶음은 지웠다(2026-12-24 설정 정리 2B). */}
+      <section className="space-y-3" hidden={PROMPT_SIMPLE_SETTINGS}>
         <SettingsSubsectionHeader
           title={translate('auto.components.settings.AdvancedPane.8d8d8ac599', 'Compatibility')}
           description={translate(

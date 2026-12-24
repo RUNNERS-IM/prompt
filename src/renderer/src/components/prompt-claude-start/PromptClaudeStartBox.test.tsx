@@ -59,7 +59,7 @@ afterEach(cleanup)
 describe('PromptClaudeStartBox', () => {
   it('shows the header, the folder and the two switches at their defaults', () => {
     renderBox()
-    expect(screen.getByText('New Claude Session')).toBeTruthy()
+    expect(screen.getByText('New Session')).toBeTruthy()
     expect(screen.getByText('~/git/app')).toBeTruthy()
     expect(screen.getByRole('switch', { name: 'Use Chrome' }).getAttribute('aria-checked')).toBe(
       'false'

@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Switch } from '@/components/ui/switch'
-import { ClaudeIcon } from '@/components/status-bar/icons'
+import { ClaudeIcon, OpenAIIcon } from '@/components/status-bar/icons'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/utils'
 import { translate } from '@/i18n/i18n'
@@ -23,7 +23,10 @@ import {
   PROMPT_CLAUDE_START_EFFORTS,
   PROMPT_CLAUDE_START_MODELS,
   PROMPT_CLAUDE_START_SWITCHES,
+  PROMPT_CODEX_START_MODELS,
+  PROMPT_START_AGENTS,
   type PromptClaudeStartChoices,
+  type PromptStartAgent,
   type PromptClaudeStartEffort
 } from './prompt-claude-start-launch'
 import {
@@ -33,6 +36,10 @@ import {
   writePromptClaudeStartChoices
 } from './prompt-claude-start-tabs'
 import { usePromptClaudeResumeSessions } from './prompt-claude-start-resume'
+
+function agentLabel(agent: PromptStartAgent): string {
+  return agent === 'codex' ? 'Codex' : 'Claude'
+}
 
 const SWITCH_ICONS: Readonly<Record<string, LucideIcon>> = {
   chrome: Chrome,
@@ -137,13 +144,18 @@ export function PromptClaudeStartBox({
     start()
   }
 
-  const modelLabel =
-    PROMPT_CLAUDE_START_MODELS.find((model) => model.id === choices.model)?.label ??
-    translate('prompt.claudeStart.default', 'Default')
+  const isCodex = choices.agent === 'codex'
+  // Codex's "Default" launches without -m, so ~/.codex/config.toml decides.
+  const codexDefaultLabel = translate('prompt.claudeStart.default', 'Default')
+  const modelLabel = isCodex
+    ? (PROMPT_CODEX_START_MODELS.find((model) => model.id === choices.codexModel)?.label ??
+      translate('prompt.claudeStart.default', 'Default'))
+    : (PROMPT_CLAUDE_START_MODELS.find((model) => model.id === choices.model)?.label ??
+      translate('prompt.claudeStart.default', 'Default'))
 
   return (
     <div
-      className="flex size-full items-center justify-center overflow-auto bg-card p-4"
+      className="scrollbar-sleek flex size-full items-center justify-center overflow-auto bg-card p-4"
       data-prompt-claude-start=""
     >
       <div
@@ -153,10 +165,39 @@ export function PromptClaudeStartBox({
         className="w-full max-w-[500px] rounded-[14px] border border-border bg-popover p-4 text-[13px] text-popover-foreground shadow-[0_16px_48px_rgba(0,0,0,0.18)] outline-none dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]"
       >
         <div className="mb-3 flex items-center gap-2">
-          <ClaudeIcon size={14} />
           <span className="text-sm font-semibold">
-            {translate('prompt.claudeStart.title', 'New Claude Session')}
+            {translate('prompt.sidebarSessions.newSession', 'New Session')}
           </span>
+          <div
+            role="radiogroup"
+            aria-label={translate('prompt.claudeStart.program', 'Program')}
+            className="ml-auto inline-flex rounded-md bg-foreground/[0.08] p-0.5"
+            data-prompt-start-agent=""
+          >
+            {PROMPT_START_AGENTS.map((agent) => {
+              const selected = choices.agent === agent
+              return (
+                <button
+                  key={agent}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  data-claude-start-own-enter=""
+                  data-prompt-start-agent-option={agent}
+                  onClick={() => setChoices((current) => ({ ...current, agent }))}
+                  className={cn(
+                    'inline-flex h-6 items-center gap-1.5 rounded-[5px] px-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                    selected
+                      ? 'bg-popover text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {agent === 'claude' ? <ClaudeIcon size={12} /> : <OpenAIIcon size={12} />}
+                  {agentLabel(agent)}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         <div className="flex min-w-0 items-center gap-2 rounded-[10px] bg-foreground/[0.05] px-2.5 py-2">
@@ -171,14 +212,35 @@ export function PromptClaudeStartBox({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <ClaudeModelRadioGroup
-                value={choices.model ?? ''}
-                defaultLabel={translate('prompt.claudeStart.default', 'Default')}
-                onDefault={() => setChoices((current) => ({ ...current, model: null }))}
-                onModelChange={(model) =>
-                  setChoices((current) => ({ ...current, model: model.id }))
-                }
-              />
+              {isCodex ? (
+                <DropdownMenuRadioGroup
+                  value={choices.codexModel ?? ''}
+                  onValueChange={(value) =>
+                    setChoices((current) => ({
+                      ...current,
+                      codexModel:
+                        PROMPT_CODEX_START_MODELS.find((model) => model.id === value)?.id ?? null
+                    }))
+                  }
+                >
+                  {[{ id: '', label: codexDefaultLabel }, ...PROMPT_CODEX_START_MODELS].map(
+                    (model) => (
+                      <DropdownMenuRadioItem key={model.id || 'default'} value={model.id}>
+                        {model.label}
+                      </DropdownMenuRadioItem>
+                    )
+                  )}
+                </DropdownMenuRadioGroup>
+              ) : (
+                <ClaudeModelRadioGroup
+                  value={choices.model ?? ''}
+                  defaultLabel={translate('prompt.claudeStart.default', 'Default')}
+                  onDefault={() => setChoices((current) => ({ ...current, model: null }))}
+                  onModelChange={(model) =>
+                    setChoices((current) => ({ ...current, model: model.id }))
+                  }
+                />
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
           <span className="shrink-0 text-xs text-muted-foreground">
@@ -187,18 +249,21 @@ export function PromptClaudeStartBox({
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button type="button" className={PILL_CLASS} data-prompt-claude-start-effort="">
-                {effortLabel(choices.effort)}
+                {effortLabel(isCodex ? choices.codexEffort : choices.effort)}
                 <ChevronDown className="size-3 opacity-60" strokeWidth={1.5} />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuRadioGroup
-                value={choices.effort ?? ''}
+                value={(isCodex ? choices.codexEffort : choices.effort) ?? ''}
                 onValueChange={(value) =>
-                  setChoices((current) => ({
-                    ...current,
-                    effort: PROMPT_CLAUDE_START_EFFORTS.find((level) => level === value) ?? null
-                  }))
+                  setChoices((current) => {
+                    const level =
+                      PROMPT_CLAUDE_START_EFFORTS.find((entry) => entry === value) ?? null
+                    return isCodex
+                      ? { ...current, codexEffort: level }
+                      : { ...current, effort: level }
+                  })
                 }
               >
                 {[null, ...PROMPT_CLAUDE_START_EFFORTS].map((level) => (
@@ -217,40 +282,42 @@ export function PromptClaudeStartBox({
           </span>
         </div>
 
-        <div className="mt-3 divide-y divide-border overflow-hidden rounded-[10px] bg-foreground/[0.05]">
-          {PROMPT_CLAUDE_START_SWITCHES.map((entry) => {
-            const Icon = SWITCH_ICONS[entry.id]
-            const checked = promptClaudeSwitchValue(choices, entry, context)
-            const label = entry.label()
-            return (
-              <label
-                key={entry.id}
-                className="flex cursor-pointer items-center gap-2.5 px-2.5 py-2"
-                data-prompt-claude-start-switch={entry.id}
-              >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-foreground/[0.08] text-foreground/80">
-                  {Icon ? <Icon className="size-[15px]" strokeWidth={1.5} /> : null}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{label}</span>
-                  <span className="block text-[11.5px] text-muted-foreground">
-                    {entry.description()}
+        {isCodex ? null : (
+          <div className="mt-3 divide-y divide-border overflow-hidden rounded-[10px] bg-foreground/[0.05]">
+            {PROMPT_CLAUDE_START_SWITCHES.map((entry) => {
+              const Icon = SWITCH_ICONS[entry.id]
+              const checked = promptClaudeSwitchValue(choices, entry, context)
+              const label = entry.label()
+              return (
+                <label
+                  key={entry.id}
+                  className="flex cursor-pointer items-center gap-2.5 px-2.5 py-2"
+                  data-prompt-claude-start-switch={entry.id}
+                >
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-foreground/[0.08] text-foreground/80">
+                    {Icon ? <Icon className="size-[15px]" strokeWidth={1.5} /> : null}
                   </span>
-                </span>
-                <Switch
-                  checked={checked}
-                  aria-label={label}
-                  onCheckedChange={(on) =>
-                    setChoices((current) => ({
-                      ...current,
-                      switches: { ...current.switches, [entry.id]: on }
-                    }))
-                  }
-                />
-              </label>
-            )
-          })}
-        </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{label}</span>
+                    <span className="block text-[11.5px] text-muted-foreground">
+                      {entry.description()}
+                    </span>
+                  </span>
+                  <Switch
+                    checked={checked}
+                    aria-label={label}
+                    onCheckedChange={(on) =>
+                      setChoices((current) => ({
+                        ...current,
+                        switches: { ...current.switches, [entry.id]: on }
+                      }))
+                    }
+                  />
+                </label>
+              )
+            })}
+          </div>
+        )}
 
         <button
           type="button"
@@ -265,7 +332,7 @@ export function PromptClaudeStartBox({
           </kbd>
         </button>
 
-        {sessions.length > 0 ? (
+        {!isCodex && sessions.length > 0 ? (
           <div className="mt-3" data-prompt-claude-start-resume="">
             <div className="mx-1 mb-1 text-[11px] tracking-[0.02em] text-muted-foreground">
               {translate('prompt.claudeStart.resume', 'Resume')}

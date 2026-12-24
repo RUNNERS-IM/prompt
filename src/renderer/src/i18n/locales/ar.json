@@ -24947,7 +24947,9 @@
       "start": "بدء جديد",
       "resume": "استئناف",
       "showAll": "عرض الكل…",
-      "launchFailed": "تعذّر بدء Claude بهذه الخيارات."
+      "launchFailed": "تعذّر بدء Claude بهذه الخيارات.",
+      "launchFailedCodex": "تعذّر تشغيل Codex بهذه الخيارات.",
+      "program": "البرنامج"
     },
     "sessionMove": {
       "waiting": "هذه الجلسة قيد العمل. ستُنقل إلى «{{name}}» عند انتهائها.",
@@ -25028,6 +25030,8 @@
         "shellArgsGroup": "وسائط بدء shell"
       },
       "group": {
+        "basics": "الأساسيات",
+        "optional": "اختياري",
         "more": "أكثر",
         "claude": "Claude والحسابات",
         "tools": "الطرفية والأدوات",
@@ -25042,6 +25046,10 @@
       "about": {
         "title": "حول",
         "description": "الإصدار وتطبيقات RUNNERS وإشعارات المصادر المفتوحة."
+      },
+      "claudeDetail": {
+        "title": "تفاصيل Claude",
+        "description": "أمر التشغيل وخطافات الحالة وعناوين الألسنة وتحليل الاستخدام."
       },
       "account": {
         "title": "الحساب",

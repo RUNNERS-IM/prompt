@@ -23006,7 +23006,9 @@
       "start": "새로 시작",
       "resume": "이어 열기",
       "showAll": "모두 보기…",
-      "launchFailed": "이 옵션으로 Claude 를 시작하지 못했습니다."
+      "launchFailed": "이 옵션으로 Claude 를 시작하지 못했습니다.",
+      "launchFailedCodex": "이 옵션으로 Codex 를 시작하지 못했습니다.",
+      "program": "프로그램"
     },
     "sessionMove": {
       "waiting": "세션이 일하는 중이에요. 끝나면 '{{name}}'(으)로 옮길게요.",

@@ -23383,7 +23383,9 @@
       "start": "Aloita uusi",
       "resume": "Jatka",
       "showAll": "Näytä kaikki…",
-      "launchFailed": "Claudea ei voitu käynnistää näillä asetuksilla."
+      "launchFailed": "Claudea ei voitu käynnistää näillä asetuksilla.",
+      "launchFailedCodex": "Codexia ei voitu käynnistää näillä asetuksilla.",
+      "program": "Ohjelma"
     },
     "sessionMove": {
       "waiting": "Tämä sessio on työn alla. Se siirtyy kohteeseen ”{{name}}”, kun se valmistuu.",
@@ -23464,6 +23466,8 @@
         "shellArgsGroup": "Komentotulkin käynnistysargumentit"
       },
       "group": {
+        "basics": "Perusasetukset",
+        "optional": "Valinnaiset",
         "more": "Enemmän",
         "claude": "Claude ja tilit",
         "tools": "Pääte ja työkalut",
@@ -23478,6 +23482,10 @@
       "about": {
         "title": "Tietoja",
         "description": "Versio, RUNNERS-sovellukset ja avoimen lähdekoodin ilmoitukset."
+      },
+      "claudeDetail": {
+        "title": "Clauden tiedot",
+        "description": "Käynnistyskomento, tilakoukut, välilehtien nimet ja käytön analyysi."
       },
       "account": {
         "title": "Tili",

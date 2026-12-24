@@ -39,7 +39,9 @@
       "start": "Empezar de nuevo",
       "resume": "Reanudar",
       "showAll": "Ver todo…",
-      "launchFailed": "No se pudo iniciar Claude con estas opciones."
+      "launchFailed": "No se pudo iniciar Claude con estas opciones.",
+      "launchFailedCodex": "No se pudo iniciar Codex con estas opciones.",
+      "program": "Programa"
     },
     "about": {
       "menuLabel": "Acerca de {{name}}",
@@ -165,6 +167,8 @@
         "shellArgsGroup": "Argumentos de inicio del shell"
       },
       "group": {
+        "basics": "Básico",
+        "optional": "Opcional",
         "more": "Más",
         "claude": "Claude y cuentas",
         "tools": "Terminal y herramientas",
@@ -179,6 +183,10 @@
       "about": {
         "title": "Acerca de",
         "description": "Versión, apps de RUNNERS y avisos de código abierto."
+      },
+      "claudeDetail": {
+        "title": "Detalles de Claude",
+        "description": "Comando de inicio, hooks de estado, títulos de pestaña y análisis de uso."
       },
       "account": {
         "title": "Cuenta",

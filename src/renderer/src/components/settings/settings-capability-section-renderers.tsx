@@ -9,11 +9,12 @@ import { SettingsHostScopeUnavailableNotice } from './SettingsHostScopePicker'
 import { LOCAL_SETTINGS_HOST_SCOPE } from './settings-host-scope'
 import { wslHostDistroForTarget } from '@/lib/wsl-host-account-owner'
 import { translate } from '@/i18n/i18n'
+import { PromptSettingsPartProvider } from '@/lib/prompt-settings-parts'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import type { SettingsRenderContext } from './settings-render-context'
 
 export function renderAgentsSettingsSection(context: SettingsRenderContext): React.JSX.Element {
-  const { model, navigation, terminal, view } = context
+  const { navigation, view } = context
   return (
     <SettingsSection
       id="agents"
@@ -25,17 +26,25 @@ export function renderAgentsSettingsSection(context: SettingsRenderContext): Rea
       searchEntries={navigation.getSectionSearchEntries('agents')}
     >
       {view.isSectionMounted('agents') ? (
-        <AgentsPane
-          settings={model.settings}
-          updateSettings={model.updateSettings}
-          hostScope={model.settingsHostScope}
-          wslSupportedPlatform={terminal.localWslSupportedPlatform}
-          wslAvailable={terminal.localWindowsRuntimeCapabilities.wslAvailable}
-          wslDistros={terminal.localWindowsRuntimeCapabilities.wslDistros}
-          wslCapabilitiesLoading={terminal.localWindowsRuntimeCapabilities.isLoading}
-        />
+        <PromptSettingsPartProvider value="must">{agentsPane(context)}</PromptSettingsPartProvider>
       ) : null}
     </SettingsSection>
+  )
+}
+
+/** The Agents pane; Prompt draws its optional Claude rows again on the Claude Details page. */
+export function agentsPane(context: SettingsRenderContext): React.JSX.Element {
+  const { model, terminal } = context
+  return (
+    <AgentsPane
+      settings={model.settings}
+      updateSettings={model.updateSettings}
+      hostScope={model.settingsHostScope}
+      wslSupportedPlatform={terminal.localWslSupportedPlatform}
+      wslAvailable={terminal.localWindowsRuntimeCapabilities.wslAvailable}
+      wslDistros={terminal.localWindowsRuntimeCapabilities.wslDistros}
+      wslCapabilitiesLoading={terminal.localWindowsRuntimeCapabilities.isLoading}
+    />
   )
 }
 

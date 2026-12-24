@@ -39,7 +39,9 @@
       "start": "Yeni başlat",
       "resume": "Devam et",
       "showAll": "Tümünü göster…",
-      "launchFailed": "Claude bu seçeneklerle başlatılamadı."
+      "launchFailed": "Claude bu seçeneklerle başlatılamadı.",
+      "launchFailedCodex": "Codex bu seçeneklerle başlatılamadı.",
+      "program": "Program"
     },
     "about": {
       "menuLabel": "{{name}} Hakkında",
@@ -165,6 +167,8 @@
         "shellArgsGroup": "Kabuk Başlatma Argümanları"
       },
       "group": {
+        "basics": "Temel",
+        "optional": "İsteğe bağlı",
         "more": "Daha fazla",
         "claude": "Claude ve hesaplar",
         "tools": "Terminal ve araçlar",
@@ -179,6 +183,10 @@
       "about": {
         "title": "Hakkında",
         "description": "Sürüm, RUNNERS uygulamaları ve açık kaynak bildirimleri."
+      },
+      "claudeDetail": {
+        "title": "Claude ayrıntıları",
+        "description": "Başlatma komutu, durum kancaları, sekme adları ve kullanım analizi."
       },
       "account": {
         "title": "Hesap",

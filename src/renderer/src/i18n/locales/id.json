@@ -22992,7 +22992,9 @@
       "start": "Mulai baru",
       "resume": "Lanjutkan",
       "showAll": "Tampilkan semua…",
-      "launchFailed": "Tidak dapat memulai Claude dengan opsi ini."
+      "launchFailed": "Tidak dapat memulai Claude dengan opsi ini.",
+      "launchFailedCodex": "Tidak dapat memulai Codex dengan opsi ini.",
+      "program": "Program"
     },
     "sessionMove": {
       "waiting": "Sesi ini sedang bekerja. Sesi akan dipindahkan ke \"{{name}}\" setelah selesai.",
@@ -23073,6 +23075,8 @@
         "shellArgsGroup": "Argumen awal shell"
       },
       "group": {
+        "basics": "Dasar",
+        "optional": "Opsional",
         "more": "Lebih banyak",
         "claude": "Claude & Akun",
         "tools": "Terminal & Alat",
@@ -23087,6 +23091,10 @@
       "about": {
         "title": "Tentang",
         "description": "Versi, aplikasi RUNNERS, dan pemberitahuan sumber terbuka."
+      },
+      "claudeDetail": {
+        "title": "Detail Claude",
+        "description": "Perintah mulai, hook status, judul tab, dan analisis penggunaan."
       },
       "account": {
         "title": "Akun",

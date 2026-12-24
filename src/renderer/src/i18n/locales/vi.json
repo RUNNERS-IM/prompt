@@ -22992,7 +22992,9 @@
       "start": "Bắt đầu mới",
       "resume": "Tiếp tục",
       "showAll": "Hiện tất cả…",
-      "launchFailed": "Không thể khởi động Claude với các tùy chọn này."
+      "launchFailed": "Không thể khởi động Claude với các tùy chọn này.",
+      "launchFailedCodex": "Không thể khởi động Codex với các tùy chọn này.",
+      "program": "Chương trình"
     },
     "sessionMove": {
       "waiting": "Phiên này đang làm việc. Phiên sẽ được chuyển đến \"{{name}}\" khi hoàn tất.",
@@ -23073,6 +23075,8 @@
         "shellArgsGroup": "Đối số khởi động shell"
       },
       "group": {
+        "basics": "Cơ bản",
+        "optional": "Tùy chọn",
         "more": "Nhiều hơn",
         "claude": "Claude và tài khoản",
         "tools": "Terminal và công cụ",
@@ -23087,6 +23091,10 @@
       "about": {
         "title": "Giới thiệu",
         "description": "Phiên bản, ứng dụng RUNNERS và thông báo mã nguồn mở."
+      },
+      "claudeDetail": {
+        "title": "Chi tiết Claude",
+        "description": "Lệnh khởi chạy, hook trạng thái, tên tab và phân tích mức dùng."
       },
       "account": {
         "title": "Tài khoản",

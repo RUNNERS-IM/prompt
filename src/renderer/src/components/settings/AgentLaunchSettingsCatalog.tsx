@@ -53,6 +53,7 @@ import { buildCodexSessionSourceHomeControl } from './codex-session-source-home-
 import { buildDefaultAgentOpensAs } from './native-chat-provider-choice'
 import { useHostStructuredAgentsVersion } from '@/lib/chat-provider-agents'
 import { readNativeDetectedAgents } from '@/store/slices/local-detected-agent-store-state'
+import { PromptSettingsRow } from '@/lib/prompt-settings-parts'
 import { translate } from '@/i18n/i18n'
 
 export type AgentPermissionsRenderer = (props: AgentPermissionsSettingProps) => React.ReactNode
@@ -266,9 +267,11 @@ export function AgentLaunchSettingsCatalog({
         <SettingsSubsectionHeader
           title={translate('prompt.settings.claude.launchGroup', 'New sessions')}
         />
-        {permissionControl}
+        <PromptSettingsRow part="must">{permissionControl}</PromptSettingsRow>
         {claude ? (
-          <AgentCatalogRow {...rowProps(claude, detectedIds?.has('claude') ?? false)} />
+          <PromptSettingsRow part="optional">
+            <AgentCatalogRow {...rowProps(claude, detectedIds?.has('claude') ?? false)} />
+          </PromptSettingsRow>
         ) : null}
       </section>
     )

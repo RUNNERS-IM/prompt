@@ -27,6 +27,7 @@ import {
 } from '@/i18n/supported-languages'
 import { translate } from '@/i18n/i18n'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
+import { usePromptSettingsPart } from '@/lib/prompt-settings-parts'
 import type { UiLanguage } from '../../../../shared/ui-language'
 import { matchesSettingsSearch, normalizeSettingsSearchQuery } from './settings-search'
 import { usePluginLanguagePacks } from '@/store/plugin-language-packs'
@@ -55,6 +56,7 @@ export function AppearanceInterfaceSection({
   onRequestFontSuggestions,
   forceVisiblePrimary = false
 }: AppearanceInterfaceSectionProps): React.JSX.Element {
+  const promptPart = usePromptSettingsPart()
   const searchQuery = useAppStore((state) => state.settingsSearchQuery)
   const pluginLanguagePacks = usePluginLanguagePacks()
   const pluginIconThemes = usePluginIconThemes()
@@ -351,8 +353,15 @@ export function AppearanceInterfaceSection({
       <AppearanceInterfacePromptGroups
         isDesktopWindows={isDesktopWindows}
         forceVisiblePrimary={forceVisiblePrimary}
-        primaryRows={[themeRow, languageRow, zoomRow, fontRow]}
-        windowRows={[trayRow]}
+        primaryRows={
+          // Basics: theme, language, zoom. The IDE font shows under Terminal (1B).
+          promptPart === 'optional'
+            ? [fontRow]
+            : promptPart === 'must'
+              ? [themeRow, languageRow, zoomRow]
+              : [themeRow, languageRow, zoomRow, fontRow]
+        }
+        windowRows={promptPart === 'optional' ? [] : [trayRow]}
       />
     )
   }

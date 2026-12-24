@@ -23393,7 +23393,9 @@
       "start": "Start New",
       "resume": "Resume",
       "showAll": "Show all…",
-      "launchFailed": "Could not start Claude with these options."
+      "launchFailed": "Could not start Claude with these options.",
+      "launchFailedCodex": "Could not start Codex with these options.",
+      "program": "Program"
     },
     "sessionMove": {
       "waiting": "This session is working. It will move to '{{name}}' when it finishes.",
@@ -23474,6 +23476,8 @@
         "shellArgsGroup": "Shell Start Arguments"
       },
       "group": {
+        "basics": "Basics",
+        "optional": "Optional",
         "more": "More",
         "claude": "Claude & Accounts",
         "tools": "Terminal & Tools",
@@ -23488,6 +23492,10 @@
       "about": {
         "title": "About",
         "description": "Version, RUNNERS apps, and open source notices."
+      },
+      "claudeDetail": {
+        "title": "Claude Details",
+        "description": "Launch command, status hooks, tab titles, and usage analytics."
       },
       "account": {
         "title": "Account",

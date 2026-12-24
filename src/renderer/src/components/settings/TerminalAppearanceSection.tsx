@@ -38,6 +38,7 @@ import { isWebClientLocation } from '@/lib/web-client-location'
 import ghosttyIcon from '../../../../../resources/ghostty.svg'
 import { translate } from '@/i18n/i18n'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
+import { usePromptSettingsPart } from '@/lib/prompt-settings-parts'
 
 type TerminalAppearanceSectionProps = {
   settings: GlobalSettings
@@ -80,6 +81,7 @@ export function TerminalAppearanceSection({
   warpThemes,
   forceVisiblePrimary = false
 }: TerminalAppearanceSectionProps): React.JSX.Element {
+  const promptPart = usePromptSettingsPart()
   const searchQuery = useAppStore((state) => state.settingsSearchQuery)
   const isSearching = normalizeSettingsSearchQuery(searchQuery).length > 0
   const [themeSearch, setThemeSearch] = useState('')
@@ -182,7 +184,7 @@ export function TerminalAppearanceSection({
         'Terminal Typography'
       )}
       action={
-        showGhosttyImport ? (
+        showGhosttyImport && promptPart !== 'must' ? (
           <Button
             variant="outline"
             size="sm"
@@ -272,11 +274,12 @@ export function TerminalAppearanceSection({
         {showPrimaryTypography ? (
           <section>
             {typographyHeader}
-            {fontSizeRow}
-            {fontFamilyRow}
+            {/* Basics shows the size; the family and Ghostty import show under Terminal (1B). */}
+            {promptPart === 'optional' ? null : fontSizeRow}
+            {promptPart === 'must' ? null : fontFamilyRow}
           </section>
         ) : null}
-        {showThemeCatalog ? (
+        {showThemeCatalog && promptPart !== 'optional' ? (
           <TerminalThemeCatalogSection
             key={`theme-catalog-${preferredThemeTarget ?? 'manual'}`}
             settings={settings}

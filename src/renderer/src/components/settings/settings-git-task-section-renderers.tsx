@@ -43,12 +43,13 @@ export function renderGitSettingsSection(context: SettingsRenderContext): React.
               settingsSearchQuery={model.settingsSearchQuery}
             />
           )}
-          <div className={PROMPT_SIMPLE_SETTINGS ? 'pt-6' : undefined}>
+          {/* Prompt: API 한도 두 줄은 지웠다(2026-12-24 설정 정리 2B). */}
+          {PROMPT_SIMPLE_SETTINGS ? null : (
             <GitProviderApiBudgetPane
               settingsSearchQuery={model.settingsSearchQuery}
               target={model.settingsHostScope.target}
             />
-          </div>
+          )}
         </>
       ) : null}
     </SettingsSection>
