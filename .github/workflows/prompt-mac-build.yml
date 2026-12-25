@@ -21,7 +21,7 @@ on:
         type: string
         required: true
       with_template:
-        description: "orcad 템플릿을 받아 함께 묶는다"
+        description: 'orcad 템플릿을 받아 함께 묶는다'
         type: boolean
         required: true
 
@@ -232,10 +232,21 @@ jobs:
           name: orcad-template
           path: out/orcad-template
 
+      # Why: on the loaded Mac Studio, fseventsd sometimes stops delivering for a few minutes; the replacement
+      # watcher then never acks (run 51710046437), while the same build passed minutes later. A real regression
+      # fails all three tries.
       - name: Gate runtime file-watcher process isolation
         run: |
-          node config/scripts/runtime-file-watcher-fault-harness.mjs
-          ELECTRON_RUN_AS_NODE=1 pnpm exec electron config/scripts/runtime-file-watcher-fault-harness.mjs
+          gate() {
+            for try in 1 2 3; do
+              "$@" && return 0
+              echo "::warning::file-watcher harness failed (try $try/3); waiting 60s for system file events"
+              [ "$try" -lt 3 ] && sleep 60
+            done
+            return 1
+          }
+          gate node config/scripts/runtime-file-watcher-fault-harness.mjs
+          gate env ELECTRON_RUN_AS_NODE=1 pnpm exec electron config/scripts/runtime-file-watcher-fault-harness.mjs
 
       # 서명 → 공증 → 스테이플 → dmg/zip → (publish 면) 초안 릴리스에 올리기. latest-mac.yml 도 여기서 만든다.
       - name: Package, sign, notarize (macOS)
