@@ -341,7 +341,6 @@ jobs:
           # A rerun attempt re-uploads under the same name, which v4 otherwise refuses.
           overwrite: true
 
-
   # A GitHub Mac lane that never got a machine (cancelled) reruns on the office Mac Studio, so the release template
   # still qualifies both macOS slots; macos-15-intel runs x64 Node under Rosetta there. Real failures are not retried.
   persistence_mac_studio:
@@ -366,6 +365,10 @@ jobs:
     timeout-minutes: 90
     env:
       ORCA_BACKGROUND_LAUNCH: '1'
+      # Why: Vitest defaults to one worker per core (24 here); next to other builds that starved spawned
+      # children past their timeouts (run 51648304695); at 4 only the process-death files still failed, and
+      # config/vitest.config.ts now runs those after the rest.
+      VITEST_MAX_WORKERS: '4'
     steps:
       - name: Check whether the GitHub lane went without a machine
         id: lane

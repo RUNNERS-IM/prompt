@@ -20,7 +20,13 @@ const moduleCachePath = process.env.ORCA_UNIT_MODULE_CACHE_PATH
 const measurementFile = 'src/main/foreign-sqlite-readers/foreign-sqlite-reader-event-loop.test.ts'
 const paletteMeasurementFile =
   'src/renderer/src/lib/palette-match/palette-match-performance.test.ts'
-const measurementFiles = [measurementFile, paletteMeasurementFile]
+// Why: these kill a recovery child at exact write stages within 10 seconds; on a loaded 24-core Mac Studio
+// the children starved next to other suites (run 51648304695) although both files pass on their own.
+const processDeathFiles = [
+  'src/main/persistence/profile-state/profile-state-large-recovery-crash.test.ts',
+  'src/main/persistence/profile-state/profile-state-recovery-crash-boundaries.test.ts'
+]
+const measurementFiles = [measurementFile, paletteMeasurementFile, ...processDeathFiles]
 const phoneContractPattern = /\/mobile\/src\/.*\.(?:ts|tsx)(?:\?.*)?$/
 const transforms = {
   oxc: { exclude: [/\.js$/, phoneContractPattern] },
@@ -146,6 +152,18 @@ const projects = [
       exclude: testOptions.exclude,
       maxWorkers: 1,
       sequence: { groupOrder: 3 }
+    }
+  },
+  // Run the process-death suites after the main group so their children are not starved of CPU.
+  {
+    ...nodeProject,
+    test: {
+      ...nodeProject.test,
+      name: 'node-process-death',
+      include: processDeathFiles,
+      exclude: testOptions.exclude,
+      maxWorkers: 2,
+      sequence: { groupOrder: 4 }
     }
   }
 ]
