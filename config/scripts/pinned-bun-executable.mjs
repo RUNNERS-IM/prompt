@@ -6,6 +6,9 @@ export function readPinnedBunVersion(root) {
   return readFileSync(path.join(root, 'config', '.bun-version'), 'utf8').trim()
 }
 
+// Why 15 s: a 2 s limit failed the release typecheck on a loaded Mac Studio runner (2026-12-26).
+export const BUN_VERSION_PROBE_TIMEOUT_MS = 15_000
+
 /** `bun --version` of `program`, or null when it does not run. */
 export function probeBunVersion(program, root, runProcessSync) {
   try {
@@ -14,7 +17,7 @@ export function probeBunVersion(program, root, runProcessSync) {
       args: ['--version'],
       cwd: root,
       env: process.env,
-      timeoutMs: 2000,
+      timeoutMs: BUN_VERSION_PROBE_TIMEOUT_MS,
       maxOutputBytes: 4096
     })
     return probe.code === 0 && !probe.signal && !probe.timedOut ? probe.stdout.trim() : null

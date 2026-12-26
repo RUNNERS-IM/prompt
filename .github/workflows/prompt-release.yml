@@ -321,7 +321,9 @@ jobs:
           set -euo pipefail
           src=src/main/windows-update
           node --experimental-strip-types "$src/sign-windows-update.mjs" "$src/windows-update-signature.ts" dist "$src/public-keys.json" im.runners.prompt "$VERSION" stable x64
-          gh release upload "v$VERSION" dist/prompt-windows-setup.exe dist/prompt-windows-setup.exe.blockmap dist/latest.yml
+          # Why --clobber: rerunning only the failed jobs rebuilds Windows onto a draft that already holds
+          # these files from the first attempt (2026-12-26). The draft is not public yet, so replacing is safe.
+          gh release upload "v$VERSION" dist/prompt-windows-setup.exe dist/prompt-windows-setup.exe.blockmap dist/latest.yml --clobber
 
       - name: Keep the files of a test run
         if: env.PUBLISH != 'true'

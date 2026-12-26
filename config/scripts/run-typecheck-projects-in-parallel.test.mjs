@@ -234,7 +234,7 @@ describe('local and CI compiler selection', () => {
           resolveBunExecutable: (directory, hint) =>
             resolveTypecheckBunExecutable(directory, hint, execute)
         })
-      ).toThrow(/Bun version probe timed out after 2000 ms: .*or pass --compiler=native\./)
+      ).toThrow(/Bun version probe timed out after 15000 ms: .*or pass --compiler=native\./)
       expect(() => resolveTypecheckBunExecutable(root, null, execute)).toThrow(
         /Retry when the host is less busy\.$/
       )
