@@ -4,6 +4,7 @@ import { getConnectionIdFromState } from '@/lib/connection-owner-resolution'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { buildAgentResumeStartupPlan } from '@/lib/tui-agent-startup'
+import { claudeResumeSessionName } from '@/lib/claude-resume-session-name'
 import { tuiAgentToAgentKind } from '@/lib/telemetry'
 import { persistAgentLaunchTabOrder } from '@/lib/launch-agent-tab-order'
 import {
@@ -79,7 +80,8 @@ export function launchSleepingAgentSession(
     agentHostPlatform: resumeTarget.agentHostPlatform,
     shell: resumeTarget.shell,
     launchCwd: state.getKnownWorktreeById(record.worktreeId)?.path,
-    recordedCwdNotice: resumeRecordedCwdNotice
+    recordedCwdNotice: resumeRecordedCwdNotice,
+    sessionName: claudeResumeSessionName(state, record.worktreeId, record.tabId)
   })
   if (!startupPlan) {
     toast.error(

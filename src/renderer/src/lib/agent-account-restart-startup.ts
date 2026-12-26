@@ -1,6 +1,7 @@
 import { getConnectionIdFromState } from '@/lib/connection-owner-resolution'
 import { useAppStore, type AppState } from '@/store'
 import { buildAgentResumeStartupPlan } from '@/lib/tui-agent-startup'
+import { claudeResumeSessionName } from '@/lib/claude-resume-session-name'
 import {
   resolveRuntimeHostReportedPlatform,
   resolveRuntimeHostTerminalWindowsShell,
@@ -125,7 +126,8 @@ export function resolveAgentAccountRestartResumeStartup(
         args.worktreeId,
         getExecutionHostIdForWorktree(state, args.worktreeId)
       )?.path,
-    recordedCwdNotice: resumeRecordedCwdNotice
+    recordedCwdNotice: resumeRecordedCwdNotice,
+    sessionName: claudeResumeSessionName(state, args.worktreeId, args.tabId)
   })
   if (!startupPlan) {
     return null

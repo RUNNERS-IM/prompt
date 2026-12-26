@@ -7,6 +7,8 @@ import { parseWorkspaceKey } from '../../../../../shared/workspace-scope'
 import { useAppStore } from '@/store'
 import { createBrowserUuid } from '@/lib/browser-uuid'
 import { buildAgentResumeStartupPlan } from '@/lib/tui-agent-startup'
+import { claudeResumeSessionName } from '@/lib/claude-resume-session-name'
+import { parsePaneKey } from '../../../../../shared/stable-pane-id'
 import {
   resolveRuntimeHostReportedPlatform,
   resolveRuntimeHostTerminalWindowsShell,
@@ -133,7 +135,12 @@ export function bindBuildColdRestoreAgentResumeStartup(session: ConnectPanePtySe
       agentHostPlatform: resumeTarget.agentHostPlatform,
       shell: resumeTarget.shell,
       launchCwd: session.worktree?.path,
-      recordedCwdNotice: resumeRecordedCwdNotice
+      recordedCwdNotice: resumeRecordedCwdNotice,
+      sessionName: claudeResumeSessionName(
+        state,
+        session.deps.worktreeId,
+        parsePaneKey(session.cacheKey)?.tabId
+      )
     })
     if (!startupPlan) {
       return null

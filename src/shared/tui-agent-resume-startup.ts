@@ -46,6 +46,8 @@ export function buildAgentResumeStartupPlan(args: {
   fork?: boolean
   /** OS that runs the agent when `platform` only picks quoting; null when unreported. */
   agentHostPlatform?: NodeJS.Platform | null
+  /** The name someone set on the tab; Claude shows it on its prompt box instead of an inherited title. */
+  sessionName?: string | null
 }): AgentStartupPlan | null {
   const resumeArgv = args.fork
     ? getAgentForkArgv(args.agent, args.providerSession)
@@ -64,10 +66,16 @@ export function buildAgentResumeStartupPlan(args: {
   // conversation under the folder it starts in, so it alone still moves there when it can.
   const staysInTabFolder = args.agent !== 'gemini'
   // Codex otherwise asks for its old folder, even if deleted (#17745). Keep before resume so argv removal preserves the folder choice.
-  const argv =
+  const codexArgv =
     args.agent === 'codex' && (args.resumeInLaunchCwd || recordedCwd)
       ? [resumeArgv[0], '-c', 'tui.resume_cwd=current', ...resumeArgv.slice(1)]
       : resumeArgv
+  // Why: Claude Code 2.1 draws the conversation title on the prompt box border, and a fork keeps the
+  // source's title, so a moved session showed a stray alert sentence there (m1-pro-1, 2026-12-26).
+  // An empty --name does not clear that title; only a non-empty one replaces it.
+  const sessionName = args.sessionName?.trim()
+  const argv =
+    args.agent === 'claude' && sessionName ? [...codexArgv, '--name', sessionName] : codexArgv
   const shell = resolveStartupShell(args.platform, args.shell)
   // Why: Codex restores a resumed thread's saved permissions unless the launch passes one, so
   // replaying Orca's launch-time flag would undo a change made inside the session (#10886).

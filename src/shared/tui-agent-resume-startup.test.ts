@@ -58,3 +58,29 @@ describe('resume folder (decision 2026-11-06 1C 2B)', () => {
     expect(resume('gemini', '/repo/pkg', '/repo')).toMatch(/^cd '\/repo\/pkg'; /)
   })
 })
+
+describe('Claude session name on the prompt box (m1-pro-1, 2026-12-26)', () => {
+  const named = (agent: 'claude' | 'codex', sessionName: string | null, fork = false) =>
+    buildAgentResumeStartupPlan({
+      agent,
+      providerSession: { key: 'session_id', id: 's1', cwd: '/repo' },
+      cmdOverrides: {},
+      platform: 'darwin',
+      launchCwd: '/repo',
+      sessionName,
+      fork
+    })?.launchCommand
+
+  it('passes the tab name so a forked title cannot sit on the prompt box', () => {
+    expect(named('claude', '[RUNNERS] m1-pro-1(센스)')).toBe(
+      "claude '--resume' 's1' '--name' '[RUNNERS] m1-pro-1(센스)'"
+    )
+    expect(named('claude', 'A', true)).toBe("claude '--resume' 's1' '--fork-session' '--name' 'A'")
+  })
+
+  it('leaves the command alone without a name, and for other agents', () => {
+    expect(named('claude', null)).toBe("claude '--resume' 's1'")
+    expect(named('claude', '   ')).toBe("claude '--resume' 's1'")
+    expect(named('codex', 'A')).not.toContain('--name')
+  })
+})
