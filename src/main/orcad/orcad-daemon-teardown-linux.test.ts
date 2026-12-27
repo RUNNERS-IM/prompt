@@ -10,6 +10,7 @@ import { cleanupDaemonForProtocol } from '../daemon/daemon-protocol-cleanup'
 import {
   __setDaemonProcessTableReaderForTests,
   killAndAwaitExit,
+  EXIT_WAIT_MS,
   killProfileDaemons,
   recordProfileDaemons,
   waitForProcessExit
@@ -87,7 +88,7 @@ describe('daemon teardown exit proof', () => {
       const rejected = expect(waitForProcessExit([process.pid])).rejects.toThrow(
         `Processes did not exit: ${process.pid}`
       )
-      await vi.advanceTimersByTimeAsync(10_000)
+      await vi.advanceTimersByTimeAsync(EXIT_WAIT_MS)
       await rejected
       expect(() => process.kill(process.pid, 0)).not.toThrow()
     } finally {
@@ -113,7 +114,7 @@ describe('daemon teardown exit proof', () => {
           readStat: async () => stat
         })
       ).rejects.toThrow('Processes did not exit: 42')
-      await vi.advanceTimersByTimeAsync(10_000)
+      await vi.advanceTimersByTimeAsync(EXIT_WAIT_MS)
       await rejected
     } finally {
       vi.useRealTimers()
@@ -130,7 +131,7 @@ describe('daemon teardown exit proof', () => {
           readStat: () => new Promise(() => {})
         })
       ).rejects.toThrow('Processes did not exit: 42')
-      await vi.advanceTimersByTimeAsync(10_000)
+      await vi.advanceTimersByTimeAsync(EXIT_WAIT_MS)
       await rejected
     } finally {
       vi.useRealTimers()
@@ -155,7 +156,7 @@ describe('daemon teardown exit proof', () => {
             readStat
           })
         ).rejects.toThrow('Processes did not exit: 42')
-        await vi.advanceTimersByTimeAsync(10_000)
+        await vi.advanceTimersByTimeAsync(EXIT_WAIT_MS)
         await rejected
         expect(readStat).not.toHaveBeenCalled()
       } finally {
@@ -188,7 +189,7 @@ describe('daemon teardown exit proof', () => {
         const rejected = expect(
           waitForProcessExit([42], { platform, signalProcess: () => {}, readStat })
         ).rejects.toThrow('Processes did not exit: 42')
-        await vi.advanceTimersByTimeAsync(10_000)
+        await vi.advanceTimersByTimeAsync(EXIT_WAIT_MS)
         await rejected
         expect(readStat).not.toHaveBeenCalled()
       } finally {
@@ -249,7 +250,7 @@ describe('profile daemon cleanup after loss of contact', () => {
         () => null,
         (error: unknown) => error
       )
-      await vi.advanceTimersByTimeAsync(10_000)
+      await vi.advanceTimersByTimeAsync(EXIT_WAIT_MS)
       expect(await result).toMatchObject({
         errors: [expect.objectContaining({ message: `Processes did not exit: ${process.pid}` })]
       })
@@ -314,7 +315,7 @@ describe('profile daemon cleanup after loss of contact', () => {
         () => null,
         (error: unknown) => error
       )
-      await vi.advanceTimersByTimeAsync(10_100)
+      await vi.advanceTimersByTimeAsync(EXIT_WAIT_MS + 100)
       expect(await result).toMatchObject({
         errors: [
           expect.objectContaining({

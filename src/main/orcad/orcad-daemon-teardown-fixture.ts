@@ -18,7 +18,9 @@ import { cleanupDaemonForProtocol } from '../daemon/daemon-protocol-cleanup'
 import type { WindowsProcessIdentityRow } from '../windows/windows-process-table'
 import type { spawnProcess } from '@orca/process-host'
 
-const EXIT_WAIT_MS = 10_000
+// Why 30 s: a Windows arm64 runner took longer than 10 s to report a stopped daemon gone (run 52076851441).
+// Processes that exit sooner still return at the first poll after they go.
+export const EXIT_WAIT_MS = 30_000
 const POLL_MS = 50
 const REMOVE_ATTEMPTS = 8
 const REMOVE_RETRY_MS = 150

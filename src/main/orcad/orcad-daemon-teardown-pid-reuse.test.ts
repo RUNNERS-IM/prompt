@@ -7,6 +7,7 @@ import { cleanupDaemonForProtocol } from '../daemon/daemon-protocol-cleanup'
 import type { WindowsProcessIdentityRow } from '../windows/windows-process-table'
 import {
   __setDaemonProcessTableReaderForTests,
+  EXIT_WAIT_MS,
   killProfileDaemons,
   recordProfileDaemons
 } from './orcad-daemon-teardown-fixture'
@@ -55,7 +56,7 @@ describe('daemon descendant walk under Windows pid reuse', () => {
       () => null,
       (error: unknown) => error
     )
-    await vi.advanceTimersByTimeAsync(10_100)
+    await vi.advanceTimersByTimeAsync(EXIT_WAIT_MS + 100)
     return result
   }
 

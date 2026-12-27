@@ -385,12 +385,31 @@ const workerSmokes = [
   { label: 'foreign SQLite reader worker', smoke: smokeForeignSqliteReaderWorker },
   { label: 'session scanner service', smoke: smokeSessionScannerService }
 ]
+// Why: on the loaded Mac Studio, fseventsd sometimes stops delivering for a few minutes, so the packaged
+// runtime preflight timed out on its file-watcher probe (run 52076851441) as the release gate did in run
+// 51710046437. Only that timeout is retried; a real regression still fails all three tries.
+const WATCHER_STALL = /Bundled file watcher readiness timed out/
+async function smokeWithWatcherRetry(label, run) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await run()
+    } catch (error) {
+      if (attempt >= 3 || !WATCHER_STALL.test(String(error?.message ?? error))) {
+        throw error
+      }
+      console.warn(
+        `[build-orcad] ${label}: file watcher stalled (try ${attempt}/3); retrying in 30s`
+      )
+      await new Promise((resolve) => setTimeout(resolve, 30_000))
+    }
+  }
+}
 // Each shipped child is checked under the build's Node and, when set, the pinned runtime.
 for (const { label, smoke } of workerSmokes) {
   try {
-    await smoke(OUT_DIR)
+    await smokeWithWatcherRetry(label, () => smoke(OUT_DIR))
     if (nodeRuntimePath) {
-      await smoke(OUT_DIR, { runtimePath: nodeRuntimePath })
+      await smokeWithWatcherRetry(label, () => smoke(OUT_DIR, { runtimePath: nodeRuntimePath }))
     }
   } catch (error) {
     console.error(`[build-orcad] ${label} check failed:`, error)
