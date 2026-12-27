@@ -362,7 +362,9 @@ jobs:
     runs-on: [self-hosted, macOS, ARM64, m2-ultra-sun-1]
     # Why: the shared Mac Studio also runs other repos' builds; under load install alone took 20 minutes and both
     # lanes were cut at 45 minutes (run 51612788459) while their tests were still passing.
-    timeout-minutes: 90
+    # Why 180: the release lane waited 70 minutes behind a capture job on the Studio and was cut at 90 before a test ran
+    # (run 51710046437, 2026-12-25). Decision 1B: raise the limits only; heavy-run order stays first come, first served.
+    timeout-minutes: 180
     env:
       ORCA_BACKGROUND_LAUNCH: '1'
       # Why: Vitest defaults to one worker per core (24 here); next to other builds that starved spawned
@@ -400,7 +402,7 @@ jobs:
           [ "$SLOT" = "darwin-${{ matrix.arch }}" ] || { echo "Expected darwin-${{ matrix.arch }}, got $SLOT" >&2; exit 1; }
           # The Mac Studio serves other repositories too; heavy steps wait their turn there.
           HEAVY="$HOME/git/claude-config/bin/heavy-run"
-          [ -x "$HEAVY" ] && echo "HEAVY=$HEAVY --name Prompt-template" >> "$GITHUB_ENV" || true
+          [ -x "$HEAVY" ] && echo "HEAVY=$HEAVY --name Prompt-template --wait-minutes 150" >> "$GITHUB_ENV" || true
       - uses: ./.github/actions/prepare-orcad-prebuilds
         if: steps.lane.outputs.rerun == 'true'
       - uses: actions/download-artifact@v8
@@ -678,8 +680,8 @@ jobs:
       contents: read
       actions: read
     runs-on: ${{ inputs.fast_runners && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
-    # A cancelled GitHub Mac lane is followed by its Mac Studio reruns, which run one after the other (up to 90 minutes each).
-    timeout-minutes: 240
+    # A cancelled GitHub Mac lane is followed by its Mac Studio reruns, which run one after the other (up to 180 minutes each).
+    timeout-minutes: 300
     outputs:
       ready: ${{ steps.assembled.outputs.ready }}
     steps:
