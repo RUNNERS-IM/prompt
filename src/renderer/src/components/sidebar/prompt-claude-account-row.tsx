@@ -9,7 +9,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -320,8 +319,12 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
               )
             })}
           </div>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={openManage} data-prompt-claude-account-action="manage">
+          {/* Why spacing, not a rule: the product avoids divider lines between groups. */}
+          <DropdownMenuItem
+            onSelect={openManage}
+            data-prompt-claude-account-action="manage"
+            className="mt-2"
+          >
             {translate('prompt.claudeAccount.manage', 'Add or manage accounts…')}
           </DropdownMenuItem>
         </DropdownMenuContent>
