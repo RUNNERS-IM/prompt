@@ -1,3 +1,4 @@
+import { quoteStartupArg, type AgentStartupShell } from './tui-agent-startup-shell'
 /**
  * Prompt windows: any number of full Prompt windows (Cmd+N, "Open in New Window" on a project).
  * Each terminal tab is shown by exactly one window. Main keeps a table "tab id -> window key";
@@ -44,14 +45,78 @@ const CLAUDE_SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
  * Command that starts a copy of a Claude session: the same conversation under a new id, so the
  * original keeps running on its own (claude --fork-session). Null for anything but a session id.
  */
-export function promptClaudeSessionCopyCommand(sessionId: string): string | null {
-  return CLAUDE_SESSION_ID.test(sessionId) ? `claude --resume ${sessionId} --fork-session` : null
+export function promptClaudeSessionCopyCommand(
+  sessionId: string,
+  name?: string | null,
+  shell: AgentStartupShell = 'posix'
+): string | null {
+  if (!CLAUDE_SESSION_ID.test(sessionId)) {
+    return null
+  }
+  const base = `claude --resume ${sessionId} --fork-session`
+  const title = name?.trim().replace(/\p{Cc}+/gu, ' ')
+  if (!title) {
+    return base
+  }
+  // 명령 프롬프트는 큰따옴표 안에서도 환경 변수를 펼친다. 특수 문자는 인코딩한 인수로만 전달한다.
+  if (shell === 'cmd' && /["%!^&|<>()]|\\$/.test(title)) {
+    const encoded = btoa(
+      Array.from(new TextEncoder().encode(title), (byte) => String.fromCharCode(byte)).join('')
+    )
+    return `powershell.exe -NoProfile -Command "${base} --name ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encoded}')))"`
+  }
+  return `${base} --name ${quoteStartupArg(title, shell)}`
 }
 
-/** Main only runs commands this file builds, never free text from a window. */
-export function isPromptClaudeSessionCopyCommand(command: string): boolean {
-  const match = /^claude --resume (\S+) --fork-session$/.exec(command)
-  return match !== null && promptClaudeSessionCopyCommand(match[1]!) === command
+export function promptClaudeSessionCopyId(
+  command: string,
+  shell: AgentStartupShell
+): string | null {
+  const match = /^claude --resume (\S+) --fork-session(?: --name (.+))?$/.exec(command)
+  if (!match) {
+    if (shell !== 'cmd') {
+      return null
+    }
+    const encoded =
+      /^powershell\.exe -NoProfile -Command "claude --resume (\S+) --fork-session --name .*FromBase64String\('([A-Za-z0-9+/]+=*)'\)/.exec(
+        command
+      )
+    if (!encoded) {
+      return null
+    }
+    try {
+      const title = new TextDecoder().decode(
+        Uint8Array.from(atob(encoded[2]!), (char) => char.charCodeAt(0))
+      )
+      return promptClaudeSessionCopyCommand(encoded[1]!, title, shell) === command
+        ? encoded[1]!
+        : null
+    } catch {
+      return null
+    }
+  }
+  const id = match[1]!
+  const arg = match[2]
+  if (!arg) {
+    return promptClaudeSessionCopyCommand(id) === command ? id : null
+  }
+  const title =
+    shell === 'cmd'
+      ? arg.slice(1, -1)
+      : shell === 'powershell'
+        ? arg.slice(1, -1).replace(/(['‘’‚‛])\1/g, '$1')
+        : arg.replace(
+            /'([^']*)'|"(')"|"(\\\\)"/g,
+            (_full, literal, apostrophe) => literal ?? apostrophe ?? '\\'
+          )
+  return promptClaudeSessionCopyCommand(id, title, shell) === command ? id : null
+}
+
+export function isPromptClaudeSessionCopyCommand(
+  command: string,
+  shell: AgentStartupShell = 'posix'
+): boolean {
+  return promptClaudeSessionCopyId(command, shell) !== null
 }
 
 export const PROMPT_WINDOWS_CHANNELS = {

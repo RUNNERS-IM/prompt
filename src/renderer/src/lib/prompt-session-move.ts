@@ -1,3 +1,4 @@
+import { copyShell, copyTitle } from '@/lib/prompt-copy-title'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
@@ -227,7 +228,9 @@ async function runMove(
     return { moved: false, reason: 'source-gone' }
   }
   const sessionId = resolvePromptMovableSessionId(state, paneKey)
-  const command = sessionId ? promptClaudeSessionCopyCommand(sessionId) : null
+  const command = sessionId
+    ? promptClaudeSessionCopyCommand(sessionId, copyTitle(sourceTabId), copyShell(targetWorktreeId))
+    : null
   if (!sessionId || !command) {
     toast.error(
       translate('prompt.sessionMove.noSession', 'This session has no Claude conversation to move.')

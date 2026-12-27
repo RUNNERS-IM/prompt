@@ -1,3 +1,4 @@
+import { copyShell, copyTitle } from '@/lib/prompt-copy-title'
 import React, { useCallback, useMemo, useRef } from 'react'
 import {
   DndContext,
@@ -21,7 +22,7 @@ import { mainWorktreeIdOf, openPromptSessionCopyInWorkspace } from '@/lib/prompt
 import { movePromptClaudeSession } from '@/lib/prompt-session-move'
 import { translate } from '@/i18n/i18n'
 import { toast } from 'sonner'
-import { promptClaudeSessionCopyCommand } from '../../../../shared/prompt-windows'
+import { promptClaudeSessionCopyId } from '../../../../shared/prompt-windows'
 import { moveShellTabToWorkspace } from '@/lib/shell-tab-workspace-move'
 import { resolvePromptMovableSessionId } from '@/lib/prompt-session-copy-origin'
 import {
@@ -137,6 +138,8 @@ export function planPromptSessionDropFromStore(args: {
     panes:
       args.panes?.map((pane) => ({
         agentType: pane.agentType,
+        name: copyTitle(pane.paneKey.split(':')[0]!),
+        shell: copyShell(args.targetWorktreeId ?? args.sourceWorktreeId),
         sessionId: resolvePromptMovableSessionId(state, pane.paneKey)
       })) ?? null
   })
@@ -157,7 +160,7 @@ export function commitPromptSessionCrossWorkspaceDrop(args: {
 }): PromptSessionDropPlan {
   const plan = planPromptSessionDropFromStore(args)
   if (plan.kind === 'fork') {
-    const paneKey = claudePaneKeyOf(args.panes, plan.command)
+    const paneKey = claudePaneKeyOf(args.panes, plan.command, plan.targetWorktreeId)
     if (args.copy || !paneKey) {
       openPromptSessionCopyInWorkspace(plan.targetWorktreeId, plan.command)
     } else {
@@ -183,15 +186,15 @@ export function commitPromptSessionCrossWorkspaceDrop(args: {
 /** The dragged tab's pane whose live conversation the copy command resumes. */
 function claudePaneKeyOf(
   panes: readonly PromptSessionDragPane[] | null,
-  command: string
+  command: string,
+  targetWorktreeId: string
 ): string | null {
   const state = useAppStore.getState()
+  const origin = promptClaudeSessionCopyId(command, copyShell(targetWorktreeId))
   for (const pane of panes ?? []) {
-    if (pane.agentType !== 'claude') {
-      continue
-    }
-    const sessionId = resolvePromptMovableSessionId(state, pane.paneKey)
-    if (sessionId && command === promptClaudeSessionCopyCommand(sessionId)) {
+    const sessionId =
+      pane.agentType === 'claude' && resolvePromptMovableSessionId(state, pane.paneKey)
+    if (sessionId && sessionId === origin) {
       return pane.paneKey
     }
   }

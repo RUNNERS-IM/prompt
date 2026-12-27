@@ -1,3 +1,4 @@
+import { copyCommandShell } from './prompt-copy-shell'
 import { app, ipcMain, type BrowserWindow } from 'electron'
 import { randomUUID } from 'node:crypto'
 import type { Store } from '../persistence'
@@ -276,7 +277,7 @@ function installIpc(): void {
     if (
       typeof worktreeId === 'string' &&
       typeof command === 'string' &&
-      isPromptClaudeSessionCopyCommand(command)
+      isPromptClaudeSessionCopyCommand(command, copyCommandShell(store))
     ) {
       const key = newWindowKey()
       focusRequests.set(key, { worktreeId, tabId: null, startCommand: command })

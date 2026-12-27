@@ -1,3 +1,5 @@
+import { terminalTabSetName } from '../../../../shared/tab-title-resolution'
+import { copyShell } from '@/lib/prompt-copy-title'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, Layers, Pencil, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -308,7 +310,11 @@ export function withPromptSessionRowMenu<
     const session = agent.entry.providerSession
     const copyCommand =
       agent.agentType === 'claude' && session?.key === 'session_id'
-        ? promptClaudeSessionCopyCommand(session.id)
+        ? promptClaudeSessionCopyCommand(
+            session.id,
+            terminalTabSetName(agent.tab),
+            copyShell(agent.tab.worktreeId)
+          )
         : null
     return (
       <PromptSessionRowMenu

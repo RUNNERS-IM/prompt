@@ -1,3 +1,4 @@
+import { copyShell } from './prompt-copy-title'
 import { useEffect } from 'react'
 import { useAppStore } from '@/store'
 import { revealWorkspaceSurface } from '@/lib/workspace-surface-reveal'
@@ -5,6 +6,7 @@ import { focusTerminalInitiatedTab } from '@/hooks/ipc-events/terminal-command-s
 import { persistAgentLaunchTabOrder } from '@/lib/launch-agent-tab-order'
 import {
   isPromptClaudeSessionCopyCommand,
+  promptClaudeSessionCopyId,
   PROMPT_MAIN_WINDOW_KEY,
   PROMPT_OPEN_REPO_QUERY,
   PROMPT_WINDOW_QUERY,
@@ -105,18 +107,18 @@ export function openPromptSessionCopyInWorkspace(
   worktreeId: string,
   command: string
 ): string | null {
-  if (!isPromptClaudeSessionCopyCommand(command)) {
+  if (!isPromptClaudeSessionCopyCommand(command, copyShell(worktreeId))) {
     return null
   }
   const tabId = startTabWithCommand(worktreeId, command)
-  rememberCopyOrigin(tabId, command)
+  rememberCopyOrigin(tabId, command, worktreeId)
   showTab(worktreeId, tabId)
   return tabId
 }
 
 /** The copy holds the source conversation until its next message; remember which one. */
-function rememberCopyOrigin(tabId: string, command: string): void {
-  const sessionId = /^claude --resume (\S+) --fork-session$/.exec(command)?.[1]
+function rememberCopyOrigin(tabId: string, command: string, worktreeId: string): void {
+  const sessionId = promptClaudeSessionCopyId(command, copyShell(worktreeId))
   if (sessionId) {
     rememberPromptSessionCopyOrigin(tabId, sessionId)
   }
@@ -132,11 +134,11 @@ export function duplicatePromptSession(
   sourceTabId: string,
   command: string
 ): string | null {
-  if (!isPromptClaudeSessionCopyCommand(command)) {
+  if (!isPromptClaudeSessionCopyCommand(command, copyShell(worktreeId))) {
     return null
   }
   const tabId = startTabWithCommand(worktreeId, command)
-  rememberCopyOrigin(tabId, command)
+  rememberCopyOrigin(tabId, command, worktreeId)
   placeTabAfter(worktreeId, tabId, sourceTabId)
   showTab(worktreeId, tabId)
   return tabId

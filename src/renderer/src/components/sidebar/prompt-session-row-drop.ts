@@ -1,3 +1,4 @@
+import type { AgentStartupShell } from '../../../../shared/tui-agent-startup-shell'
 import { promptClaudeSessionCopyCommand } from '../../../../shared/prompt-windows'
 
 /**
@@ -39,7 +40,9 @@ export type PromptSessionDropPlan =
 /** One pane of the dragged tab that may hold a conversation. */
 export type PromptSessionDropPane = {
   agentType: string
-  /** The pane's live provider session id (resolvePaneAgentSessionId), or null. */
+  name?: string
+  shell?: AgentStartupShell
+  /** 이 칸에서 지금 쓰는 세션 번호. 없으면 복제할 수 없다. */
   sessionId: string | null
 }
 
@@ -69,7 +72,7 @@ export function planPromptSessionDrop(args: {
     if (pane.agentType !== 'claude' || !pane.sessionId) {
       continue
     }
-    const command = promptClaudeSessionCopyCommand(pane.sessionId)
+    const command = promptClaudeSessionCopyCommand(pane.sessionId, pane.name, pane.shell)
     if (command) {
       commands.add(command)
     }

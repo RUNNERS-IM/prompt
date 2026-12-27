@@ -108,6 +108,23 @@ describe('dropping a session row on another workspace', () => {
     await flush()
   })
 
+  it('복제할 때 원래 탭에 붙인 한글 이름을 넘긴다', async () => {
+    const { commitPromptSessionCrossWorkspaceDrop } = await import('./prompt-session-row-drag')
+    const store = seededStore()
+    store.getState().tabsByWorktree[SOURCE]![0]!.customTitle = '[센스] 홈'
+    const plan = commitPromptSessionCrossWorkspaceDrop({
+      tabId: 't1',
+      sourceWorktreeId: SOURCE,
+      targetWorktreeId: OTHER,
+      panes: CLAUDE_PANES,
+      copy: true
+    })
+    expect(plan).toMatchObject({
+      kind: 'fork',
+      command: `claude --resume ${SESSION} --fork-session --name '[센스] 홈'`
+    })
+  })
+
   it('with ⌥ held, opens a copy of the Claude session in a new tab there and shows it', async () => {
     const { commitPromptSessionCrossWorkspaceDrop } = await import('./prompt-session-row-drag')
     for (const target of [SIBLING, OTHER]) {
