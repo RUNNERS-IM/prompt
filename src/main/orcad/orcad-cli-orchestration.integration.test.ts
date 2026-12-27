@@ -58,6 +58,10 @@ function serverCliLauncher(userData: string): string {
   return launcher
 }
 
+// Why 60 s per call: the packaged Node launcher cold-starts in about 15 s on the busy Mac Studio
+// release lane, so the old 15 s window failed with code null before the RPC was ever answered.
+const CLI_CALL_TIMEOUT_MS = 60_000
+
 it.skipIf(skip)(
   'the packaged launcher delivers ask and resume RPCs to its owning host',
   async () => {
@@ -148,7 +152,7 @@ it.skipIf(skip)(
           args: ['orchestration', 'ask', '--from', 'term_worker', flag, value, '--json'],
           env,
           cwd: home,
-          timeoutMs: 15_000
+          timeoutMs: CLI_CALL_TIMEOUT_MS
         })
         expect(result.code, `${result.stderr}\n${result.stdout}`).toBe(0)
         expect(JSON.parse(result.stdout)).toMatchObject({ result: { answer: 'yes' } })
@@ -164,7 +168,7 @@ it.skipIf(skip)(
         program: launcher,
         args: ['--version'],
         env,
-        timeoutMs: 15_000
+        timeoutMs: CLI_CALL_TIMEOUT_MS
       })
       const packageMetadata: unknown = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
       expect(version.code, version.stderr).toBe(0)
@@ -180,5 +184,5 @@ it.skipIf(skip)(
       rmSync(root, { recursive: true, force: true })
     }
   },
-  45_000
+  CLI_CALL_TIMEOUT_MS * 3 + 30_000
 )

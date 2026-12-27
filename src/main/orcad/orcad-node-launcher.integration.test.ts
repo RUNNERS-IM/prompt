@@ -27,7 +27,9 @@ const skip = skipForMissingInputs(
   pinnedNode ? [] : ['the pinned Node (ORCA_PINNED_NODE or out/runtimes)']
 )
 
-describe.skipIf(skip)('real pinned-Node launcher lifecycle', () => {
+// Why 90 s: each lifecycle case takes about 16 s on the busy Mac Studio release lane, so the
+// global 30 s limit left no room for a delayed startup plus the drain.
+describe.skipIf(skip)('real pinned-Node launcher lifecycle', { timeout: 90_000 }, () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), 'orca-node-launcher-'))
     ;({ slotDir, runtime: slotRuntime } = await writeNodeSlotFixture(directory, pinnedNode!))
