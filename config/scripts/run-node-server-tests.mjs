@@ -63,16 +63,7 @@ function run(program, args) {
 
 if (artifact) {
   const nonce = randomUUID()
-  const result = runProcessSync({
-    program: runtimePath,
-    args: [join(packageDir, ORCAD_SERVER_ENTRY_FILENAME), ORCAD_PROFILE_PREFLIGHT_FLAG, nonce],
-    cwd: root,
-    env,
-    timeoutMs: 90_000
-  })
-  if (result.code !== 0 || result.timedOut || result.outputTruncated) {
-    throw new Error(`Bundled runtime readiness failed: ${describeProcessFailure(result)}`)
-  }
+  const result = await bundledRuntimePreflight(nonce)
   const response = parseOrcadProfilePreflight(
     result.stdout,
     nonce,
@@ -90,6 +81,31 @@ run(runtimePath, [
   'config/vitest.config.ts',
   ...(testArgs.length > 0 ? testArgs : defaultTestArgs())
 ])
+
+// Why retry only the watcher stall: on a busy Mac Studio lane fseventsd can miss the 15 s
+// watcher readiness window; any other preflight failure is a real packaging fault.
+async function bundledRuntimePreflight(nonce) {
+  for (let attempt = 1; ; attempt += 1) {
+    const result = runProcessSync({
+      program: runtimePath,
+      args: [join(packageDir, ORCAD_SERVER_ENTRY_FILENAME), ORCAD_PROFILE_PREFLIGHT_FLAG, nonce],
+      cwd: root,
+      env,
+      timeoutMs: 90_000
+    })
+    if (result.code === 0 && !result.timedOut && !result.outputTruncated) {
+      return result
+    }
+    const watcherStall = /Bundled file watcher readiness timed out/.test(
+      String(result.stderr ?? '')
+    )
+    if (attempt >= 3 || !watcherStall) {
+      throw new Error(`Bundled runtime readiness failed: ${describeProcessFailure(result)}`)
+    }
+    console.warn(`[run-node-server-tests] file watcher stalled (try ${attempt}/3); retrying in 30s`)
+    await new Promise((done) => setTimeout(done, 30_000))
+  }
+}
 
 function defaultTestArgs() {
   // Vitest 5 ignores CLI --exclude for inline projects; resolve/filter substring selectors first. Electron probes belong in desktop jobs, not displayless containers.
