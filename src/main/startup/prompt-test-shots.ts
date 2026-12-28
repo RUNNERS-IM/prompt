@@ -180,6 +180,17 @@ async function promptScenes(window: BrowserWindow, pass: TestShotPass): Promise<
       await pause(SETTLE_MS)
     }
     await pass.shot(window, 'settings', label)
+    if (pass.wants('settings') && ['Claude 세부', 'Claude details'].includes(label)) {
+      if (
+        await press(
+          window,
+          'button[aria-label="에이전트 설정 펼치기"],button[aria-label="Expand agent settings"]'
+        )
+      ) {
+        await pause(SETTLE_MS)
+        await pass.shot(window, 'settings', `${label}-실행`)
+      }
+    }
     if (
       pass.wants('settings') &&
       (await window.webContents.executeJavaScript(

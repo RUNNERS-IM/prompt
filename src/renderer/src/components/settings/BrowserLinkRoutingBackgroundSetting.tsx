@@ -20,7 +20,7 @@ export function BrowserLinkRoutingBackgroundSetting({
       description={entry.description}
       keywords={entry.keywords}
     >
-      <div className="ml-4 border-l border-border pl-4">
+      <div className="ml-4 pl-4">
         <SettingsSwitchRow
           label={entry.title}
           description={entry.description}

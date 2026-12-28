@@ -1,3 +1,4 @@
+import { PROMPT_CLAUDE_USES_GLOBAL_PERMISSION } from './prompt-upstream'
 import { agentChatPermissionModes } from './agent-chat-permission-support'
 import type { AgentChatPermissionMode } from './agent-chat-permission-mode'
 import { isTuiAgent, TUI_AGENT_CONFIG } from './tui-agent-config'
@@ -116,7 +117,11 @@ export function resolveAgentPermission(
   agent: TuiAgent,
   settings: AgentPermissionSettings | null | undefined
 ): { choice: AgentPermissionChoice; source: 'agent' | 'all' } {
-  const override = settings?.agentPermissionOverrides?.[agent]
+  // Prompt 에서는 Claude 칸의 값이 이전 실행 메뉴에서 저장한 예외보다 앞선다.
+  const override =
+    PROMPT_CLAUDE_USES_GLOBAL_PERMISSION && agent === 'claude' && hasTypedAgentPermission(settings)
+      ? undefined
+      : settings?.agentPermissionOverrides?.[agent]
   if (isAgentPermissionChoice(override)) {
     return { choice: override, source: 'agent' }
   }
@@ -151,6 +156,9 @@ export function applyAllAgentsPermission(
         overrides[agent] = previous
       }
     }
+  }
+  if (PROMPT_CLAUDE_USES_GLOBAL_PERMISSION) {
+    delete overrides.claude
   }
   return { agentPermissionDefault: choice, agentPermissionOverrides: overrides }
 }

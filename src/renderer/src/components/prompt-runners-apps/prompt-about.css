@@ -67,6 +67,10 @@
 }
 
 .prompt-about-footer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 16px;
   font-size: 10px;
   line-height: 13px;

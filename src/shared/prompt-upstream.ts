@@ -13,6 +13,7 @@ export const PROMPT_BLOCK_UPSTREAM_SERVICES = !RUNNING_UNIT_TESTS
  * 저장된 값이 true 여도 끄고, 켜는 길(Finder 로 문서 열기 · 단축키 파일 편집 · 활동 줄 열기)도 막는다.
  */
 export const PROMPT_FLOATING_WORKSPACE_OFF = PROMPT_BLOCK_UPSTREAM_SERVICES
+export const PROMPT_CLAUDE_USES_GLOBAL_PERMISSION = PROMPT_BLOCK_UPSTREAM_SERVICES
 
 export const PROMPT_REPO_SLUG = 'RUNNERS-IM/prompt'
 export const PROMPT_REPO_URL = `https://github.com/${PROMPT_REPO_SLUG}`

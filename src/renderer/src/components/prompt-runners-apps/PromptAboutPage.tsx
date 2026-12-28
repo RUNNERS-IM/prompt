@@ -51,7 +51,7 @@ export function PromptAboutPage(): React.JSX.Element {
         <h1 className="prompt-about-name">Prompt</h1>
         <p className="prompt-about-version">
           {version
-            ? translate('prompt.about.versionLine', 'Version {{version}} · Free', {
+            ? translate('prompt.about.versionLine', 'Version {{version}}　Free', {
                 version
               })
             : '\u00a0'}
@@ -74,16 +74,13 @@ export function PromptAboutPage(): React.JSX.Element {
       <footer className="prompt-about-footer">
         <span dir="ltr">{COPYRIGHT}</span>
         {noticesApi ? (
-          <>
-            {' · '}
-            <button
-              type="button"
-              className="prompt-about-notice"
-              onClick={() => void noticesApi.open()}
-            >
-              {translate('prompt.about.notices', 'Open Source Notices')}
-            </button>
-          </>
+          <button
+            type="button"
+            className="prompt-about-notice"
+            onClick={() => void noticesApi.open()}
+          >
+            {translate('prompt.about.notices', 'Open Source Notices')}
+          </button>
         ) : null}
       </footer>
     </div>

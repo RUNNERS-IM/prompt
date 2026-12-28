@@ -305,7 +305,7 @@ export function BrowserPane({
 
       {showClientHostedRemote || showSshWorkspaceRouting ? (
         <SettingsSubsectionHeader
-          className="pt-2"
+          className={PROMPT_SIMPLE_SETTINGS ? undefined : 'pt-2'}
           title={translate('settings.browser.remoteBrowsing.heading', 'Remote browsing')}
           description={translate(
             'settings.browser.remoteBrowsing.headingDescription',

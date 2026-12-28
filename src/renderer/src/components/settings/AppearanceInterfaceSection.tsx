@@ -261,13 +261,13 @@ export function AppearanceInterfaceSection({
   )
   const fontRow = (
     <SearchableSetting
-      title={translate('auto.components.settings.AppearancePane.102d6b5f9b', 'IDE font')}
+      title={translate('auto.components.settings.AppearancePane.102d6b5f9b', 'App font')}
       description={typographyEntry?.description}
       keywords={typographyEntry?.keywords ?? ['font', 'typeface', 'typography']}
       forceVisible={forceVisiblePrimary}
     >
       <SettingsRow
-        label={translate('auto.components.settings.AppearancePane.102d6b5f9b', 'IDE font')}
+        label={translate('auto.components.settings.AppearancePane.102d6b5f9b', 'App font')}
         control={
           <FontAutocomplete
             value={settings.appFontFamily}

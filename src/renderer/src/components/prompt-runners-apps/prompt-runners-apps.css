@@ -60,15 +60,8 @@
   padding: 13px 16px;
 }
 
-/* Inset separator between rows, starting after the icon like macOS lists. */
-.runners-apps-row + .runners-apps-row::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  inset-inline-start: 60px;
-  inset-inline-end: 0;
-  height: 0.5px;
-  background: var(--runners-apps-hairline);
+.runners-apps-row + .runners-apps-row {
+  margin-top: 4px;
 }
 
 .runners-apps-icon {

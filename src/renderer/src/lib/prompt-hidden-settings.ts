@@ -112,7 +112,7 @@ export function promptSettingsSectionCopy(
         title: translate('prompt.settings.appearance.title', 'Appearance'),
         description: translate(
           'prompt.settings.appearance.description',
-          'Theme, language, zoom, fonts, and terminal colors.'
+          'Theme, language, zoom, and terminal colors.'
         )
       }
     case 'accounts':
@@ -125,7 +125,7 @@ export function promptSettingsSectionCopy(
         title: translate('prompt.settings.git.title', 'Git'),
         description: translate(
           'prompt.settings.git.description',
-          'Branches, source control actions, and GitHub · GitLab connections.'
+          'Branches, source control actions, and GitHub connections.'
         )
       }
     case 'advanced':
@@ -136,11 +136,11 @@ export function promptSettingsSectionCopy(
           getRendererAppPlatform() === 'darwin' && !isWebClientLocation()
             ? translate(
                 'prompt.settings.advanced.description',
-                'Network, macOS permissions, session search, and experimental features.'
+                'Network, macOS permissions, session search, notifications, navigation, workspaces, and CLI.'
               )
             : translate(
                 'prompt.settings.advanced.descriptionNoPermissions',
-                'Network, session search, and experimental features.'
+                'Network, session search, notifications, navigation, workspaces, and CLI.'
               )
       }
     default:

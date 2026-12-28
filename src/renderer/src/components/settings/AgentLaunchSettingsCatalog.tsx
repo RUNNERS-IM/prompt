@@ -203,8 +203,8 @@ export function AgentLaunchSettingsCatalog({
       : typed
         ? resolveTuiAgentLaunchEnv(agent.id, local.settings, window.api.platform.get().platform)
         : resolveTuiAgentLaunchEnv(agent.id, { agentDefaultEnv: local.settings.agentDefaultEnv }),
-    permission: typed ? undefined : permissions.rows.get(agent.id),
-    permissionChoice: choiceRow(agent.id),
+    permission: PROMPT_SIMPLE_SETTINGS || typed ? undefined : permissions.rows.get(agent.id),
+    permissionChoice: PROMPT_SIMPLE_SETTINGS ? undefined : choiceRow(agent.id),
     onSetDefault: () =>
       save({
         type: 'default',

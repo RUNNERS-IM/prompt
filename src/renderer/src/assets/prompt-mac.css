@@ -478,7 +478,10 @@ html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] p {
   line-height: 14px;
 }
 
-html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] ~ * {
+html.prompt-mac-vibrancy
+  [data-prompt-cards]
+  [data-prompt-group-title]
+  ~ :not([data-prompt-group-title]) {
   margin: 0;
   padding: 13px 16px;
   border: 0.5px solid var(--border);
@@ -489,6 +492,19 @@ html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] ~ * {
   box-shadow: none;
 }
 
+html.prompt-mac-vibrancy
+  [data-prompt-cards]
+  [data-prompt-group-title]
+  ~ [data-prompt-group-title]:not(:empty) {
+  margin-top: 24px;
+}
+html.prompt-mac-vibrancy
+  [data-prompt-cards]
+  [data-prompt-group-title]
+  ~ :not([data-prompt-group-title]):has(+ [data-prompt-group-title]) {
+  border-end-start-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
 html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] + * {
   border-top-width: 0.5px;
   border-top-style: solid;
