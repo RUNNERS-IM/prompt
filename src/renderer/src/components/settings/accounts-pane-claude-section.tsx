@@ -208,23 +208,13 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
               account.id === claudeAccounts.activeAccountId &&
               isActiveSystemDefaultTwin(account, claudeAccounts, null)
           ) && (
-            <button
-              type="button"
-              onClick={() =>
-                void runClaudeAccountAction('select:system', () =>
-                  selectClaudeProviderAccount(accountOwner, {
-                    accountId: null,
-                    runtime: accountRuntime.runtime,
-                    wslDistro: accountRuntime.wslDistro
-                  })
-                )
-              }
-              disabled={claudeAction !== 'idle' || accountRuntimeUnavailable}
+            <div
+              data-account-actions-row=""
               className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
                 systemClaudeActive
                   ? 'border-foreground/20 bg-accent/15'
                   : 'border-border/70 hover:border-border hover:bg-accent/8'
-              } disabled:cursor-default disabled:opacity-100`}
+              }`}
             >
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex min-w-0 items-center gap-2">
@@ -239,17 +229,33 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                     >
                       {translate('prompt.login.inUse', 'In use')}
                     </Badge>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">
-                      {translate('prompt.login.switch', 'Use this account')}
-                    </span>
-                  )}
+                  ) : null}
                 </div>
                 {!isRemoteAccountScope && accountRuntime.runtime === 'host' ? (
                   <AccountRowUsage provider="claude" id={null} active={systemClaudeActive} />
                 ) : null}
               </div>
-            </button>
+              {!systemClaudeActive && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() =>
+                    void runClaudeAccountAction('select:system', () =>
+                      selectClaudeProviderAccount(accountOwner, {
+                        accountId: null,
+                        runtime: accountRuntime.runtime,
+                        wslDistro: accountRuntime.wslDistro
+                      })
+                    )
+                  }
+                  disabled={claudeAction !== 'idle' || accountRuntimeUnavailable}
+                  className="h-6 shrink-0 px-2 text-muted-foreground hover:text-foreground"
+                >
+                  {translate('prompt.login.switch', 'Use this account')}
+                </Button>
+              )}
+            </div>
           )}
           {systemDefaultIsSaved ? (
             <div className="flex items-start justify-between gap-2">
@@ -328,6 +334,7 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
 
             return (
               <div
+                data-account-actions-row=""
                 key={account.id}
                 className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
                   isActive
@@ -336,22 +343,7 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-3 max-md:flex-col max-md:items-start">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void runClaudeAccountAction(
-                        `select:${account.id}`,
-                        () =>
-                          selectClaudeProviderAccount(accountOwner, {
-                            accountId: account.id,
-                            ...accountRuntimeView
-                          }),
-                        accountRuntimeView
-                      )
-                    }}
-                    disabled={isBusy || account.needsSignIn}
-                    className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:cursor-default"
-                  >
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
                     <ClaudeAccountPausedDim accountId={account.id}>
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="truncate text-sm font-medium">{account.email}</span>
@@ -370,11 +362,7 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                           >
                             {translate('prompt.login.inUse', 'In use')}
                           </Badge>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">
-                            {translate('prompt.login.switch', 'Use this account')}
-                          </span>
-                        )}
+                        ) : null}
                         <ClaudeAccountPausedBadge accountId={account.id} />
                       </div>
                       <span className="truncate text-[11px] text-muted-foreground">
@@ -396,8 +384,30 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                     getProviderAccountRuntime(account).runtime === 'host' ? (
                       <AccountRowUsage provider="claude" id={account.id} active={isActive} />
                     ) : null}
-                  </button>
+                  </div>
                   <div className="flex shrink-0 items-center justify-end gap-1 max-md:w-full max-md:flex-wrap">
+                    {!isActive && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => {
+                          void runClaudeAccountAction(
+                            `select:${account.id}`,
+                            () =>
+                              selectClaudeProviderAccount(accountOwner, {
+                                accountId: account.id,
+                                ...accountRuntimeView
+                              }),
+                            accountRuntimeView
+                          )
+                        }}
+                        disabled={isBusy || account.needsSignIn}
+                        className="h-6 shrink-0 px-2 text-muted-foreground hover:text-foreground"
+                      >
+                        {translate('prompt.login.switch', 'Use this account')}
+                      </Button>
+                    )}
                     {isRemoteAccountScope || accountRuntimeView.runtime !== 'host' ? null : (
                       <ClaudeAccountPauseButton accountId={account.id} disabled={isBusy} />
                     )}

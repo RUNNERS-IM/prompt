@@ -263,9 +263,9 @@ function render(
 }
 
 function selectButtons(markup: string): string[] {
-  return [
-    ...markup.matchAll(/<button type="button"[^>]*class="flex min-w-0 flex-1[^"]*"[^>]*>/g)
-  ].map(([button]) => button)
+  return [...markup.matchAll(/<button\b[^>]*>Use this account<\/button>/g)].map(
+    ([button]) => button
+  )
 }
 
 describe('Claude accounts section', () => {

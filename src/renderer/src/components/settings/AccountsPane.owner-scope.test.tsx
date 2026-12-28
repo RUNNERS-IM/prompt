@@ -199,10 +199,26 @@ it('shows Windows account guidance for the page owner rather than the focused se
   expect(screen.queryByText(/Selection applies to new agy sessions on this host/)).toBeNull()
 })
 
+function accountRow(email: string): HTMLElement {
+  const row = screen.getByText(email).closest<HTMLElement>('[data-account-actions-row]')
+  if (!row) {
+    throw new Error('계정 줄을 찾을 수 없습니다')
+  }
+  return row
+}
+
+function switchAccount(email: string): void {
+  const row = accountRow(email)
+  const action = within(row).getByRole('button', { name: 'Use this account' })
+  expect(action.parentElement?.firstElementChild).toBe(action)
+  expect(action.parentElement?.contains(within(row).getByText(email))).toBe(false)
+  fireEvent.click(action)
+}
+
 it("drops a server's late account result after the page moves to another server", async () => {
   const view = render(renderPane(scopeFor('server-a')))
   await act(async () => {})
-  fireEvent.click(screen.getByText('alpha@server-a.test'))
+  switchAccount('alpha@server-a.test')
   expect(fake.pendingSelect).not.toBeNull()
 
   await act(async () => view.rerender(renderPane(scopeFor('server-b'))))
@@ -217,15 +233,11 @@ it("drops a server's late account result after the page moves to another server"
 it('keeps a late account result once the pane is back on the server it was sent to', async () => {
   const view = render(renderPane(scopeFor('server-a')))
   await act(async () => {})
-  fireEvent.click(screen.getByText('alpha@server-a.test'))
+  switchAccount('alpha@server-a.test')
   for (const environmentId of ['server-b', 'server-a']) {
     await act(async () => view.rerender(renderPane(scopeFor(environmentId))))
   }
-  const alphaRow = (): HTMLElement => {
-    const row = screen.getByText('alpha@server-a.test').closest('button')
-    expect(row).not.toBeNull()
-    return row ?? document.body
-  }
+  const alphaRow = (): HTMLElement => accountRow('alpha@server-a.test')
   expect(within(alphaRow()).queryByText('In use')).toBeNull()
 
   await act(async () => fake.pendingSelect?.(claudeRoster('acct-a', 'alpha@server-a.test', true)))
@@ -254,7 +266,7 @@ it("shows a WSL host's distro accounts from this desktop and selects for that di
   )
   await act(async () => {})
   expect(fake.watchedTargets).toEqual([{ kind: 'local' }])
-  fireEvent.click(screen.getByText('wsl@ubuntu.test'))
+  switchAccount('wsl@ubuntu.test')
   expect(fake.selects).toEqual([
     [{ kind: 'local' }, { accountId: 'acct-w', runtime: 'wsl', wslDistro: 'Ubuntu' }]
   ])

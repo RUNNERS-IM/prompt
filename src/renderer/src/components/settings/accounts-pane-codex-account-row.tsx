@@ -60,6 +60,7 @@ export function renderCodexAccountRow(
 
   return (
     <div
+      data-account-actions-row=""
       key={account.id}
       className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
         needsReauthentication
@@ -70,23 +71,7 @@ export function renderCodexAccountRow(
       }`}
     >
       <div className="flex w-full items-center justify-between gap-3 max-md:flex-col max-md:items-start">
-        <button
-          type="button"
-          onClick={() => {
-            const accountRuntimeView = getProviderAccountRuntime(account)
-            void runCodexAccountAction(
-              `select:${account.id}`,
-              () =>
-                selectCodexProviderAccount(accountOwner, {
-                  accountId: account.id,
-                  ...accountRuntimeView
-                }),
-              accountRuntimeView
-            )
-          }}
-          disabled={isBusy}
-          className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:cursor-default"
-        >
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm font-medium">{account.email}</span>
             {getProviderAccountRuntime(account).runtime === 'wsl' ? (
@@ -104,11 +89,7 @@ export function renderCodexAccountRow(
               >
                 {translate('prompt.login.inUse', 'In use')}
               </Badge>
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                {translate('prompt.login.switch', 'Use this account')}
-              </span>
-            )}
+            ) : null}
             {needsReauthentication ? (
               <Badge
                 variant="destructive"
@@ -148,9 +129,32 @@ export function renderCodexAccountRow(
           {!isRemoteAccountScope && getProviderAccountRuntime(account).runtime === 'host' ? (
             <AccountRowUsage provider="codex" id={account.id} active={isActive} />
           ) : null}
-        </button>
+        </div>
 
         <div className="flex shrink-0 items-center justify-end gap-1 max-md:w-full max-md:flex-wrap">
+          {!isActive && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => {
+                const accountRuntimeView = getProviderAccountRuntime(account)
+                void runCodexAccountAction(
+                  `select:${account.id}`,
+                  () =>
+                    selectCodexProviderAccount(accountOwner, {
+                      accountId: account.id,
+                      ...accountRuntimeView
+                    }),
+                  accountRuntimeView
+                )
+              }}
+              disabled={isBusy}
+              className="h-6 shrink-0 px-2 text-muted-foreground hover:text-foreground"
+            >
+              {translate('prompt.login.switch', 'Use this account')}
+            </Button>
+          )}
           {/* Keep maintenance actions lighter so account selection remains primary in dense lists. */}
           <Button
             variant="ghost"

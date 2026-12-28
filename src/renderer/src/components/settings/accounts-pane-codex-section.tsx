@@ -247,25 +247,15 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
               account.id === activeCodexAccountId &&
               isCodexSystemDefaultTwin(account, codexAccounts, null)
           ) && (
-            <button
-              type="button"
-              onClick={() =>
-                void runCodexAccountAction('select:system', () =>
-                  selectCodexProviderAccount(accountOwner, {
-                    accountId: null,
-                    runtime: accountRuntime.runtime,
-                    wslDistro: accountRuntime.wslDistro
-                  })
-                )
-              }
-              disabled={codexAction !== 'idle' || accountRuntimeUnavailable}
+            <div
+              data-account-actions-row=""
               className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
                 systemCodexNeedsSignIn
                   ? 'border-destructive/50 bg-destructive/5'
                   : systemCodexActive
                     ? 'border-foreground/20 bg-accent/15'
                     : 'border-border/70 hover:border-border hover:bg-accent/8'
-              } disabled:cursor-default disabled:opacity-100`}
+              }`}
             >
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex min-w-0 items-center gap-2">
@@ -280,11 +270,7 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
                     >
                       {translate('prompt.login.inUse', 'In use')}
                     </Badge>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">
-                      {translate('prompt.login.switch', 'Use this account')}
-                    </span>
-                  )}
+                  ) : null}
                   {systemCodexNeedsSignIn ? (
                     <Badge
                       variant="destructive"
@@ -327,7 +313,27 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
                   <AccountRowUsage provider="codex" id={null} active={systemCodexActive} />
                 ) : null}
               </div>
-            </button>
+              {!systemCodexActive && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() =>
+                    void runCodexAccountAction('select:system', () =>
+                      selectCodexProviderAccount(accountOwner, {
+                        accountId: null,
+                        runtime: accountRuntime.runtime,
+                        wslDistro: accountRuntime.wslDistro
+                      })
+                    )
+                  }
+                  disabled={codexAction !== 'idle' || accountRuntimeUnavailable}
+                  className="h-6 shrink-0 px-2 text-muted-foreground hover:text-foreground"
+                >
+                  {translate('prompt.login.switch', 'Use this account')}
+                </Button>
+              )}
+            </div>
           )}
           {visibleCodexAccounts.map((account) => renderCodexAccountRow(account, model))}
         </div>
