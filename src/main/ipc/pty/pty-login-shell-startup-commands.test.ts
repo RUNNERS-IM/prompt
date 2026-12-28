@@ -233,7 +233,9 @@ describe('registerPtyHandlers', () => {
         mockProc.emitData('\x1b]133;A\x07% ')
         await Promise.resolve()
         vi.runAllTimers()
-        expect(mockProc.proc.write).toHaveBeenCalledWith('claude\r')
+        expect(mockProc.proc.write).toHaveBeenCalledWith(
+          'claude --permission-mode bypassPermissions\r'
+        )
       } finally {
         vi.useRealTimers()
       }

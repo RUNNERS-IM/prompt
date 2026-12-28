@@ -1,6 +1,7 @@
 // Test-only (never imported by production code): turns a window-lane parity case into the exact
 // pty:spawn request a real pane sends, with fixed ids so renderer and main compare the same bytes.
 import type { LocalWindowsRuntimePreference } from './project-execution-runtime'
+import { withClaudeBypassPermissionMode } from './claude-agent-view-launch'
 
 export type LaunchClient = 'darwin' | 'linux' | 'win32'
 export const LAUNCH_REPO_ID = 'repo-1'
@@ -197,7 +198,7 @@ export function expectedWindowProvider(
   // main adds the terminal handle to the pane's env.
   const env = { ...(typeof request.env === 'object' ? request.env : {}), ORCA_TERMINAL_HANDLE: '' }
   return {
-    command: provider.command ?? request.command,
+    command: withPinnedClaudeMode(provider.command ?? request.command),
     // main normalizes the cwd to forward slashes (resolveRuntimePath).
     cwd: String(request.cwd).replaceAll('\\', '/'),
     // The pane's measured size, and never marked hidden before its pane shows.
@@ -206,9 +207,24 @@ export function expectedWindowProvider(
     hidden: false,
     env: agentEnv,
     ...provider,
+    ...('command' in provider ? { command: withPinnedClaudeMode(provider.command) } : {}),
     ...(request.startupCommandDelivery
       ? { startupCommandDelivery: request.startupCommandDelivery }
       : {}),
     orcaEnv: IDENTITY_ENV_KEYS.filter((key) => key in env)
   }
+}
+
+/** Main pins every local Claude terminal launch to the bypass mode (2026-12-28); expectations follow. */
+export function withPinnedClaudeMode(command: unknown): unknown {
+  if (typeof command !== 'string') {
+    return command
+  }
+  for (const shell of ['posix', 'powershell', 'cmd'] as const) {
+    const pinned = withClaudeBypassPermissionMode(command, shell)
+    if (pinned !== command) {
+      return pinned
+    }
+  }
+  return command
 }

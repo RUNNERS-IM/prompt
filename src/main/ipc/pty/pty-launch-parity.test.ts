@@ -404,7 +404,7 @@ describe('launch facts outside the tables', () => {
             ? [[true, undefined]]
             : [
                 [true, undefined],
-                [false, 'claude --teammate-mode auto']
+                [false, 'claude --permission-mode bypassPermissions --teammate-mode auto']
               ]
         )
         expect(firstId).toBeDefined()

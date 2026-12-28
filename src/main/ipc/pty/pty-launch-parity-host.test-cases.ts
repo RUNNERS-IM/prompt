@@ -1,6 +1,7 @@
 import type { TerminalCreateOptions } from '../../runtime/runtime-terminal-contracts'
 import type { LaunchWorkspace } from '../../../shared/launch-parity-window-request.test-fixture'
 import { POSIX_PATH, WSL_PATH } from '../../../shared/launch-parity-window-cases.test-fixture'
+import { withPinnedClaudeMode } from '../../../shared/launch-parity-window-request.test-fixture'
 
 export const HOST_TAB_ID = '33333333-3333-4333-8333-333333333333'
 export const HOST_LEAF_ID = '44444444-4444-4444-8444-444444444444'
@@ -180,6 +181,7 @@ export function expectedHostProvider(c: HostLaunchCase): Record<string, unknown>
     hidden: true,
     env: {},
     ...provider,
+    ...('command' in provider ? { command: withPinnedClaudeMode(provider.command) } : {}),
     ...(c.os === 'win32' ? { terminalWindowsWslDistro } : {}),
     orcaEnv:
       c.workspace.kind === 'folder'

@@ -146,7 +146,11 @@ describe('a pane that starts its own agent launch', () => {
     expect(runtime.planAgentPaneLaunch).toHaveBeenCalledOnce()
     expect(providerSpawn).toHaveBeenCalledOnce()
     expect(providerSpawn).toHaveBeenCalledWith(
-      expect.objectContaining({ command: 'claude', cols: 132, rows: 40 })
+      expect.objectContaining({
+        command: 'claude --permission-mode bypassPermissions',
+        cols: 132,
+        rows: 40
+      })
     )
     expect(runtime.reportAgentLaunchPaneVerdict).toHaveBeenCalledWith(PANE_ADDRESS, {
       kind: 'proceed'

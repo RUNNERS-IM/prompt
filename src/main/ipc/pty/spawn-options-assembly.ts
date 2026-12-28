@@ -1,4 +1,7 @@
-import { withClaudeAgentViewPlugin } from '../../../shared/claude-agent-view-launch'
+import {
+  withClaudeAgentViewPlugin,
+  withClaudeBypassPermissionMode
+} from '../../../shared/claude-agent-view-launch'
 import { resolveStartupShell } from '../../../shared/tui-agent-startup-shell'
 import { resolveLocalWindowsAgentStartupShell } from '../../../shared/windows-terminal-shell'
 import { getAppEnvironment } from '../../../shared/app-environment'
@@ -140,10 +143,13 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   })
   const env = openCodeLaunch.env
   const pluginDir = !connectionId ? env?.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR : undefined
-  const launchCommand =
+  const withPlugin =
     pluginDir && openCodeLaunch.command
       ? withClaudeAgentViewPlugin(openCodeLaunch.command, pluginDir, shell)
       : openCodeLaunch.command
+  // Why local only: a remote host may run Claude as root, which refuses the bypass mode outright.
+  const launchCommand =
+    !connectionId && withPlugin ? withClaudeBypassPermissionMode(withPlugin, shell) : withPlugin
   promoteAgentTeamsShimPath(env, input.requestedAgentTeamsPath)
   const spawnOptions: PtySpawnOptions = {
     cols: args.cols,
