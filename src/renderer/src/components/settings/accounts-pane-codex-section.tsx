@@ -1,3 +1,5 @@
+import { isCodexSystemDefaultTwin } from './accounts-pane-runtime'
+import { OtherLogins } from './claude-accounts-on-other-computers'
 import { AccountRowUsage } from './account-row-usage'
 import { AlertTriangle, Loader2, Plus, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
@@ -29,6 +31,7 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
     activeCodexAccountId,
     activeCodexAuthWarning,
     codexAction,
+    codexAccounts,
     codexConfigSync,
     codexConfigSyncWarning,
     isRemoteAccountScope,
@@ -42,6 +45,21 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
     visibleCodexAccounts,
     wslCapabilitiesLoading
   } = model
+  const addLocalCodex = () =>
+    void runCodexAccountAction('adding', () =>
+      trackAccountAddition('codex', accountOwner, () =>
+        // Run remote login on the account owner rather than this device.
+        accountOwner.kind === 'environment'
+          ? addCodexAccountOnHost(accountOwner)
+          : window.api.codexAccounts.add({
+              runtime: accountRuntime.runtime,
+              wslDistro: accountRuntime.wslDistro,
+              ...(PROMPT_SIMPLE_SETTINGS && accountRuntime.runtime === 'host'
+                ? { deviceAuth: true }
+                : {})
+            })
+      )
+    )
   return (
     <section key="codex-accounts" id="accounts-codex" className="space-y-4 scroll-mt-6">
       <div className="space-y-1" data-prompt-group-title={PROMPT_SIMPLE_SETTINGS ? '' : undefined}>
@@ -103,7 +121,7 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
         className="space-y-3 py-2"
       >
         {/* Keep a stable anchor for status-bar account-switcher deep links. */}
-        {activeCodexAuthWarning ? (
+        {activeCodexAuthWarning && !systemCodexMissingSignIn && !systemCodexNeedsSignIn ? (
           <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
             <span>
@@ -178,22 +196,7 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
             <Button
               variant="outline"
               size="xs"
-              onClick={() =>
-                void runCodexAccountAction('adding', () =>
-                  trackAccountAddition('codex', accountOwner, () =>
-                    // Run remote login on the account owner rather than this device.
-                    accountOwner.kind === 'environment'
-                      ? addCodexAccountOnHost(accountOwner)
-                      : window.api.codexAccounts.add({
-                          runtime: accountRuntime.runtime,
-                          wslDistro: accountRuntime.wslDistro,
-                          ...(PROMPT_SIMPLE_SETTINGS && accountRuntime.runtime === 'host'
-                            ? { deviceAuth: true }
-                            : {})
-                        })
-                  )
-                )
-              }
+              onClick={() => addLocalCodex()}
               disabled={
                 codexAction !== 'idle' || wslCapabilitiesLoading || accountRuntimeUnavailable
               }
@@ -239,112 +242,103 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
         )}
 
         <div className="space-y-2">
-          <button
-            type="button"
-            onClick={() =>
-              void runCodexAccountAction('select:system', () =>
-                selectCodexProviderAccount(accountOwner, {
-                  accountId: null,
-                  runtime: accountRuntime.runtime,
-                  wslDistro: accountRuntime.wslDistro
-                })
-              )
-            }
-            disabled={codexAction !== 'idle' || accountRuntimeUnavailable}
-            className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
-              systemCodexNeedsSignIn
-                ? 'border-destructive/50 bg-destructive/5'
-                : systemCodexActive
-                  ? 'border-foreground/20 bg-accent/15'
-                  : 'border-border/70 hover:border-border hover:bg-accent/8'
-            } disabled:cursor-default disabled:opacity-100`}
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-sm font-medium">
-                  {systemCodexIdentity?.authKind === 'oauth' && systemCodexIdentity.email
-                    ? translate(
-                        'accounts.claude.systemDefaultNamed',
-                        'System default: {{value0}}',
-                        { value0: systemCodexIdentity.email }
-                      )
-                    : translate(
-                        'auto.components.settings.AccountsPane.f2a265f8c7',
-                        'System default'
+          {!visibleCodexAccounts.some(
+            (account) =>
+              account.id === activeCodexAccountId &&
+              isCodexSystemDefaultTwin(account, codexAccounts, null)
+          ) && (
+            <button
+              type="button"
+              onClick={() =>
+                void runCodexAccountAction('select:system', () =>
+                  selectCodexProviderAccount(accountOwner, {
+                    accountId: null,
+                    runtime: accountRuntime.runtime,
+                    wslDistro: accountRuntime.wslDistro
+                  })
+                )
+              }
+              disabled={codexAction !== 'idle' || accountRuntimeUnavailable}
+              className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
+                systemCodexNeedsSignIn
+                  ? 'border-destructive/50 bg-destructive/5'
+                  : systemCodexActive
+                    ? 'border-foreground/20 bg-accent/15'
+                    : 'border-border/70 hover:border-border hover:bg-accent/8'
+              } disabled:cursor-default disabled:opacity-100`}
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-sm font-medium">
+                    {systemCodexIdentity?.email ||
+                      translate('prompt.login.unknown', 'This Mac sign-in (email unknown)')}
+                  </span>
+                  {systemCodexActive ? (
+                    <Badge
+                      variant="outline"
+                      className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/80"
+                    >
+                      {translate('prompt.login.inUse', 'In use')}
+                    </Badge>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">
+                      {translate('prompt.login.switch', 'Use this account')}
+                    </span>
+                  )}
+                  {systemCodexNeedsSignIn ? (
+                    <Badge
+                      variant="destructive"
+                      className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none"
+                    >
+                      {translate(
+                        'auto.components.settings.AccountsPane.93c47b333a',
+                        'Needs sign-in'
                       )}
-                </span>
-                {systemCodexActive ? (
-                  <Badge
-                    variant="outline"
-                    className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/80"
+                    </Badge>
+                  ) : null}
+                </div>
+                {systemCodexIdentity?.authKind === 'oauth' &&
+                systemCodexIdentity.email &&
+                !systemCodexNeedsSignIn ? null : (
+                  <span
+                    className={`truncate text-[11px] ${
+                      systemCodexNeedsSignIn ? 'text-destructive' : 'text-muted-foreground'
+                    }`}
                   >
-                    {translate('auto.components.settings.AccountsPane.e74831fb6b', 'Active')}
-                  </Badge>
-                ) : null}
-                {systemCodexNeedsSignIn ? (
-                  <Badge
-                    variant="destructive"
-                    className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none"
-                  >
-                    {translate('auto.components.settings.AccountsPane.93c47b333a', 'Needs sign-in')}
-                  </Badge>
+                    {systemCodexNeedsSignIn
+                      ? systemCodexMissingSignIn
+                        ? translate(
+                            'auto.components.settings.AccountsPane.codexSystemDefaultNeedsSignIn',
+                            'No Codex sign-in was found for {{value0}}.',
+                            { value0: accountRuntimeSentenceLabel }
+                          )
+                        : translate(
+                            'auto.components.settings.AccountsPane.fd62f37c24',
+                            'Codex reported this {{value0}} login is out of date.',
+                            { value0: accountRuntimeSentenceLabel }
+                          )
+                      : getCodexSystemDefaultSubtitle(
+                          systemCodexIdentity,
+                          accountRuntimeSentenceLabel
+                        )}
+                  </span>
+                )}
+                {!isRemoteAccountScope && accountRuntime.runtime === 'host' ? (
+                  <AccountRowUsage provider="codex" id={null} active={systemCodexActive} />
                 ) : null}
               </div>
-              {systemCodexIdentity?.authKind === 'oauth' &&
-              systemCodexIdentity.email &&
-              !systemCodexNeedsSignIn ? null : (
-                <span
-                  className={`truncate text-[11px] ${
-                    systemCodexNeedsSignIn ? 'text-destructive' : 'text-muted-foreground'
-                  }`}
-                >
-                  {systemCodexNeedsSignIn
-                    ? systemCodexMissingSignIn
-                      ? translate(
-                          'auto.components.settings.AccountsPane.codexSystemDefaultNeedsSignIn',
-                          'No Codex sign-in was found for {{value0}}.',
-                          { value0: accountRuntimeSentenceLabel }
-                        )
-                      : translate(
-                          'auto.components.settings.AccountsPane.fd62f37c24',
-                          'Codex reported this {{value0}} login is out of date.',
-                          { value0: accountRuntimeSentenceLabel }
-                        )
-                    : getCodexSystemDefaultSubtitle(
-                        systemCodexIdentity,
-                        accountRuntimeSentenceLabel
-                      )}
-                </span>
-              )}
-              {!isRemoteAccountScope && accountRuntime.runtime === 'host' && systemCodexActive ? (
-                <AccountRowUsage provider="codex" id={null} active />
-              ) : null}
-            </div>
-          </button>
-          {visibleCodexAccounts.length === 0 ? (
-            <div className="rounded-md border border-dashed border-border/70 px-3 py-4 text-xs text-muted-foreground">
-              {isRemoteAccountScope
-                ? translate(
-                    'auto.components.settings.AccountsPane.remoteEmptyCodexAccounts',
-                    'No managed Codex accounts on {{value0}}. It uses its system default Codex login; add accounts on that server.',
-                    { value0: accountRuntimeSentenceLabel }
-                  )
-                : PROMPT_SIMPLE_SETTINGS
-                  ? translate(
-                      'prompt.settings.account.emptyCodex',
-                      'No Codex accounts added. Prompt uses the system default login.'
-                    )
-                  : translate(
-                      'auto.components.settings.AccountsPane.b4c9450319',
-                      "No managed Codex accounts for {{value0}}. Orca will use that environment's system default Codex login until you add one here.",
-                      { value0: accountRuntimeSentenceLabel }
-                    )}
-            </div>
-          ) : (
-            visibleCodexAccounts.map((account) => renderCodexAccountRow(account, model))
+            </button>
           )}
+          {visibleCodexAccounts.map((account) => renderCodexAccountRow(account, model))}
         </div>
       </SearchableSetting>
+      {!isRemoteAccountScope && accountRuntime.runtime === 'host' && (
+        <OtherLogins
+          codex={codexAccounts}
+          onLogin={addLocalCodex}
+          disabled={codexAction !== 'idle' || wslCapabilitiesLoading || accountRuntimeUnavailable}
+        />
+      )}
     </section>
   )
 }

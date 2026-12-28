@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { getClaudeAccountLabel, isActiveSystemDefaultTwin } from '@/lib/claude-account-label'
+import { isActiveSystemDefaultTwin } from '@/lib/claude-account-label'
 import { handleRunningClaudeSessionsAfterSwitch } from '@/lib/claude-account-switch-sessions'
 import { signInToClaudeAccount } from '@/lib/claude-account-sign-in'
 import type { ClaudeRateLimitAccountsState } from '../../../../shared/managed-account-types'
@@ -79,7 +79,9 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
   )
   const activeAccount = hostAccounts.find((account) => account.id === activeId)
   const activeLabel =
-    activeAccount?.email ?? accounts.systemDefaultEmail ?? getClaudeAccountLabel(accounts, activeId)
+    activeAccount?.email ??
+    accounts.systemDefaultEmail ??
+    translate('prompt.login.unknown', 'This Mac sign-in (email unknown)')
   const chip = describeClaudeAccountChip({
     loaded,
     signedIn: Boolean(
@@ -111,7 +113,7 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
       ? activeUsage
       : (inactiveUsage.find((entry) => entry.accountId === accountId)?.rateLimits ?? null)
 
-  const choose = async (accountId: string): Promise<void> => {
+  const choose = async (accountId: string | null): Promise<void> => {
     const store = useAppStore.getState()
     setSwitching(true)
     try {
@@ -246,6 +248,31 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
             {translate('prompt.claudeAccount.title', 'Claude account')}
           </DropdownMenuLabel>
           <div className="max-h-96 overflow-y-auto scrollbar-sleek">
+            {!hostAccounts.some(
+              (a) => a.id === activeId && isActiveSystemDefaultTwin(a, accounts, null)
+            ) && (
+              <DropdownMenuItem
+                disabled={switching || activeId === null}
+                onSelect={(e) => {
+                  e.preventDefault()
+                  void choose(null)
+                }}
+                data-prompt-claude-account-row="local"
+              >
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate">
+                      {accounts.systemDefaultEmail ||
+                        translate('prompt.login.unknown', 'This Mac sign-in (email unknown)')}
+                    </span>
+                    {activeId === null
+                      ? translate('prompt.login.inUse', 'In use')
+                      : translate('prompt.login.switch', 'Use this account')}
+                  </div>
+                  <AccountUsage accountId={null} limits={activeId === null ? activeUsage : null} />
+                </div>
+              </DropdownMenuItem>
+            )}
             {hostAccounts.map((account) => {
               const active = account.id === activeId
               if (account.duplicateOf) {
@@ -298,9 +325,13 @@ export function PromptClaudeAccountRow(): React.JSX.Element | null {
                       <span className="min-w-0 flex-1 truncate text-[13px]">{account.email}</span>
                       {active ? (
                         <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
-                          {translate('auto.components.status.bar.StatusBar.ff0fbe9311', 'Active')}
+                          {translate('prompt.login.inUse', 'In use')}
                         </span>
-                      ) : null}
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">
+                          {translate('prompt.login.switch', 'Use this account')}
+                        </span>
+                      )}
                     </div>
                     {account.needsSignIn ? (
                       <span className="text-[11px] leading-4 text-muted-foreground">

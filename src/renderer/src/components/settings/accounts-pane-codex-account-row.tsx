@@ -102,9 +102,13 @@ export function renderCodexAccountRow(
                 variant="outline"
                 className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/80"
               >
-                {translate('auto.components.settings.AccountsPane.e74831fb6b', 'Active')}
+                {translate('prompt.login.inUse', 'In use')}
               </Badge>
-            ) : null}
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                {translate('prompt.login.switch', 'Use this account')}
+              </span>
+            )}
             {needsReauthentication ? (
               <Badge
                 variant="destructive"

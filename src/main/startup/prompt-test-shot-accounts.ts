@@ -57,7 +57,7 @@ export function addPromptTestShotAccounts(): () => void {
   }
   const codex = {
     id: codexId,
-    email: 'coding@example.com',
+    email: 'codex-work@example.com',
     managedHomePath,
     createdAt: now,
     updatedAt: now,

@@ -175,6 +175,10 @@ async function promptScenes(window: BrowserWindow, pass: TestShotPass): Promise<
   }
   for (const [index, label] of labels.entries()) {
     await press(window, SETTINGS_NAV, null, index + 1)
+    if (label === '계정' || label === 'Account') {
+      await scene(window, 'accountUsage')
+      await pause(SETTLE_MS)
+    }
     await pass.shot(window, 'settings', label)
     if (
       pass.wants('settings') &&

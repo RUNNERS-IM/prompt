@@ -1,3 +1,4 @@
+import { isCodexSystemDefaultTwin } from '../settings/accounts-pane-runtime'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
 import type { CodexRateLimitAccountsState } from '../../../../shared/managed-account-types'
 import { translate } from '@/i18n/i18n'
@@ -85,18 +86,27 @@ export function buildCodexStatusSwitchGroups(
       label: getCodexStatusRuntimeLabel(target, options.hostLabel),
       runtimeTarget: target,
       targets: [
-        {
-          id: null,
-          label: translate('auto.components.status.bar.StatusBar.c676918adc', 'System default'),
-          active: activeId === null,
-          runtimeTarget: target
-        },
-        ...accountsForTarget.map((account) => ({
-          id: account.id,
-          label: getCodexAccountDisplayLabel(account, accountsForTarget),
-          active: account.id === activeId,
-          runtimeTarget: target
-        }))
+        ...(target.runtime === 'host' &&
+        accountsForTarget.some((a) => a.id === activeId && isCodexSystemDefaultTwin(a, state, null))
+          ? []
+          : [
+              {
+                id: null,
+                label:
+                  (target.runtime === 'host' ? state.systemDefault?.email : null) ||
+                  translate('prompt.login.unknown', 'This Mac sign-in (email unknown)'),
+                active: activeId === null,
+                runtimeTarget: target
+              }
+            ]),
+        ...accountsForTarget
+          .filter((a) => target.runtime !== 'host' || !isCodexSystemDefaultTwin(a, state, activeId))
+          .map((account) => ({
+            id: account.id,
+            label: getCodexAccountDisplayLabel(account, accountsForTarget),
+            active: account.id === activeId,
+            runtimeTarget: target
+          }))
       ]
     }
   }

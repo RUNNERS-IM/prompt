@@ -40,92 +40,139 @@ export function findClaudeAccountsMissingHere(
     .sort((a, b) => a.email.localeCompare(b.email))
 }
 
-async function readOtherComputers(): Promise<
-  { name: string; state: ClaudeRateLimitAccountsState }[]
-> {
-  const environments = await window.api.runtimeEnvironments.list()
-  const read = await Promise.all(
-    environments.map(async (environment) => {
+type Result = { name: string; snapshot?: ProviderAccountsSnapshot }
+function emails(state: ProviderAccountsSnapshot['codex']) {
+  const result = state.accounts.filter((a) => a.managedHomeRuntime !== 'wsl').map((a) => a.email)
+  if (state.systemDefault?.email && state.systemDefault.hasAuth) {
+    result.push(state.systemDefault.email)
+  }
+  return new Set(result.map((e) => e.trim().toLowerCase()).filter(Boolean))
+}
+async function readOtherComputers(): Promise<Result[]> {
+  const environments = (await window.api?.runtimeEnvironments?.list()) ?? []
+  return Promise.all(
+    environments.map(async ({ id, name }) => {
+      let timer: number | undefined
       try {
-        const snapshot = await callRuntimeRpc<ProviderAccountsSnapshot>(
-          { kind: 'environment', environmentId: environment.id },
-          'accounts.list',
-          {},
-          { timeoutMs: READ_TIMEOUT_MS, suppressFeatureInteraction: true }
-        )
-        // A roster that failed to load says nothing about which logins that computer has.
-        if (snapshot.failedProviders?.includes('claude')) {
-          return null
-        }
-        return { name: environment.name, state: snapshot.claude }
+        const snapshot = await Promise.race([
+          callRuntimeRpc<ProviderAccountsSnapshot>(
+            { kind: 'environment', environmentId: id },
+            'accounts.list',
+            {},
+            { timeoutMs: READ_TIMEOUT_MS, suppressFeatureInteraction: true }
+          ),
+          new Promise<undefined>((resolve) => {
+            timer = window.setTimeout(resolve, READ_TIMEOUT_MS)
+          })
+        ])
+        return { name, snapshot }
       } catch {
-        return null
+        return { name }
+      } finally {
+        clearTimeout(timer)
       }
     })
   )
-  return read.filter((entry): entry is NonNullable<typeof entry> => entry !== null)
 }
-
-/**
- * When this computer's every account is full, Prompt can only move sessions to logins saved here.
- * List the ones the user's other computers already use, so adding them here is one step away.
- */
-export function ClaudeAccountsOnOtherComputers(props: {
-  here: ClaudeRateLimitAccountsState
-}): React.JSX.Element | null {
-  const [others, setOthers] = useState<
-    { name: string; state: ClaudeRateLimitAccountsState }[] | null
-  >(null)
+export function OtherLogins(props: {
+  here?: ClaudeRateLimitAccountsState
+  codex?: ProviderAccountsSnapshot['codex']
+  disabled: boolean
+  onLogin: () => void
+}): React.JSX.Element {
+  const provider = props.here ? 'claude' : 'codex'
+  const [results, setResults] = useState<Result[] | null>(null)
+  const [refresh, setRefresh] = useState(0)
+  const [selected, setSelected] = useState('')
+  const [error, setError] = useState(false)
   useEffect(() => {
-    if (!window.api?.runtimeEnvironments) {
-      return
-    }
-    let active = true
+    let live = true
+    setError(false)
     void readOtherComputers()
-      .then((read) => {
-        if (active) {
-          setOthers(read)
+      .then((rows) => {
+        if (live) {
+          setResults(rows)
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (live) {
+          setError(true)
+          setResults([])
+        }
+      })
     return () => {
-      active = false
+      live = false
     }
-  }, [])
-  const missing = others ? findClaudeAccountsMissingHere(props.here, others) : []
-  if (missing.length === 0) {
-    return null
+  }, [refresh])
+  const local = props.here ? new Set(claudeLoginEmails(props.here)) : emails(props.codex!)
+  const missing = new Map<string, Set<string>>()
+  const failed: string[] = []
+  for (const { name, snapshot } of results ?? []) {
+    if (!snapshot?.[provider] || snapshot.failedProviders?.includes(provider)) {
+      failed.push(name)
+      continue
+    }
+    for (const email of provider === 'claude'
+      ? claudeLoginEmails(snapshot.claude)
+      : emails(snapshot.codex)) {
+      if (!local.has(email)) {
+        const names = missing.get(email) ?? new Set<string>()
+        names.add(name)
+        missing.set(email, names)
+      }
+    }
   }
   return (
-    <div
-      className="space-y-2 rounded-md border border-border/60 bg-muted/30 px-3 py-2.5"
-      data-prompt-claude-other-computers=""
-    >
-      <div className="space-y-0.5">
-        <p className="flex items-center gap-1.5 text-[13px] font-medium leading-4">
-          <Monitor className="size-3.5 text-muted-foreground" />
-          {translate(
-            'prompt.claudeAccount.otherComputersTitle',
-            'Accounts on your other computers'
-          )}
-        </p>
-        <p className="text-2xs leading-[14px] text-muted-foreground">
-          {translate(
-            'prompt.claudeAccount.otherComputersHint',
-            'Not added here yet. Add them with Add Account so a session stopped at its limit can move to one.'
-          )}
-        </p>
+    <div className="space-y-2 text-xs" data-prompt-other-computers={provider}>
+      <div className="flex items-center gap-2">
+        <Monitor className="size-3.5" />
+        {translate('prompt.login.others', 'Accounts on other computers')}
+        <button
+          type="button"
+          className="ml-auto"
+          disabled={!results}
+          onClick={() => {
+            setResults(null)
+            setRefresh((n) => n + 1)
+          }}
+        >
+          {translate('prompt.login.refresh', 'Reload')}
+        </button>
       </div>
-      <ul className="space-y-1">
-        {missing.map((account) => (
-          <li key={account.email} className="flex items-baseline justify-between gap-3 text-xs">
-            <span className="truncate font-medium">{account.email}</span>
-            <span className="shrink-0 text-2xs text-muted-foreground">
-              {account.computers.join(' · ')}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {!results ? (
+        <p>{translate('prompt.login.loading', 'Reading accounts…')}</p>
+      ) : error ? (
+        <p>{translate('prompt.login.error', 'Could not read the computer list.')}</p>
+      ) : !missing.size && !failed.length ? (
+        <p>{translate('prompt.login.empty', 'No accounts only on other Macs')}</p>
+      ) : null}
+      {failed.map((name) => (
+        <p key={name}>{translate('prompt.login.failed', '{{name}} did not respond.', { name })}</p>
+      ))}
+      {[...missing].map(([email, names]) => (
+        <div key={email} className="flex items-center gap-3 rounded-md bg-muted/30 px-3 py-2">
+          <span className="min-w-0 flex-1 truncate">
+            {email}　{[...names].join(', ')}
+          </span>
+          <button
+            type="button"
+            disabled={props.disabled}
+            onClick={() => {
+              setSelected(email)
+              props.onLogin()
+            }}
+          >
+            {translate('prompt.login.add', 'Sign in on this Mac')}
+          </button>
+        </div>
+      ))}
+      {selected && !local.has(selected) && (
+        <p>
+          {translate('prompt.login.target', 'Choose {{email}} in the sign-in window.', {
+            email: selected
+          })}
+        </p>
+      )}
     </div>
   )
 }
