@@ -304,7 +304,7 @@ export function ClaudeSwitcherMenu({
       >
         <span className="max-w-[180px] truncate text-[12px] text-foreground">
           {activeTarget?.label ??
-            translate('auto.components.status.bar.StatusBar.c676918adc', 'System default')}
+            translate('prompt.login.unknown', 'This Mac sign-in (email unknown)')}
         </span>
         {accountsExpanded ? (
           <ChevronDown className="ml-auto size-3.5 text-muted-foreground/85" />
@@ -352,9 +352,13 @@ export function ClaudeSwitcherMenu({
                       <span className="min-w-0 flex-1 truncate">{target.label}</span>
                       {target.active ? (
                         <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
-                          {translate('auto.components.status.bar.StatusBar.ff0fbe9311', 'Active')}
+                          {translate('prompt.login.inUse', 'In use')}
                         </span>
-                      ) : null}
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">
+                          {translate('prompt.login.switch', 'Use this account')}
+                        </span>
+                      )}
                     </div>
                     {signInId ? (
                       <InlineUsageSignInAction

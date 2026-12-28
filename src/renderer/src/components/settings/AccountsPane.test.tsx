@@ -295,23 +295,24 @@ describe('Claude accounts section', () => {
       systemDefaultEmail: 'a@example.test'
     }
     const copied = render({ ...saved, systemDefaultMayBeCopied: true })
-    expect(copied).toContain('System default: a@example.test')
-    expect(copied).toContain('An earlier Prompt version may have copied that login there.')
+    expect(copied).toContain('a@example.test')
+    expect(copied).not.toContain('System default')
+    expect(copied).toContain('This Mac also uses a@example.test.')
     expect(copied).toContain('>Dismiss</button>')
     // Saving your own login as an account too is normal: no copy evidence, no warning.
-    expect(render(saved)).not.toContain('An earlier Orca version')
+    expect(render(saved)).not.toContain('This Mac also uses')
     expect(
       render(
         { ...saved, systemDefaultMayBeCopied: true },
         { claudeCopiedSystemDefaultNoticeDismissed: true }
       )
-    ).not.toContain('An earlier Orca version')
+    ).not.toContain('This Mac also uses')
     const own = render({
       ...saved,
       systemDefaultEmail: 'me@example.test',
       systemDefaultMayBeCopied: true
     })
-    expect(own).toContain('System default: me@example.test')
-    expect(own).not.toContain('An earlier Orca version')
+    expect(own).toContain('me@example.test')
+    expect(own).not.toContain('This Mac also uses')
   })
 })

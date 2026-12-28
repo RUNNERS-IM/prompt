@@ -1,3 +1,4 @@
+import { isActiveSystemDefaultTwin } from '@/lib/claude-account-label'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
 import type { ClaudeRateLimitAccountsState } from '../../../../shared/managed-account-types'
 import { translate } from '@/i18n/i18n'
@@ -84,28 +85,41 @@ export function buildClaudeStatusSwitchGroups(
       label: getCodexStatusRuntimeLabel(target, options.hostLabel),
       runtimeTarget: target,
       targets: [
-        {
-          id: null,
-          label: translate('auto.components.status.bar.StatusBar.c676918adc', 'System default'),
-          active: activeId === null,
-          runtimeTarget: target
-        },
-        ...accountsForTarget.map((account) => ({
-          id: account.id,
-          label: account.email,
-          active: account.id === activeId,
-          runtimeTarget: target,
-          ...(account.needsSignIn
-            ? {
-                disabled: true,
-                needsSignIn: true,
-                hint: translate(
-                  'accounts.claude.signInRequired',
-                  'Sign in again to use this account'
-                )
+        ...(target.runtime === 'host' &&
+        accountsForTarget.some(
+          (a) => a.id === activeId && isActiveSystemDefaultTwin(a, state, null)
+        )
+          ? []
+          : [
+              {
+                id: null,
+                label:
+                  (target.runtime === 'host' ? state.systemDefaultEmail : null) ||
+                  translate('prompt.login.unknown', 'This Mac sign-in (email unknown)'),
+                active: activeId === null,
+                runtimeTarget: target
               }
-            : {})
-        }))
+            ]),
+        ...accountsForTarget
+          .filter(
+            (a) => target.runtime !== 'host' || !isActiveSystemDefaultTwin(a, state, activeId)
+          )
+          .map((account) => ({
+            id: account.id,
+            label: account.email,
+            active: account.id === activeId,
+            runtimeTarget: target,
+            ...(account.needsSignIn
+              ? {
+                  disabled: true,
+                  needsSignIn: true,
+                  hint: translate(
+                    'accounts.claude.signInRequired',
+                    'Sign in again to use this account'
+                  )
+                }
+              : {})
+          }))
       ]
     }
   }

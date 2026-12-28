@@ -18,7 +18,7 @@ export function getClaudeAccountLabel(
 /** A saved account signed in as the active System default: the same login, so one row names it. */
 export function isActiveSystemDefaultTwin(
   account: ClaudeRateLimitAccountsState['accounts'][number],
-  state: Pick<ClaudeRateLimitAccountsState, 'systemDefaultEmail'>,
+  state: Pick<ClaudeRateLimitAccountsState, 'systemDefaultEmail' | 'systemDefaultOrganizationUuid'>,
   activeAccountId: string | null
 ): boolean {
   const email = state.systemDefaultEmail?.toLowerCase()
@@ -26,6 +26,8 @@ export function isActiveSystemDefaultTwin(
     activeAccountId === null &&
     account.managedAuthRuntime !== 'wsl' &&
     !!email &&
+    (!state.systemDefaultOrganizationUuid ||
+      state.systemDefaultOrganizationUuid === account.organizationUuid) &&
     account.email.toLowerCase() === email
   )
 }

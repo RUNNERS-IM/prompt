@@ -57,6 +57,19 @@ export const PROMPT_KO_WORDING: Readonly<Record<string, string>> = {
 
 /** Keys that exist only in Prompt (English text is the translate() fallback in code). */
 export const PROMPT_KO_ONLY_KEYS: Readonly<Record<string, string>> = {
+  'prompt.login.unknown': '이 맥 로그인(메일 모름)',
+  'prompt.login.switch': '이 계정으로 바꾸기',
+  'prompt.login.inUse': '사용 중',
+  'prompt.login.others': '다른 컴퓨터에 있는 계정',
+  'prompt.login.refresh': '다시 읽기',
+  'prompt.login.loading': '계정을 읽고 있습니다.',
+  'prompt.login.error': '컴퓨터 목록을 읽지 못했습니다.',
+  'prompt.login.empty': '다른 맥에만 있는 계정 없음',
+  'prompt.login.failed': '{{name}} 은 답이 없어 못 읽었습니다',
+  'prompt.login.add': '이 맥에도 로그인',
+  'prompt.login.target': '로그인 창에서 {{email}} 계정을 고르세요.',
+  'prompt.login.copied':
+    '이 맥에서도 {{value0}} 로그인을 씁니다. 내 계정이 아니면 claude /login 을 실행하세요.',
   'prompt.settings.sidebarTitle': 'Prompt 설정',
   'prompt.settings.group.basics': '기본',
   'prompt.settings.group.optional': '선택',

@@ -51,6 +51,15 @@ export function agentsPane(context: SettingsRenderContext): React.JSX.Element {
 /** The provider accounts pane for the Settings host; Prompt shows it on the Account page instead. */
 export function renderAccountsPane(context: SettingsRenderContext): React.JSX.Element {
   const { model, terminal } = context
+  if (PROMPT_SIMPLE_SETTINGS) {
+    return (
+      <AccountsPane
+        settings={model.settings}
+        updateSettings={model.updateSettings}
+        hostScope={LOCAL_SETTINGS_HOST_SCOPE}
+      />
+    )
+  }
   const wslHostDistro = wslHostDistroForTarget(
     model.settingsHostScope.target,
     model.runtimeEnvironments

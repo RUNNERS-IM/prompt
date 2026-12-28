@@ -191,7 +191,7 @@ export function CodexSwitcherMenu({
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="min-w-0 flex-1 truncate text-foreground">
               {activeTarget?.label ??
-                translate('auto.components.status.bar.StatusBar.c676918adc', 'System default')}
+                translate('prompt.login.unknown', 'This Mac sign-in (email unknown)')}
             </span>
           </div>
         </div>
@@ -243,12 +243,13 @@ export function CodexSwitcherMenu({
                           </span>
                           {target.active ? (
                             <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
-                              {translate(
-                                'auto.components.status.bar.StatusBar.ff0fbe9311',
-                                'Active'
-                              )}
+                              {translate('prompt.login.inUse', 'In use')}
                             </span>
-                          ) : null}
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground">
+                              {translate('prompt.login.switch', 'Use this account')}
+                            </span>
+                          )}
                         </div>
                         {/* Why: rows follow this desktop's codexTarget, so a remote owner's usage could land on the wrong row. */}
                         {target.active && !hasActiveRuntimeEnvironment && !showSignInAction ? (
