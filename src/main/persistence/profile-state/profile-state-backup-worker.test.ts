@@ -77,16 +77,28 @@ function script(directory: string, source: string): string {
   return path
 }
 
+// Why polling too: on a busy Mac Studio release runner fseventsd delivered the ready-file event
+// late or not at all, and the 20s wait failed although the worker had started (run 52216769978).
+const BACKUP_WORKER_READY_TIMEOUT_MS = 60_000
+const BACKUP_WORKER_READY_POLL_MS = 100
+
 function waitForBackupWorkerReady(directory: string, ready: string): Promise<void> {
-  const deadline = AbortSignal.timeout(20_000)
+  const deadline = AbortSignal.timeout(BACKUP_WORKER_READY_TIMEOUT_MS)
   return new Promise((resolve, reject) => {
     const watcher = watch(directory, () => {
       if (existsSync(ready)) {
         finish()
       }
     })
+    // setInterval stays real: the timeout case fakes only setTimeout and clearTimeout.
+    const poll = setInterval(() => {
+      if (existsSync(ready)) {
+        finish()
+      }
+    }, BACKUP_WORKER_READY_POLL_MS)
     const abort = () => finish(new Error('Backup worker did not become ready'))
     const finish = (error?: Error) => {
+      clearInterval(poll)
       watcher.close()
       deadline.removeEventListener('abort', abort)
       if (error) {
@@ -223,7 +235,8 @@ describe('profile state backup worker', () => {
       }
       const pending = runProfileStateBackupWorker(job, {
         workerPath: worker,
-        timeoutMs: mode === 'cancel' ? 25_000 : 500,
+        // The cancel case must never reach its own deadline while a slow runner starts the worker.
+        timeoutMs: mode === 'cancel' ? BACKUP_WORKER_READY_TIMEOUT_MS * 2 : 500,
         signal: cancellation.signal
       })
       const failed = expect(pending).rejects.toThrow(mode === 'cancel' ? 'cancelled' : 'timed out')
@@ -245,7 +258,8 @@ describe('profile state backup worker', () => {
         await pending.catch(() => undefined)
         vi.useRealTimers()
       }
-    }
+    },
+    BACKUP_WORKER_READY_TIMEOUT_MS + 30_000
   )
 
   it('reports a missing bundle and leaves the primary untouched', async () => {
