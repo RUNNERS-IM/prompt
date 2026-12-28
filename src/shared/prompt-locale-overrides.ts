@@ -12,6 +12,25 @@ import promptKoSettingsWording from './prompt-ko-settings-wording.json'
 
 /** Korean wording Prompt changes on purpose (the upstream Korean exists but reads wrong). */
 export const PROMPT_KO_WORDING: Readonly<Record<string, string>> = {
+  'menu.openWorktreePalette': '작업 창 팔레트 열기',
+  'auto.components.terminal.pane.TerminalContextMenu.8c17d6786d': '칸 닫기',
+  'auto.components.terminal.pane.TerminalContextMenu.clearPaneTitle': '칸 제목 지우기',
+  'auto.components.terminal.pane.TerminalContextMenu.06c2b0f043': '칸 크기 맞추기',
+  'auto.components.terminal.pane.TerminalContextMenu.98bccf4fa2': '터미널을 아래로 분할',
+  'auto.components.terminal.pane.TerminalContextMenu.20e565d865': '터미널을 오른쪽으로 분할',
+  'auto.components.terminal.pane.TerminalContextMenu.8a7ddb8b8a': '세션 포크…',
+  'auto.components.terminal.pane.TerminalContextMenu.925f49f210': '칸 넓히기',
+  'auto.components.terminal.pane.TerminalContextMenu.df766809e0': '칸 줄이기',
+  'auto.components.tab.group.TabGroupPanel.closePaneColumn': '분할 칸 닫기',
+  'auto.components.tab.bar.SortableTab.fdb2691425': '칸 줄이기',
+  'auto.components.tab.bar.SortableTabContextMenu.35e8892fd0': '탭 색',
+  'auto.components.tab.bar.SortableTabContextMenu.2f697b3c31': '이름 바꾸기…',
+  'auto.components.right.sidebar.SourceControl.cc05b2d088': '폴더 칸에서 보기',
+  'auto.components.right.sidebar.GitHistoryCommitContextMenu.7b1c4e9a02': '브라우저에서 커밋 열기',
+  'auto.components.right.sidebar.GitHistoryCommitContextMenu.8c2d5fab13': '커밋 해시 복사',
+  'auto.components.right.sidebar.GitHistoryCommitContextMenu.9d3e60bc24': '커밋 메시지 복사',
+  'keybindings.title.terminalEqualizePaneSizes': '칸 크기 맞추기',
+  'keybindings.title.terminalClearPaneTitle': '칸 제목 지우기',
   // Settings window wording (kept in JSON so this file stays readable).
   ...promptKoSettingsWording,
   // Workspace right-click: "Update" opens the rename / comment dialog, not an app update.

@@ -688,3 +688,35 @@ describe('registerAppMenu', () => {
     }
   )
 })
+
+it('맥 Prompt 모양과 도움말에 빈 묶음이나 앱 이름 단추가 없다', async () => {
+  vi.resetModules()
+  vi.doMock('../../shared/prompt-upstream', async () => ({
+    ...(await vi.importActual<object>('../../shared/prompt-upstream')),
+    PROMPT_BLOCK_UPSTREAM_SERVICES: true
+  }))
+  try {
+    const { registerAppMenu: register } = await import('./register-app-menu')
+    register(buildMenuOptions())
+    const template = buildFromTemplateMock.mock.calls.at(
+      -1
+    )?.[0] as Electron.MenuItemConstructorOptions[]
+    const appearance = getSubmenu(getSubmenu(template, 'View'), 'Appearance')
+    const help = getSubmenu(template, 'Help')
+    expect(appearance.length).toBeGreaterThan(1)
+    expect(appearance.some((row) => row.label === 'Show Titlebar App Name')).toBe(false)
+    expect(help.length).toBeGreaterThan(0)
+    for (const menu of [appearance, help]) {
+      expect(menu.at(-1)?.type).not.toBe('separator')
+      expect(
+        menu.some(
+          (item, index) =>
+            item.type === 'separator' && (!index || menu[index - 1]?.type === 'separator')
+        )
+      ).toBe(false)
+    }
+  } finally {
+    vi.doUnmock('../../shared/prompt-upstream')
+    vi.resetModules()
+  }
+})

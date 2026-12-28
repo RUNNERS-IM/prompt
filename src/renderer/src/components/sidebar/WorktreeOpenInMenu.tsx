@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import React, { useCallback } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { ExternalLink, FolderOpen } from 'lucide-react'
@@ -125,7 +126,7 @@ function stopMenuPropagation(event: React.SyntheticEvent): void {
 export function openOpenInAppsSettings(): void {
   const store = useAppStore.getState()
   store.openSettingsTarget({
-    pane: 'general',
+    pane: PROMPT_SIMPLE_SETTINGS ? 'advanced' : 'general',
     repoId: null,
     sectionId: 'general-open-in-apps'
   })

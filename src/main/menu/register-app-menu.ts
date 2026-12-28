@@ -225,11 +225,11 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
         checked: appearance.statusBarVisible,
         click: () => onToggleAppearance('statusBarVisible')
       },
-      { type: 'separator' },
       // Prompt: tasks, automations and mobile are hidden features, so their button toggles are not offered.
       ...(PROMPT_BLOCK_UPSTREAM_SERVICES
         ? []
         : ([
+            { type: 'separator' },
             {
               label: translateMain('menu.showTasksButton', 'Show Tasks Button'),
               type: 'checkbox',
@@ -247,14 +247,14 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
               type: 'checkbox',
               checked: appearance.showMobileButton,
               click: () => onToggleAppearance('showMobileButton')
+            },
+            {
+              label: translateMain('menu.showTitlebarAppName', 'Show Titlebar App Name'),
+              type: 'checkbox',
+              checked: appearance.showTitlebarAppName,
+              click: () => onToggleAppearance('showTitlebarAppName')
             }
-          ] satisfies Electron.MenuItemConstructorOptions[])),
-      {
-        label: translateMain('menu.showTitlebarAppName', 'Show Titlebar App Name'),
-        type: 'checkbox',
-        checked: appearance.showTitlebarAppName,
-        click: () => onToggleAppearance('showTitlebarAppName')
-      }
+          ] satisfies Electron.MenuItemConstructorOptions[]))
     ]
   }
 
@@ -299,10 +299,9 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     submenu: [
       ...(PROMPT_BLOCK_UPSTREAM_SERVICES ? [sendFeedbackItem] : []),
       crashReportItem,
-      { type: 'separator' },
-      // Prompt: the feature tour plays Orca's screen recordings, so it stays out of the menu.
-      // Prompt: the feature tour and the onboarding checklist both walk through Orca features.
-      ...(PROMPT_BLOCK_UPSTREAM_SERVICES ? [] : [featureTourItem, setupGuideItem]),
+      ...(PROMPT_BLOCK_UPSTREAM_SERVICES
+        ? []
+        : [{ type: 'separator' as const }, featureTourItem, setupGuideItem]),
       ...(isMac
         ? []
         : ([

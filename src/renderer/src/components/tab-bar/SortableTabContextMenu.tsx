@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import { Pencil, Pin, PinOff, SquareTerminal, X } from 'lucide-react'
 import {
   DropdownMenu,
@@ -84,8 +85,11 @@ export function SortableTabContextMenu({
 
   const closeShortcut = useOptionalShortcutLabel('tab.close')
   const renameShortcut = useOptionalShortcutLabel('tab.rename')
-  // Keep the route back from chat even while switching terminals into chat is disabled.
-  const showTerminalViewSwitch = canToggleViewMode && isChatView && onToggleViewMode !== undefined
+  const showTerminalViewSwitch =
+    !PROMPT_BLOCK_UPSTREAM_SERVICES &&
+    canToggleViewMode &&
+    isChatView &&
+    onToggleViewMode !== undefined
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
@@ -122,13 +126,15 @@ export function SortableTabContextMenu({
             </DropdownMenuItem>
           </>
         ) : null}
-        <TabSessionSurfaceSwitchMenuItems
-          key={sessionSwitchOpening}
-          tab={tab}
-          nativeChat={nativeChat}
-          leadingSeparator={!showTerminalViewSwitch}
-          onComplete={onSessionSwitchComplete}
-        />
+        {!PROMPT_BLOCK_UPSTREAM_SERVICES && (
+          <TabSessionSurfaceSwitchMenuItems
+            key={sessionSwitchOpening}
+            tab={tab}
+            nativeChat={nativeChat}
+            leadingSeparator={!showTerminalViewSwitch}
+            onComplete={onSessionSwitchComplete}
+          />
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onTogglePin}>
           {isPinned ? (

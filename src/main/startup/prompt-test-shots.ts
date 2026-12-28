@@ -1,3 +1,4 @@
+import { capturePromptMenus } from './prompt-menu-test-shots'
 // 시험 촬영 모드(RUNNERS_TEST_SHOTS). 앱이 스스로 작업 창 · 설정 탭 · 계정 메뉴 · 정보 · 메뉴 막대 패널을
 // 열어 언어 × 밝은 · 어두운으로 찍고 꺼진다. 공통 부분은 runners-app-kit/test-shots.ts 가 맡고,
 // 여기에는 Prompt 의 화면을 여는 차례만 둔다(규약: ~/git/runners/_docs/[PROGRAM] 시험 촬영 규약.md).
@@ -166,11 +167,16 @@ async function promptScenes(window: BrowserWindow, pass: TestShotPass): Promise<
   await pass.shot(window, 'account', '다시 켜는 중 알림')
   await scene(window, 'clear')
 
+  if (pass.wants('menu')) {
+    await capturePromptMenus(window, pass, SETTLE_MS)
+    await closeSettings(window)
+  }
+
   // 설정: 사이드바에 보이는 탭 전부. 이름은 그 언어로 보이는 글 그대로 쓴다.
   window.webContents.send('ui:openSettings')
   await pause(SETTLE_MS * 2)
-  const labels = await settingsLabels(window)
-  if (labels.length === 0) {
+  const labels = pass.wants('settings') ? await settingsLabels(window) : []
+  if (pass.wants('settings') && labels.length === 0) {
     pass.note('설정 탭을 찾지 못함')
   }
   for (const [index, label] of labels.entries()) {

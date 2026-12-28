@@ -298,3 +298,30 @@ describe('rich markdown context-menu table targets', () => {
     ).toBeNull()
   })
 })
+
+it('Prompt 마크다운 메뉴는 링크와 코드 블록을 각각 한 번만 보여 준다', async () => {
+  vi.resetModules()
+  vi.doMock('../../shared/prompt-upstream', async () => ({
+    ...(await vi.importActual<object>('../../shared/prompt-upstream')),
+    PROMPT_BLOCK_UPSTREAM_SERVICES: true
+  }))
+  try {
+    const { buildEditableContextMenuTemplate: build } = await import('./editable-context-menu')
+    const rows = build(contextParams({ misspelledWord: '', dictionarySuggestions: [] }), {
+      send: vi.fn(),
+      replaceMisspelling: vi.fn(),
+      session: { addWordToSpellCheckerDictionary: vi.fn() } as unknown as Electron.Session
+    })
+    const children = (label: string) =>
+      (
+        (rows.find((row) => row.label === label)?.submenu ??
+          []) as Electron.MenuItemConstructorOptions[]
+      ).map((entry) => entry.label)
+    expect(children('Insert')).toEqual(['Image', 'Divider'])
+    expect(children('Format')).toContain('Code block')
+    expect(rows.filter((row) => row.label === 'Add link')).toHaveLength(1)
+  } finally {
+    vi.doUnmock('../../shared/prompt-upstream')
+    vi.resetModules()
+  }
+})

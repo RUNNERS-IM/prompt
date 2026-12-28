@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import {
   Copy,
   FileJson,
@@ -69,10 +70,12 @@ export function SessionActionMenuItems({
     onJumpToOriginalPane ||
     showJumpToWorktree ||
     !resumeHidden ||
-    onResumeInNewChat ||
+    (!PROMPT_BLOCK_UPSTREAM_SERVICES && onResumeInNewChat) ||
     onResumeInNewCli ||
     onCopyResume
   )
+  const showLeadingGroup =
+    !PROMPT_BLOCK_UPSTREAM_SERVICES || hasItemsAboveHandOff || Boolean(onContinueInNewSession)
   const deleteLabel = translate('auto.components.right.sidebar.AiVaultSessionRow.delete', 'Delete')
   const deleteItem = (
     <Item
@@ -148,7 +151,7 @@ export function SessionActionMenuItems({
       ) : null}
       {hasLocalPathActions ? (
         <>
-          <Separator />
+          {showLeadingGroup ? <Separator /> : null}
           {onOpenLog ? (
             <Item onSelect={onOpenLog}>
               <FileJson className="size-3.5" />
@@ -172,7 +175,7 @@ export function SessionActionMenuItems({
           ) : null}
         </>
       ) : null}
-      <Separator />
+      {showLeadingGroup || hasLocalPathActions ? <Separator /> : null}
       <Item onSelect={onCopyId}>
         {translate(
           'auto.components.right.sidebar.AiVaultSessionRow.copySessionId',

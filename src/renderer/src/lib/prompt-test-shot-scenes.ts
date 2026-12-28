@@ -52,6 +52,11 @@ function usage(session: number, weekly: number, resetsInHours: number): Provider
 }
 
 const scenes = {
+  async menus(name: string) {
+    const { showMenu } = await import('./prompt-context-menu-shots')
+    showMenu(name)
+  },
+
   updateAvailable(): void {
     useAppStore.getState().setUpdateStatus({
       state: 'available',

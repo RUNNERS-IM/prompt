@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import { MessagesSquare, SquareTerminal } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { ContextMenuItem } from '@/components/ui/context-menu'
@@ -23,11 +24,14 @@ export function AiVaultSessionSurfaceSwitchMenuItems({
   onResumeInNewChat?: (event: Event) => void
   onResumeInNewCli?: (event: Event) => void
   cliPending?: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
+  if (PROMPT_BLOCK_UPSTREAM_SERVICES && (action === 'switch' || !onResumeInNewCli)) {
+    return null
+  }
   const Item = menuKind === 'context' ? ContextMenuItem : DropdownMenuItem
   return (
     <>
-      {onResumeInNewChat ? (
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && onResumeInNewChat ? (
         <Item
           onSelect={onResumeInNewChat}
           disabled={chatPending}

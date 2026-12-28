@@ -295,7 +295,7 @@ function TerminalContextMenuItems({
         )}
       </DropdownMenuItem>
       <AgentSessionContextCopyMenuItem onSelect={onCopyAgentSessionContext} />
-      {canToggleNativeChat ? (
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && canToggleNativeChat ? (
         <DropdownMenuItem onSelect={onToggleNativeChat}>
           {isNativeChatView ? <SquareTerminal /> : <MessageSquare />}
           {isNativeChatView

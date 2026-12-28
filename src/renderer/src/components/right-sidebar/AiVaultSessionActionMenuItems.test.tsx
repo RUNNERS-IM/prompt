@@ -75,3 +75,40 @@ describe('SessionActionMenuItems jump label', () => {
     expect(order[0]).toBe(label)
   })
 })
+
+it('Prompt에서 새 채팅만 있던 기록 줄은 구분선 없이 이어 주기로 시작한다', async () => {
+  vi.resetModules()
+  vi.doMock('../../../../shared/prompt-upstream', async () => ({
+    ...(await vi.importActual<object>('../../../../shared/prompt-upstream')),
+    PROMPT_BLOCK_UPSTREAM_SERVICES: true
+  }))
+  try {
+    const { SessionActionMenuItems: PromptItems } = await import('./AiVaultSessionActionMenuItems')
+    render(
+      <TooltipProvider>
+        <DropdownMenu open>
+          <DropdownMenuTrigger>열기</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <PromptItems
+              resumeDisabled={false}
+              resumeHidden
+              resumeLabel="이어서 열기"
+              onResume={vi.fn()}
+              onResumeInNewChat={vi.fn()}
+              showJumpToWorktree={false}
+              onContinueInNewSession={vi.fn()}
+              onCopyId={vi.fn()}
+              deleteBlockedReason={null}
+            />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TooltipProvider>
+    )
+    const rows = document.querySelectorAll('[role="menuitem"],[role="separator"]')
+    expect(rows[0]?.textContent).toBe(HAND_OFF)
+    expect(document.body.textContent).not.toContain('Resume in New Chat')
+  } finally {
+    vi.doUnmock('../../../../shared/prompt-upstream')
+    vi.resetModules()
+  }
+})

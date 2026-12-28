@@ -87,6 +87,7 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
   // A right-click on a session row never offers removing the whole project (decision 1B).
   const [openedOnSessionRow, setOpenedOnSessionRow] = useState(false)
   const offersProjectRemoval = removesProject && !openedOnSessionRow
+  const showDeleteAction = isMultiContext || !removesProject || offersProjectRemoval
   return (
     <div
       ref={scopeRef}
@@ -196,7 +197,8 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
                   ? translate('auto.components.sidebar.WorktreeContextMenu.697d0f6e1b', 'Unpin')
                   : translate('auto.components.sidebar.WorktreeContextMenu.3baa7d6507', 'Pin')}
               </DropdownMenuItem>
-              {PROMPT_PROJECT_MENU_BASICS_ONLY ? (
+              {PROMPT_PROJECT_MENU_BASICS_ONLY &&
+              !showDeleteAction ? null : PROMPT_PROJECT_MENU_BASICS_ONLY ? (
                 <DropdownMenuSeparator />
               ) : (
                 <WorktreeContextMenuOrganizeItems model={model} />
@@ -260,7 +262,7 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
             </Tooltip>
           ) : null}
           {/* Use Radix’s direct title prop for project-removal copy; wrapper elements break flat roving-keyboard navigation. */}
-          {!isMultiContext && removesProject && !offersProjectRemoval ? null : (
+          {!showDeleteAction ? null : (
             <DropdownMenuItem
               variant="destructive"
               onSelect={handleDelete}

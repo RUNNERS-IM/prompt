@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../shared/prompt-upstream'
 import {
   richMarkdownContextMenuCommandChannel,
   type RichMarkdownContextMenuCommand,
@@ -87,10 +88,14 @@ function buildMarkdownMenuTemplate(
     {
       label: labels.insert,
       submenu: [
-        markdownCommandItem(labels.link, 'add-link', webContents, point),
+        ...(PROMPT_BLOCK_UPSTREAM_SERVICES
+          ? []
+          : [markdownCommandItem(labels.link, 'add-link', webContents, point)]),
         markdownCommandItem(labels.image, 'image', webContents, point),
         markdownCommandItem(labels.divider, 'divider', webContents, point),
-        markdownCommandItem(labels.codeBlock, 'code-block', webContents, point)
+        ...(PROMPT_BLOCK_UPSTREAM_SERVICES
+          ? []
+          : [markdownCommandItem(labels.codeBlock, 'code-block', webContents, point)])
       ]
     },
     ...(tableTarget
