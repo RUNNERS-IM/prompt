@@ -288,11 +288,7 @@ export function NotificationsPane({
             title={translate('prompt.settings.notifications.alertsGroup', 'Notifications')}
           />
           {optional ? (
-            <>
-              {terminalBellToggle}
-              {hostToggles}
-              {hiddenWorkspacesToggle}
-            </>
+            <>{hostToggles}</>
           ) : (
             <>
               {enableToggle}

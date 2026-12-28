@@ -355,11 +355,7 @@ export function AppearanceInterfaceSection({
         forceVisiblePrimary={forceVisiblePrimary}
         primaryRows={
           // Basics: theme, language, zoom. The IDE font shows under Terminal (1B).
-          promptPart === 'optional'
-            ? [fontRow]
-            : promptPart === 'must'
-              ? [themeRow, languageRow, zoomRow]
-              : [themeRow, languageRow, zoomRow, fontRow]
+          promptPart === 'optional' ? [] : [themeRow, languageRow, zoomRow]
         }
         windowRows={promptPart === 'optional' ? [] : [trayRow]}
       />

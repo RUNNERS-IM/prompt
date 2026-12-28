@@ -57,6 +57,13 @@ export const PROMPT_KO_WORDING: Readonly<Record<string, string>> = {
 
 /** Keys that exist only in Prompt (English text is the translate() fallback in code). */
 export const PROMPT_KO_ONLY_KEYS: Readonly<Record<string, string>> = {
+  'prompt.settings.terminal.shellOnly': '새 로컬 터미널에 쓸 셸을 정합니다.',
+  'prompt.settings.terminal.pane': '터미널',
+  'prompt.settings.terminal.remaining':
+    '셸, 복사, 세션 관리, 스크롤백, 터미널 수와 글꼴을 정합니다.',
+  'prompt.settings.browser.pane': '브라우저',
+  'prompt.settings.browser.remaining':
+    '에이전트 브라우저 사용, 사이트 권한, 링크 라우팅, 세션 및 쿠키를 정합니다.',
   'prompt.login.unknown': '이 맥 로그인(메일 모름)',
   'prompt.login.switch': '이 계정으로 바꾸기',
   'prompt.login.inUse': '사용 중',
@@ -89,7 +96,7 @@ export const PROMPT_KO_ONLY_KEYS: Readonly<Record<string, string>> = {
   'prompt.skills.commandCount': '명령어 {{count}}개',
   'prompt.settings.cli.notInstalled': '다른 터미널에서도 쓰려면 {{path}} 를 등록합니다.',
   'prompt.settings.claude.title': 'Claude',
-  'prompt.settings.claude.description': '새 세션을 시작하는 방식을 정합니다.',
+  'prompt.settings.claude.description': '새 세션의 권한, Claude 실행 명령과 모델을 정합니다.',
   'prompt.settings.git.title': 'Git',
   'prompt.settings.git.description': '브랜치, 소스 제어 작업과 GitHub 연결을 정합니다.',
   'prompt.settings.advanced.title': '고급',
@@ -189,7 +196,7 @@ export const PROMPT_KO_ONLY_KEYS: Readonly<Record<string, string>> = {
   'prompt.settings.about.description': '버전, RUNNERS 앱, 오픈소스 고지.',
   'prompt.settings.appearance.trayGroup': '시스템 트레이',
   'prompt.settings.appearance.terminalWindowGroup': '터미널 창',
-  'prompt.settings.terminal.scrollbackKeysGroup': '스크롤 · 키 입력',
+  'prompt.settings.terminal.scrollbackKeysGroup': '터미널 기록과 실행 한도',
   'prompt.settings.terminal.shellArgsGroup': '셸 시작 인수',
   'prompt.settings.notifications.alertsGroup': '알림',
   'prompt.settings.notifications.soundGroup': '소리',

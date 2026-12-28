@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
@@ -138,9 +139,7 @@ export function AutoRenameBranchFromWorkSetting({
         'auto',
         'creature name',
         'agent',
-        'prompt',
-        'command',
-        'template',
+        ...(PROMPT_SIMPLE_SETTINGS ? [] : ['prompt', 'command', 'template']),
         'worktree',
         'slug'
       ]}
@@ -186,121 +185,125 @@ export function AutoRenameBranchFromWorkSetting({
         />
       </div>
 
-      <Collapsible open={advancedOpen} onOpenChange={setOptionsOpen}>
-        <CollapsibleTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="-ml-2 h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-          >
-            {translate(
-              'auto.components.settings.AutoRenameBranchFromWorkSetting.e784ea62dc',
-              'Advanced'
-            )}
-            <ChevronDown
-              className={cn('size-3.5 transition-transform', advancedOpen && 'rotate-180')}
-            />
-          </Button>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <div className="mt-2 space-y-3 rounded-md border border-border/60 bg-muted/20 px-3 py-3">
-            <div className="space-y-2">
-              <div className="space-y-0.5">
-                <Label htmlFor="git-auto-rename-branch-name-template">
-                  {translate(
-                    'auto.components.settings.AutoRenameBranchFromWorkSetting.a869d0edd8',
-                    'Branch name command template'
-                  )}
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  <Trans
-                    i18n={i18n}
-                    defaults={translate(
-                      'auto.components.settings.AutoRenameBranchFromWorkSetting.commandTemplateDescription',
-                      "Use <basePrompt>{basePrompt}</basePrompt> to include Orca's <promptLink>built-in branch-name prompt</promptLink>. You can also reference <firstPrompt>{firstPrompt}</firstPrompt> and <assistantMessage>{assistantMessage}</assistantMessage>. Orca generates only the final segment, like <example>fix-login-flow</example>; your branch prefix setting still applies."
+      {!PROMPT_SIMPLE_SETTINGS && (
+        <Collapsible open={advancedOpen} onOpenChange={setOptionsOpen}>
+          <CollapsibleTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="-ml-2 h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+            >
+              {translate(
+                'auto.components.settings.AutoRenameBranchFromWorkSetting.e784ea62dc',
+                'Advanced'
+              )}
+              <ChevronDown
+                className={cn('size-3.5 transition-transform', advancedOpen && 'rotate-180')}
+              />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="mt-2 space-y-3 rounded-md border border-border/60 bg-muted/20 px-3 py-3">
+              <div className="space-y-2">
+                <div className="space-y-0.5">
+                  <Label htmlFor="git-auto-rename-branch-name-template">
+                    {translate(
+                      'auto.components.settings.AutoRenameBranchFromWorkSetting.a869d0edd8',
+                      'Branch name command template'
                     )}
-                    components={{
-                      basePrompt: <code className="font-mono" />,
-                      promptLink: <BuiltInBranchNamePromptLink />,
-                      firstPrompt: <code className="font-mono" />,
-                      assistantMessage: <code className="font-mono" />,
-                      example: <code className="font-mono" />
-                    }}
-                  />
-                </p>
-              </div>
-              <textarea
-                id="git-auto-rename-branch-name-template"
-                rows={4}
-                value={branchNameTemplateDraft}
-                onChange={(event) => setBranchNameTemplateDraft(event.target.value)}
-                placeholder={translate(
-                  'auto.components.settings.AutoRenameBranchFromWorkSetting.c71770c455',
-                  '{basePrompt}'
-                )}
-                className="w-full resize-y rounded-md border border-border bg-background px-2 py-1.5 font-mono text-xs text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring"
-              />
-              <SourceControlActionVariableChips
-                actionId="branchName"
-                onInsert={(variable) => {
-                  const separator =
-                    branchNameTemplateDraft.endsWith('\n') || branchNameTemplateDraft.length === 0
-                      ? ''
-                      : ' '
-                  setBranchNameTemplateDraft(`${branchNameTemplateDraft}${separator}{${variable}}`)
-                }}
-              />
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] text-muted-foreground">
-                  {branchNamePromptDirty
-                    ? translate(
-                        'auto.components.settings.AutoRenameBranchFromWorkSetting.7c7e34a66d',
-                        'Unsaved changes'
-                      )
-                    : translate(
-                        'auto.components.settings.AutoRenameBranchFromWorkSetting.40e7be7850',
-                        'Saved'
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    <Trans
+                      i18n={i18n}
+                      defaults={translate(
+                        'auto.components.settings.AutoRenameBranchFromWorkSetting.commandTemplateDescription',
+                        "Use <basePrompt>{basePrompt}</basePrompt> to include Orca's <promptLink>built-in branch-name prompt</promptLink>. You can also reference <firstPrompt>{firstPrompt}</firstPrompt> and <assistantMessage>{assistantMessage}</assistantMessage>. Orca generates only the final segment, like <example>fix-login-flow</example>; your branch prefix setting still applies."
                       )}
-                </p>
-                <div className="flex items-center gap-2">
-                  {branchNamePromptDirty ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      onClick={onDiscardPrompt}
-                      disabled={isSavingPrompt}
-                    >
-                      {translate(
-                        'auto.components.settings.AutoRenameBranchFromWorkSetting.0de9fda203',
-                        'Discard'
-                      )}
-                    </Button>
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="xs"
-                    onClick={() => void onSavePrompt()}
-                    disabled={!branchNamePromptDirty || isSavingPrompt}
-                  >
-                    {isSavingPrompt
+                      components={{
+                        basePrompt: <code className="font-mono" />,
+                        promptLink: <BuiltInBranchNamePromptLink />,
+                        firstPrompt: <code className="font-mono" />,
+                        assistantMessage: <code className="font-mono" />,
+                        example: <code className="font-mono" />
+                      }}
+                    />
+                  </p>
+                </div>
+                <textarea
+                  id="git-auto-rename-branch-name-template"
+                  rows={4}
+                  value={branchNameTemplateDraft}
+                  onChange={(event) => setBranchNameTemplateDraft(event.target.value)}
+                  placeholder={translate(
+                    'auto.components.settings.AutoRenameBranchFromWorkSetting.c71770c455',
+                    '{basePrompt}'
+                  )}
+                  className="w-full resize-y rounded-md border border-border bg-background px-2 py-1.5 font-mono text-xs text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring"
+                />
+                <SourceControlActionVariableChips
+                  actionId="branchName"
+                  onInsert={(variable) => {
+                    const separator =
+                      branchNameTemplateDraft.endsWith('\n') || branchNameTemplateDraft.length === 0
+                        ? ''
+                        : ' '
+                    setBranchNameTemplateDraft(
+                      `${branchNameTemplateDraft}${separator}{${variable}}`
+                    )
+                  }}
+                />
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[11px] text-muted-foreground">
+                    {branchNamePromptDirty
                       ? translate(
-                          'auto.components.settings.AutoRenameBranchFromWorkSetting.cfd82406dd',
-                          'Saving...'
+                          'auto.components.settings.AutoRenameBranchFromWorkSetting.7c7e34a66d',
+                          'Unsaved changes'
                         )
                       : translate(
-                          'auto.components.settings.AutoRenameBranchFromWorkSetting.ec3e0c388e',
-                          'Save'
+                          'auto.components.settings.AutoRenameBranchFromWorkSetting.40e7be7850',
+                          'Saved'
                         )}
-                  </Button>
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {branchNamePromptDirty ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        onClick={onDiscardPrompt}
+                        disabled={isSavingPrompt}
+                      >
+                        {translate(
+                          'auto.components.settings.AutoRenameBranchFromWorkSetting.0de9fda203',
+                          'Discard'
+                        )}
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="xs"
+                      onClick={() => void onSavePrompt()}
+                      disabled={!branchNamePromptDirty || isSavingPrompt}
+                    >
+                      {isSavingPrompt
+                        ? translate(
+                            'auto.components.settings.AutoRenameBranchFromWorkSetting.cfd82406dd',
+                            'Saving...'
+                          )
+                        : translate(
+                            'auto.components.settings.AutoRenameBranchFromWorkSetting.ec3e0c388e',
+                            'Save'
+                          )}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
     </SearchableSetting>
   )
 }

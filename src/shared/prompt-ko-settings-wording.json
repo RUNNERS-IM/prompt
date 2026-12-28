@@ -1,4 +1,5 @@
 {
+  "auto.components.settings.appearance.search.ddb991024d": "앱 글꼴",
   "auto.components.settings.AppearancePane.102d6b5f9b": "앱 글꼴",
   "auto.components.settings.AccountsPane.72b36ea174": "선택 사항입니다. Prompt 는 평소 Claude 로그인으로도 작동합니다. 채팅 세션을 옮기지 않고 계정을 빠르게 바꾸고 싶을 때만 추가하세요.",
   "auto.components.settings.AccountsPane.3fe7862418": "{{value0}}에 관리되는 Claude 계정이 없습니다. 여기에 계정을 추가하기 전까지 Prompt 는 그 환경의 시스템 기본 Claude 로그인을 씁니다.",

@@ -401,7 +401,6 @@ export function ShortcutsPane(): React.JSX.Element {
   if (PROMPT_SIMPLE_SETTINGS) {
     const controls = (
       <>
-        {fileHeader}
         {policyRow}
         <KeybindingFileDiagnostics diagnostics={keybindingSnapshot?.diagnostics ?? []} />
       </>

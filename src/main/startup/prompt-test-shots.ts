@@ -180,7 +180,7 @@ async function promptScenes(window: BrowserWindow, pass: TestShotPass): Promise<
       await pause(SETTLE_MS)
     }
     await pass.shot(window, 'settings', label)
-    if (pass.wants('settings') && ['Claude 세부', 'Claude details'].includes(label)) {
+    if (pass.wants('settings') && label === 'Claude') {
       if (
         await press(
           window,
@@ -190,6 +190,26 @@ async function promptScenes(window: BrowserWindow, pass: TestShotPass): Promise<
         await pause(SETTLE_MS)
         await pass.shot(window, 'settings', `${label}-실행`)
       }
+    }
+    if (pass.wants('settings')) {
+      const pages = await window.webContents.executeJavaScript(`(()=>{
+      const panel=document.querySelector('[data-prompt-settings-panel]')
+      const scroll=[panel,...(panel?.querySelectorAll('*')??[])].find(el=>el && el.scrollHeight>el.clientHeight+3 && el.clientHeight>240 && ['auto','scroll'].includes(getComputedStyle(el).overflowY))
+      if(!scroll)return 0
+      scroll.scrollTop=0
+      scroll.dataset.promptShotScroll='yes'
+      return Math.ceil((scroll.scrollHeight-scroll.clientHeight)/(scroll.clientHeight-65))
+    })()`)
+      for (let n = 1; n <= pages; n++) {
+        await window.webContents.executeJavaScript(
+          `(()=>{const el=document.querySelector('[data-prompt-shot-scroll]'); if(el)el.scrollTop=(el.clientHeight-65)*${n}})()`
+        )
+        await pause(SETTLE_MS)
+        await pass.shot(window, 'settings', `${label}-아래-${n}`)
+      }
+      await window.webContents.executeJavaScript(
+        "document.querySelectorAll('[data-prompt-shot-scroll]').forEach(el=>{el.scrollTop=0;delete el.dataset.promptShotScroll})"
+      )
     }
     if (
       pass.wants('settings') &&

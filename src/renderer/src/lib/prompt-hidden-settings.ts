@@ -1,4 +1,4 @@
-import { Bot, CircleUserRound, Info, SlidersHorizontal } from 'lucide-react'
+import { Bot, CircleUserRound, Info } from 'lucide-react'
 import type { SettingsNavSection } from '@/lib/settings-navigation-types'
 import { translate } from '@/i18n/i18n'
 import { getRendererAppPlatform } from '@/lib/renderer-app-platform'
@@ -44,15 +44,15 @@ const PROMPT_SIMPLE_HIDDEN_SECTION_IDS: ReadonlySet<string> = new Set([
   'setup-guide',
   'input',
   'linear',
-  'experimental'
+  'experimental',
+  'stats'
 ])
 
 // 합친 칸: 왼쪽 목록에서 빠지고, 고른 칸(값) 페이지 아래에 이 순서로 이어 붙는다.
 // 「…-more」 칸은 같은 화면의 선택 줄만 그린 두 번째 판이다(prompt-settings-parts.tsx, 설정 정리 1B):
-// 알림 · 일반의 선택 줄은 고급 쪽, 모양의 선택 줄(글꼴 · 테마 가져오기)은 터미널 쪽 아래에 붙는다.
+// 알림 · 일반의 선택 줄은 고급 쪽, 모양의 선택 줄(터미널 글꼴)은 터미널 쪽 아래에 붙는다.
 const PROMPT_ABSORBED_SETTINGS_SECTIONS: ReadonlyMap<string, string> = new Map([
   ['agents', 'accounts'],
-  ['stats', 'prompt-claude-detail'],
   ['integrations', 'git'],
   ['prompt-appearance-more', 'terminal'],
   ['session-history', 'advanced'],
@@ -115,10 +115,29 @@ export function promptSettingsSectionCopy(
           'Theme, language, zoom, and terminal colors.'
         )
       }
+    case 'terminal':
+      return {
+        title: translate('prompt.settings.terminal.pane', 'Terminal'),
+        description: translate(
+          'prompt.settings.terminal.remaining',
+          'Shell, copying, session management, history size, running terminals and terminal font.'
+        )
+      }
+    case 'browser':
+      return {
+        title: translate('prompt.settings.browser.pane', 'Browser'),
+        description: translate(
+          'prompt.settings.browser.remaining',
+          'Agent browser use, site permissions, link routing, sessions and cookies.'
+        )
+      }
     case 'accounts':
       return {
         title: translate('prompt.settings.claude.title', 'Claude'),
-        description: translate('prompt.settings.claude.description', 'How new sessions start.')
+        description: translate(
+          'prompt.settings.claude.description',
+          'Permissions, launch command and model for new sessions.'
+        )
       }
     case 'git':
       return {
@@ -163,7 +182,6 @@ export function promptSettingsGroupTitle(groupId: string, upstreamTitle: string)
 // 묶음마다 이 순서로 둔다. 목록에 없는 칸은 「앱」 묶음 끝에 붙는다.
 const PROMPT_ABOUT_SETTINGS_SECTION_ID = 'prompt-about'
 const PROMPT_ACCOUNT_SETTINGS_SECTION_ID = 'prompt-account'
-const PROMPT_CLAUDE_DETAIL_SETTINGS_SECTION_ID = 'prompt-claude-detail'
 const PROMPT_SETTINGS_GROUP_SECTION_IDS: readonly (readonly [string, readonly string[]])[] = [
   [
     'setup',
@@ -172,7 +190,6 @@ const PROMPT_SETTINGS_GROUP_SECTION_IDS: readonly (readonly [string, readonly st
   [
     'workflows',
     [
-      PROMPT_CLAUDE_DETAIL_SETTINGS_SECTION_ID,
       'terminal',
       'shortcuts',
       'quick-commands',
@@ -217,41 +234,6 @@ function promptAboutSettingsSection(): SettingsNavSection {
     group: 'setup'
   }
 }
-/** Settings › Claude details: the optional Claude rows (the Claude page keeps only the must ones). */
-function promptClaudeDetailSettingsSection(): SettingsNavSection {
-  const title = translate('prompt.settings.claudeDetail.title', 'Claude Details')
-  const description = translate(
-    'prompt.settings.claudeDetail.description',
-    'Launch command, status hooks, tab titles, and usage analytics.'
-  )
-  return {
-    id: PROMPT_CLAUDE_DETAIL_SETTINGS_SECTION_ID,
-    title,
-    description,
-    icon: SlidersHorizontal,
-    searchEntries: [
-      {
-        title,
-        description,
-        keywords: [
-          'Claude',
-          'command',
-          'arguments',
-          'environment',
-          'hooks',
-          'tab title',
-          'usage',
-          translate(
-            'prompt.settings.claudeDetail.keywords',
-            'command arguments environment hooks tab title usage limit plan'
-          )
-        ]
-      }
-    ],
-    group: 'workflows'
-  }
-}
-/** Settings › Account: the RUNNERS account the five RUNNERS apps share (moved off the tab strip). */
 function promptAccountSettingsSection(): SettingsNavSection {
   const title = translate('prompt.settings.account.title', 'Account')
   const description = translate(
@@ -315,7 +297,6 @@ export function arrangePromptSettingsSections(
   const shown = [
     ...visible.filter((section) => promptSettingsHostSectionId(section.id) === section.id),
     promptAccountSettingsSection(),
-    promptClaudeDetailSettingsSection(),
     promptAboutSettingsSection()
   ]
   const listedIds = new Set(PROMPT_SETTINGS_GROUP_SECTION_IDS.flatMap(([, ids]) => ids))

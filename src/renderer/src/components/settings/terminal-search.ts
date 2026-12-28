@@ -1,3 +1,4 @@
+import { getTerminalClipboardSearchEntries } from './terminal-clipboard-search'
 import type { SettingsSearchEntry } from './settings-search'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import {
@@ -96,7 +97,7 @@ const getTerminalAppearanceSearchEntriesWithImports = createLocalizedCatalog(
 export function getTerminalAppearanceSearchEntries(
   options: TerminalAppearanceSearchOptions = {}
 ): SettingsSearchEntry[] {
-  return (options.showDesktopThemeImports ?? true)
+  return !PROMPT_SIMPLE_SETTINGS && (options.showDesktopThemeImports ?? true)
     ? getTerminalAppearanceSearchEntriesWithImports()
     : getTerminalAppearanceSearchEntriesWithoutImports()
 }
@@ -109,8 +110,10 @@ export function getTerminalPaneSearchEntries(platform: {
   const isWindowsTerminalHost = platform.isWindowsTerminalHost ?? platform.isWindows
   // Mirror visible platform controls so search cannot link to hidden options.
   return [
-    ...getTerminalRenderingSearchEntries(),
-    ...getTerminalPaneInteractionSearchEntries(),
+    ...(PROMPT_SIMPLE_SETTINGS ? [] : getTerminalRenderingSearchEntries()),
+    ...(PROMPT_SIMPLE_SETTINGS
+      ? getTerminalClipboardSearchEntries()
+      : getTerminalPaneInteractionSearchEntries()),
     ...(platform.isWindows ? getTerminalWindowsAdministratorSearchEntry() : []),
     ...(!isWindowsTerminalHost
       ? [
@@ -119,10 +122,15 @@ export function getTerminalPaneSearchEntries(platform: {
               'auto.components.settings.terminal.search.1733ccd3e9',
               'Terminal shell'
             ),
-            description: translate(
-              'auto.components.settings.terminal.search.3de504994c',
-              'Shell and arguments used for new local interactive terminal panes'
-            ),
+            description: PROMPT_SIMPLE_SETTINGS
+              ? translate(
+                  'prompt.settings.terminal.shellOnly',
+                  'Shell used for new local terminals.'
+                )
+              : translate(
+                  'auto.components.settings.terminal.search.3de504994c',
+                  'Shell and arguments used for new local interactive terminal panes'
+                ),
             keywords: [
               ...translateSearchKeyword(
                 'auto.components.settings.terminal.search.ddd5efe113',
@@ -148,26 +156,30 @@ export function getTerminalPaneSearchEntries(platform: {
                 'auto.components.settings.terminal.search.7c3ede6f12',
                 'nushell'
               ),
-              ...translateSearchKeyword(
-                'auto.components.settings.terminal.search.5304b12d5c',
-                'arguments'
-              ),
-              ...translateSearchKeyword(
-                'auto.components.settings.terminal.search.36ba1a1357',
-                'args'
-              ),
-              ...translateSearchKeyword(
-                'auto.components.settings.terminal.search.50ba80b6dd',
-                'login'
-              ),
-              ...translateSearchKeyword(
-                'auto.components.settings.terminal.search.d9e29543a1',
-                'wrapper'
-              ),
-              ...translateSearchKeyword(
-                'auto.components.settings.terminal.search.d31ed1ac1c',
-                'rcfile'
-              )
+              ...(PROMPT_SIMPLE_SETTINGS
+                ? []
+                : [
+                    ...translateSearchKeyword(
+                      'auto.components.settings.terminal.search.5304b12d5c',
+                      'arguments'
+                    ),
+                    ...translateSearchKeyword(
+                      'auto.components.settings.terminal.search.36ba1a1357',
+                      'args'
+                    ),
+                    ...translateSearchKeyword(
+                      'auto.components.settings.terminal.search.50ba80b6dd',
+                      'login'
+                    ),
+                    ...translateSearchKeyword(
+                      'auto.components.settings.terminal.search.d9e29543a1',
+                      'wrapper'
+                    ),
+                    ...translateSearchKeyword(
+                      'auto.components.settings.terminal.search.d31ed1ac1c',
+                      'rcfile'
+                    )
+                  ])
             ]
           }
         ]
@@ -178,10 +190,15 @@ export function getTerminalPaneSearchEntries(platform: {
           ...getTerminalWindowsPowershellImplementationSearchEntry()
         ]
       : []),
-    ...getTerminalRightClickToPasteSearchEntry(),
+    ...(PROMPT_SIMPLE_SETTINGS ? [] : getTerminalRightClickToPasteSearchEntry()),
     ...getManageSessionsSearchEntries(),
-    ...getTerminalAdvancedSearchEntries(),
-    ...(platform.isMac
+    ...getTerminalAdvancedSearchEntries().filter(
+      (entry) =>
+        !PROMPT_SIMPLE_SETTINGS ||
+        entry.title !==
+          translate('auto.components.settings.terminal.search.957a0203fc', 'Word separators')
+    ),
+    ...(!PROMPT_SIMPLE_SETTINGS && platform.isMac
       ? [...getTerminalMacOptionSearchEntries(), ...getTerminalMacYenSearchEntries()]
       : [])
   ]

@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import type { SettingsSearchEntry } from './settings-search'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from './settings-search-keywords'
@@ -34,18 +35,22 @@ export const getAutoRenameBranchParentSearchEntry = createLocalizedCatalog(
         'auto.components.settings.auto.rename.branch.search.3ef3cbe98c',
         'agent'
       ),
-      ...translateSearchKeyword(
-        'auto.components.settings.auto.rename.branch.search.40d21f2efc',
-        'prompt'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.auto.rename.branch.search.10485c4fc5',
-        'command'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.auto.rename.branch.search.7adefcdd94',
-        'template'
-      ),
+      ...(PROMPT_SIMPLE_SETTINGS
+        ? []
+        : [
+            ...translateSearchKeyword(
+              'auto.components.settings.auto.rename.branch.search.40d21f2efc',
+              'prompt'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.auto.rename.branch.search.10485c4fc5',
+              'command'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.auto.rename.branch.search.7adefcdd94',
+              'template'
+            )
+          ]),
       ...translateSearchKeyword(
         'auto.components.settings.auto.rename.branch.search.ed677944cc',
         'worktree'
@@ -108,6 +113,6 @@ export const getAutoRenameBranchAdvancedSearchEntries = createLocalizedCatalog((
 export const getAutoRenameBranchSearchEntries = createLocalizedCatalog(
   (): SettingsSearchEntry[] => [
     getAutoRenameBranchParentSearchEntry(),
-    ...getAutoRenameBranchAdvancedSearchEntries()
+    ...(PROMPT_SIMPLE_SETTINGS ? [] : getAutoRenameBranchAdvancedSearchEntries())
   ]
 )

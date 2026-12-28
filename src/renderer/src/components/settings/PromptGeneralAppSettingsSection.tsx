@@ -5,7 +5,11 @@ import { isAutomaticUpdateCheckOn } from '../../../../shared/automatic-update-ch
 import { translate } from '@/i18n/i18n'
 import { SearchableSetting } from './SearchableSetting'
 import { SettingsSubsectionHeader, SettingsSwitchRow } from './SettingsFormControls'
-import { getPromptGeneralAppSearchEntries, isPromptDesktopMac } from './prompt-general-app-search'
+import {
+  getPromptAppRows,
+  getPromptUpdateRows,
+  isPromptDesktopMac
+} from './prompt-general-app-search'
 
 function useOpenAtLogin(enabled: boolean): [boolean | null, () => void] {
   const [on, setOn] = useState<boolean | null>(null)
@@ -49,10 +53,9 @@ export function PromptGeneralAppSettingsSection({
 }): React.JSX.Element {
   const mac = isPromptDesktopMac()
   const [openAtLogin, toggleOpenAtLogin] = useOpenAtLogin(mac)
-  const entries = getPromptGeneralAppSearchEntries()
-  const autoCheckEntry = entries[mac ? 1 : 0]
+  const entries = getPromptAppRows()
   const openAtLoginEntry = mac ? entries[0] : undefined
-  const menuBarEntry = mac ? entries[2] : undefined
+  const menuBarEntry = mac ? entries[1] : undefined
 
   return (
     <section className="space-y-4">
@@ -68,18 +71,6 @@ export function PromptGeneralAppSettingsSection({
           />
         </SearchableSetting>
       ) : null}
-      {autoCheckEntry ? (
-        <SearchableSetting {...autoCheckEntry}>
-          <SettingsSwitchRow
-            label={autoCheckEntry.title}
-            description={autoCheckEntry.description}
-            checked={isAutomaticUpdateCheckOn(settings)}
-            onChange={() =>
-              updateSettings({ autoCheckUpdates: !isAutomaticUpdateCheckOn(settings) })
-            }
-          />
-        </SearchableSetting>
-      ) : null}
       {menuBarEntry ? (
         <SearchableSetting {...menuBarEntry}>
           <SettingsSwitchRow
@@ -91,5 +82,25 @@ export function PromptGeneralAppSettingsSection({
         </SearchableSetting>
       ) : null}
     </section>
+  )
+}
+
+export function PromptAutomaticUpdateSetting({
+  settings,
+  updateSettings
+}: React.ComponentProps<typeof PromptGeneralAppSettingsSection>): React.JSX.Element | null {
+  const autoCheckEntry = getPromptUpdateRows()[0]
+  if (!autoCheckEntry) {
+    return null
+  }
+  return (
+    <SearchableSetting {...autoCheckEntry}>
+      <SettingsSwitchRow
+        label={autoCheckEntry.title}
+        description={autoCheckEntry.description}
+        checked={isAutomaticUpdateCheckOn(settings)}
+        onChange={() => updateSettings({ autoCheckUpdates: !isAutomaticUpdateCheckOn(settings) })}
+      />
+    </SearchableSetting>
   )
 }

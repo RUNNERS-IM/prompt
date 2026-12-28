@@ -111,23 +111,31 @@ export function BrowserPane({
   const selectedSearchEngine = browserDefaultSearchEngine ?? 'google'
 
   const browserSearchEntries = getBrowserPaneSearchEntries()
-  const showHomePage = matchesSettingsSearch(searchQuery, [browserSearchEntries[0]])
-  const showSearchEngine = matchesSettingsSearch(searchQuery, [browserSearchEntries[1]])
-  const showDefaultZoom = matchesSettingsSearch(searchQuery, [browserSearchEntries[2]])
+  const showHomePage =
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[0]])
+  const showSearchEngine =
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[1]])
+  const showDefaultZoom =
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[2]])
   const showLinkRouting = matchesSettingsSearch(searchQuery, [browserSearchEntries[3]])
-  const showLinkRoutingModifier = matchesSettingsSearch(searchQuery, [browserSearchEntries[4]])
-  const showLocalhostLabels = matchesSettingsSearch(searchQuery, [browserSearchEntries[5]])
+  const showLinkRoutingModifier =
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[4]])
+  const showLocalhostLabels =
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[5]])
   const showCookies = matchesSettingsSearch(searchQuery, [browserSearchEntries[6]])
   // Prompt has no remote server workspaces, so where their pages render has nothing to set.
   const showClientHostedRemote =
     !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[7]])
-  const showSshWorkspaceRouting = matchesSettingsSearch(searchQuery, [browserSearchEntries[8]])
+  const showSshWorkspaceRouting =
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[8]])
   // Prompt: the browser identity override is a niche web-compat switch.
   const showUserAgent =
     !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[9]])
   const showSitePermissions = matchesSettingsSearch(searchQuery, [browserSearchEntries[10]])
-  const showProfileScope = matchesSettingsSearch(searchQuery, [browserSearchEntries[11]])
-  const showLinkRoutingBackground = matchesSettingsSearch(searchQuery, [browserSearchEntries[12]])
+  const showProfileScope =
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[11]])
+  const showLinkRoutingBackground =
+    !PROMPT_SIMPLE_SETTINGS && matchesSettingsSearch(searchQuery, [browserSearchEntries[12]])
   const showBrowserUse = matchesSettingsSearch(searchQuery, getBrowserUsePaneSearchEntries())
   const isMac = isMacUserAgent()
   const linkRoutingDescription = getBrowserLinkRoutingDescription(

@@ -16,7 +16,10 @@ import { ReleaseChannelSection } from './ReleaseChannelSection'
 import { getReleaseNotesUrlForVersion } from '../../../../shared/release-channel'
 import { openAppHttpLinkFromAnchor } from '@/lib/app-http-link-open'
 
-export function GeneralUpdateSettingsSection(): React.JSX.Element {
+import { PromptAutomaticUpdateSetting } from './PromptGeneralAppSettingsSection'
+export function GeneralUpdateSettingsSection(
+  props: React.ComponentProps<typeof PromptAutomaticUpdateSetting>
+): React.JSX.Element {
   const updateStatus = useAppStore((s) => s.updateStatus)
   // Older hosts omit error versions; retain the target for accurate failure copy.
   const updateVersionRef = useRef<string | null>(null)
@@ -86,6 +89,7 @@ export function GeneralUpdateSettingsSection(): React.JSX.Element {
         />
       </div>
 
+      {PROMPT_SIMPLE_SETTINGS && <PromptAutomaticUpdateSetting {...props} />}
       <SearchableSetting
         title={translate(
           'auto.components.settings.GeneralUpdateSettingsSection.e1a647adc5',

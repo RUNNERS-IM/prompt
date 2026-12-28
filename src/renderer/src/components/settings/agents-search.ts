@@ -225,7 +225,20 @@ export function getAgentsPaneSearchEntries({
     hiddenIds.add(CODEX_TERMINAL_SERVER_ISOLATION_SEARCH_ENTRY_ID)
   }
   if (PROMPT_SIMPLE_SETTINGS) {
-    hiddenIds.add(CODEX_HISTORY_SHARING_SEARCH_ENTRY_ID)
+    const entries = getAllAgentsPaneSearchEntries()
+    const permissions = translate(
+      'auto.components.settings.agents.search.agentPermissions',
+      'Agent permissions'
+    )
+    return entries.filter(
+      (entry) =>
+        entry === entries[0] ||
+        entry.title === permissions ||
+        ('id' in entry &&
+          (entry.id === AGENT_AWAKE_SEARCH_ENTRY_ID ||
+            entry.id === AGENT_RUNTIME_SEARCH_ENTRY_ID) &&
+          !hiddenIds.has(entry.id))
+    )
   }
   return getAllAgentsPaneSearchEntries().filter(
     (entry) => !('id' in entry) || !hiddenIds.has(entry.id)

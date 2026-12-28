@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '../ui/button'
@@ -67,124 +68,130 @@ export function TerminalInteractionSection({
       />
 
       <SettingsGroupRows className="divide-y divide-border/40">
-        <SearchableSetting
-          title={translate(
-            'auto.components.settings.TerminalPane.scrollSpeed.title',
-            'Scroll speed'
-          )}
-          description={translate(
-            'auto.components.settings.TerminalPane.scrollSpeed.description',
-            'Tune normal terminal scrollback, fast modifier scrolling, and full-screen TUI wheel speed.'
-          )}
-          keywords={[
-            'terminal',
-            'scroll',
-            'scrolling',
-            'speed',
-            'wheel',
-            'mouse',
-            'trackpad',
-            'tui',
-            'opencode',
-            'fast scroll'
-          ]}
-        >
-          <div className="space-y-3 py-3">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-0.5">
-                <Label>
-                  {translate(
-                    'auto.components.settings.TerminalPane.scrollSpeed.title',
-                    'Scroll speed'
-                  )}
-                </Label>
-                <p className="max-w-xl text-xs text-muted-foreground">
-                  {translate(
-                    'auto.components.settings.TerminalPane.scrollSpeed.helper',
-                    'Adjust how wheel input feels in scrollback and in mouse-aware terminal apps.'
-                  )}
-                </p>
+        {!PROMPT_SIMPLE_SETTINGS && (
+          <SearchableSetting
+            title={translate(
+              'auto.components.settings.TerminalPane.scrollSpeed.title',
+              'Scroll speed'
+            )}
+            description={translate(
+              'auto.components.settings.TerminalPane.scrollSpeed.description',
+              'Tune normal terminal scrollback, fast modifier scrolling, and full-screen TUI wheel speed.'
+            )}
+            keywords={[
+              'terminal',
+              'scroll',
+              'scrolling',
+              'speed',
+              'wheel',
+              'mouse',
+              'trackpad',
+              'tui',
+              'opencode',
+              'fast scroll'
+            ]}
+          >
+            <div className="space-y-3 py-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-0.5">
+                  <Label>
+                    {translate(
+                      'auto.components.settings.TerminalPane.scrollSpeed.title',
+                      'Scroll speed'
+                    )}
+                  </Label>
+                  <p className="max-w-xl text-xs text-muted-foreground">
+                    {translate(
+                      'auto.components.settings.TerminalPane.scrollSpeed.helper',
+                      'Adjust how wheel input feels in scrollback and in mouse-aware terminal apps.'
+                    )}
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5"
+                  onClick={() =>
+                    updateSettings({
+                      terminalScrollSensitivity: DEFAULT_TERMINAL_SCROLL_SENSITIVITY,
+                      terminalFastScrollSensitivity: DEFAULT_TERMINAL_FAST_SCROLL_SENSITIVITY,
+                      terminalTuiScrollSensitivity: TERMINAL_TUI_MOUSE_WHEEL_MULTIPLIER
+                    })
+                  }
+                >
+                  <RotateCcw className="size-3.5" />
+                  {translate('auto.components.settings.TerminalPane.scrollSpeed.reset', 'Reset')}
+                </Button>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1.5"
-                onClick={() =>
-                  updateSettings({
-                    terminalScrollSensitivity: DEFAULT_TERMINAL_SCROLL_SENSITIVITY,
-                    terminalFastScrollSensitivity: DEFAULT_TERMINAL_FAST_SCROLL_SENSITIVITY,
-                    terminalTuiScrollSensitivity: TERMINAL_TUI_MOUSE_WHEEL_MULTIPLIER
-                  })
-                }
-              >
-                <RotateCcw className="size-3.5" />
-                {translate('auto.components.settings.TerminalPane.scrollSpeed.reset', 'Reset')}
-              </Button>
+              <div className="grid gap-3 md:grid-cols-3">
+                <ScrollSpeedSlider
+                  label={translate(
+                    'auto.components.settings.TerminalPane.scrollSpeed.normal',
+                    'Normal'
+                  )}
+                  description={translate(
+                    'auto.components.settings.TerminalPane.scrollSpeed.normalDescription',
+                    'Scrollback wheel multiplier.'
+                  )}
+                  value={normalizeTerminalScrollSensitivity(settings.terminalScrollSensitivity)}
+                  min={0.5}
+                  max={3}
+                  step={0.05}
+                  suffix="x"
+                  onChange={(value) =>
+                    updateSettings({
+                      terminalScrollSensitivity: normalizeTerminalScrollSensitivity(value)
+                    })
+                  }
+                />
+                <ScrollSpeedSlider
+                  label={translate(
+                    'auto.components.settings.TerminalPane.scrollSpeed.fast',
+                    'Fast'
+                  )}
+                  description={translate(
+                    'auto.components.settings.TerminalPane.scrollSpeed.fastDescription',
+                    'Extra multiplier while scrolling with a modifier key.'
+                  )}
+                  value={normalizeTerminalFastScrollSensitivity(
+                    settings.terminalFastScrollSensitivity
+                  )}
+                  min={1}
+                  max={10}
+                  step={0.5}
+                  suffix="x"
+                  onChange={(value) =>
+                    updateSettings({
+                      terminalFastScrollSensitivity: normalizeTerminalFastScrollSensitivity(value)
+                    })
+                  }
+                />
+                <ScrollSpeedSlider
+                  label={translate('auto.components.settings.TerminalPane.scrollSpeed.tui', 'TUI')}
+                  description={translate(
+                    'auto.components.settings.TerminalPane.scrollSpeed.tuiDescription',
+                    'Discrete wheel reports for full-screen terminal apps.'
+                  )}
+                  value={normalizeTerminalTuiMouseWheelMultiplier(
+                    settings.terminalTuiScrollSensitivity
+                  )}
+                  min={1}
+                  max={10}
+                  step={1}
+                  suffix="x"
+                  onChange={(value) =>
+                    updateSettings({
+                      terminalTuiScrollSensitivity: normalizeTerminalTuiMouseWheelMultiplier(value)
+                    })
+                  }
+                />
+              </div>
             </div>
-            <div className="grid gap-3 md:grid-cols-3">
-              <ScrollSpeedSlider
-                label={translate(
-                  'auto.components.settings.TerminalPane.scrollSpeed.normal',
-                  'Normal'
-                )}
-                description={translate(
-                  'auto.components.settings.TerminalPane.scrollSpeed.normalDescription',
-                  'Scrollback wheel multiplier.'
-                )}
-                value={normalizeTerminalScrollSensitivity(settings.terminalScrollSensitivity)}
-                min={0.5}
-                max={3}
-                step={0.05}
-                suffix="x"
-                onChange={(value) =>
-                  updateSettings({
-                    terminalScrollSensitivity: normalizeTerminalScrollSensitivity(value)
-                  })
-                }
-              />
-              <ScrollSpeedSlider
-                label={translate('auto.components.settings.TerminalPane.scrollSpeed.fast', 'Fast')}
-                description={translate(
-                  'auto.components.settings.TerminalPane.scrollSpeed.fastDescription',
-                  'Extra multiplier while scrolling with a modifier key.'
-                )}
-                value={normalizeTerminalFastScrollSensitivity(
-                  settings.terminalFastScrollSensitivity
-                )}
-                min={1}
-                max={10}
-                step={0.5}
-                suffix="x"
-                onChange={(value) =>
-                  updateSettings({
-                    terminalFastScrollSensitivity: normalizeTerminalFastScrollSensitivity(value)
-                  })
-                }
-              />
-              <ScrollSpeedSlider
-                label={translate('auto.components.settings.TerminalPane.scrollSpeed.tui', 'TUI')}
-                description={translate(
-                  'auto.components.settings.TerminalPane.scrollSpeed.tuiDescription',
-                  'Discrete wheel reports for full-screen terminal apps.'
-                )}
-                value={normalizeTerminalTuiMouseWheelMultiplier(
-                  settings.terminalTuiScrollSensitivity
-                )}
-                min={1}
-                max={10}
-                step={1}
-                suffix="x"
-                onChange={(value) =>
-                  updateSettings({
-                    terminalTuiScrollSensitivity: normalizeTerminalTuiMouseWheelMultiplier(value)
-                  })
-                }
-              />
-            </div>
-          </div>
-        </SearchableSetting>
+          </SearchableSetting>
+        )}
 
-        {matchesSettingsSearch(searchQuery, getTerminalRightClickToPasteSearchEntry()) ? (
+        {!PROMPT_SIMPLE_SETTINGS &&
+        matchesSettingsSearch(searchQuery, getTerminalRightClickToPasteSearchEntry()) ? (
           <SearchableSetting
             title={translate(
               'auto.components.settings.TerminalPane.9c178cf8aa',
@@ -209,19 +216,9 @@ export function TerminalInteractionSection({
           </SearchableSetting>
         ) : null}
 
-        <SearchableSetting
-          title={translate(
-            'auto.components.settings.TerminalPane.8eefeaa3da',
-            'Focus follows mouse'
-          )}
-          description={translate(
-            'auto.components.settings.TerminalPane.9129b7e805',
-            'Hovering a terminal pane activates it without needing to click.'
-          )}
-          keywords={['focus', 'follows', 'mouse', 'hover', 'pane', 'ghostty', 'active']}
-        >
-          <SettingsSwitchRow
-            label={translate(
+        {!PROMPT_SIMPLE_SETTINGS && (
+          <SearchableSetting
+            title={translate(
               'auto.components.settings.TerminalPane.8eefeaa3da',
               'Focus follows mouse'
             )}
@@ -229,14 +226,26 @@ export function TerminalInteractionSection({
               'auto.components.settings.TerminalPane.9129b7e805',
               'Hovering a terminal pane activates it without needing to click.'
             )}
-            checked={settings.terminalFocusFollowsMouse}
-            onChange={() =>
-              updateSettings({
-                terminalFocusFollowsMouse: !settings.terminalFocusFollowsMouse
-              })
-            }
-          />
-        </SearchableSetting>
+            keywords={['focus', 'follows', 'mouse', 'hover', 'pane', 'ghostty', 'active']}
+          >
+            <SettingsSwitchRow
+              label={translate(
+                'auto.components.settings.TerminalPane.8eefeaa3da',
+                'Focus follows mouse'
+              )}
+              description={translate(
+                'auto.components.settings.TerminalPane.9129b7e805',
+                'Hovering a terminal pane activates it without needing to click.'
+              )}
+              checked={settings.terminalFocusFollowsMouse}
+              onChange={() =>
+                updateSettings({
+                  terminalFocusFollowsMouse: !settings.terminalFocusFollowsMouse
+                })
+              }
+            />
+          </SearchableSetting>
+        )}
 
         <SearchableSetting
           title={translate('auto.components.settings.TerminalPane.902f5dee1f', 'Copy on select')}
@@ -314,49 +323,51 @@ export function TerminalInteractionSection({
           />
         </SearchableSetting>
 
-        <SearchableSetting
-          id={OSC52_CLIPBOARD_SETTING_ID}
-          title={translate(
-            'auto.components.settings.TerminalPane.3338dcf8c1',
-            'Allow TUI clipboard writes (OSC 52)'
-          )}
-          description={translate(
-            'auto.components.settings.TerminalPane.69c64a479c',
-            'Let Zellij, tmux, Neovim, fzf, and Grok copy to the system clipboard over the PTY (including over SSH).'
-          )}
-          keywords={[
-            'osc 52',
-            'osc52',
-            'clipboard',
-            'zellij',
-            'tmux',
-            'neovim',
-            'nvim',
-            'fzf',
-            'grok',
-            'ssh',
-            'remote',
-            'copy',
-            'paste'
-          ]}
-        >
-          <SettingsSwitchRow
-            label={translate(
+        {!PROMPT_SIMPLE_SETTINGS && (
+          <SearchableSetting
+            id={OSC52_CLIPBOARD_SETTING_ID}
+            title={translate(
               'auto.components.settings.TerminalPane.3338dcf8c1',
               'Allow TUI clipboard writes (OSC 52)'
             )}
             description={translate(
-              'auto.components.settings.TerminalPane.6e6480a7df',
-              'Let programs in the terminal (Zellij, tmux, Neovim, fzf, Grok, SSH) copy to your system clipboard.'
+              'auto.components.settings.TerminalPane.69c64a479c',
+              'Let Zellij, tmux, Neovim, fzf, and Grok copy to the system clipboard over the PTY (including over SSH).'
             )}
-            checked={settings.terminalAllowOsc52Clipboard}
-            onChange={() =>
-              updateSettings({
-                terminalAllowOsc52Clipboard: !settings.terminalAllowOsc52Clipboard
-              })
-            }
-          />
-        </SearchableSetting>
+            keywords={[
+              'osc 52',
+              'osc52',
+              'clipboard',
+              'zellij',
+              'tmux',
+              'neovim',
+              'nvim',
+              'fzf',
+              'grok',
+              'ssh',
+              'remote',
+              'copy',
+              'paste'
+            ]}
+          >
+            <SettingsSwitchRow
+              label={translate(
+                'auto.components.settings.TerminalPane.3338dcf8c1',
+                'Allow TUI clipboard writes (OSC 52)'
+              )}
+              description={translate(
+                'auto.components.settings.TerminalPane.6e6480a7df',
+                'Let programs in the terminal (Zellij, tmux, Neovim, fzf, Grok, SSH) copy to your system clipboard.'
+              )}
+              checked={settings.terminalAllowOsc52Clipboard}
+              onChange={() =>
+                updateSettings({
+                  terminalAllowOsc52Clipboard: !settings.terminalAllowOsc52Clipboard
+                })
+              }
+            />
+          </SearchableSetting>
+        )}
       </SettingsGroupRows>
     </section>
   )

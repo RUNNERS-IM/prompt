@@ -146,7 +146,7 @@ export function AppearancePane({
   const terminalSearchEntries = [
     { title: terminalTitle },
     ...getTerminalAppearanceSearchEntries({
-      showDesktopThemeImports: !isWebClient
+      showDesktopThemeImports: !PROMPT_BLOCK_UPSTREAM_SERVICES && !isWebClient
     })
   ]
   const windowSearchEntries = [

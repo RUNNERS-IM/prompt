@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { StatsPane } from '../stats/StatsPane'
 import { AppearancePane } from './AppearancePane'
 import { ChatSettingsSection } from './ChatSettingsSection'
@@ -147,8 +148,13 @@ export function renderShortcutsSettingsSection(context: SettingsRenderContext): 
   )
 }
 
-export function renderStatsSettingsSection(context: SettingsRenderContext): React.JSX.Element {
+export function renderStatsSettingsSection(
+  context: SettingsRenderContext
+): React.JSX.Element | null {
   const { navigation, view } = context
+  if (PROMPT_SIMPLE_SETTINGS) {
+    return null
+  }
   return (
     <SettingsSection
       id="stats"

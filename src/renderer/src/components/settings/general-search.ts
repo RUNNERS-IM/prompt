@@ -1,3 +1,4 @@
+import { getExtraTabEntries } from './general-extra-tab-search'
 import type { SettingsSearchEntry } from './settings-search'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { getGeneralEditorSearchEntries } from './general-editor-search'
@@ -28,18 +29,23 @@ export const getGeneralWorkspaceSearchEntries = createLocalizedCatalog(() => [
     ]
   },
   ...(PROMPT_SIMPLE_SETTINGS ? [] : getGeneralExternalWorktreesSearchEntries()),
-  {
-    title: translate('auto.components.settings.general.search.141f71c69f', 'Nest workspaces'),
-    description: translate(
-      'auto.components.settings.general.search.b9cffd374d',
-      'Create workspaces inside a repo-named subfolder.'
-    ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.general.search.ec5049e510', 'nested'),
-      ...translateSearchKeyword('auto.components.settings.general.search.9bde064915', 'subfolder'),
-      ...translateSearchKeyword('auto.components.settings.general.search.93f6ec5e70', 'directory')
-    ]
-  },
+  ...(PROMPT_SIMPLE_SETTINGS
+    ? []
+    : [
+        {
+          title: translate('auto.components.settings.general.search.141f71c69f', 'Nest workspaces'),
+          description: translate(
+            'auto.components.settings.general.search.b9cffd374d',
+            'Create workspaces inside a repo-named subfolder.'
+          ),
+          keywords: [
+            ...translateSearchKeyword(
+              'auto.components.settings.general.search.93f6ec5e70',
+              'directory'
+            )
+          ]
+        }
+      ]),
   {
     title: translate(
       'auto.components.settings.general.search.913242091d',
@@ -146,42 +152,7 @@ export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.general.search.fb84767421', 'switch')
     ]
   },
-  {
-    title: translate(
-      'auto.components.settings.GeneralPane.editor_preview_tabs',
-      'Reuse a preview tab when browsing files'
-    ),
-    description: translate(
-      'auto.components.settings.general.search.editor_preview_tabs_short',
-      'Browsing files reuses one preview tab instead of opening a new one.'
-    ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.general.search.preview', 'preview'),
-      ...translateSearchKeyword('auto.components.settings.general.search.2a254b725e', 'tab'),
-      ...translateSearchKeyword('auto.components.settings.general.search.reuse', 'reuse'),
-      ...translateSearchKeyword('auto.components.settings.general.search.replace', 'replace'),
-      ...translateSearchKeyword('auto.components.settings.general.search.explorer', 'explorer'),
-      ...translateSearchKeyword('auto.components.settings.general.search.italic', 'italic'),
-      ...translateSearchKeyword('auto.components.settings.general.search.browsing', 'browsing')
-    ]
-  },
-  {
-    title: translate(
-      'auto.components.settings.general.search.161a86a9da',
-      'Confirm before closing pinned tabs'
-    ),
-    description: translate(
-      'auto.components.settings.general.search.8e593f04fc',
-      'Show a confirmation dialog before a pinned tab is closed.'
-    ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.general.search.867dddea41', 'pinned'),
-      ...translateSearchKeyword('auto.components.settings.general.search.5250cf0e48', 'pin'),
-      ...translateSearchKeyword('auto.components.settings.general.search.2a254b725e', 'tab'),
-      ...translateSearchKeyword('auto.components.settings.general.search.9f8558233a', 'confirm'),
-      ...translateSearchKeyword('auto.components.settings.general.search.afa37a34e1', 'close')
-    ]
-  },
+  ...(PROMPT_SIMPLE_SETTINGS ? [] : getExtraTabEntries()),
   {
     title: translate(
       'auto.components.settings.GeneralPane.confirm_running_work_close',

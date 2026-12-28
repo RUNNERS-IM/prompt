@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from './settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -60,71 +61,79 @@ export const getTerminalClipboardSearchEntries = createLocalizedCatalog(() => [
       )
     ]
   },
-  {
-    title: translate(
-      'auto.components.settings.terminal.clipboard.search.74db8721e4',
-      'Allow TUI clipboard writes (OSC 52)'
-    ),
-    description: translate(
-      'auto.components.settings.terminal.clipboard.search.459fea094a',
-      'Let programs in the terminal copy to the system clipboard through OSC 52, including over SSH.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.62d1208b90',
-        'osc 52'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.9dfc125cd3',
-        'osc52'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.10d73e22d3',
-        'clipboard'
-      ),
-      // Keep the product name searchable without translation.
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.zellij',
-        'zellij',
-        { englishOnly: true }
-      ),
-      ...translateSearchKeyword('auto.components.settings.terminal.clipboard.search.grok', 'grok', {
-        englishOnly: true
-      }),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.5ffcd13c90',
-        'tmux'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.2061d8db1a',
-        'neovim'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.64533e30cc',
-        'nvim'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.9fda309db9',
-        'fzf'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.043b32faa1',
-        'ssh'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.d106f44fb4',
-        'remote'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.a38508c419',
-        'copy'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.terminal.clipboard.search.5fb3512e8c',
-        'paste'
-      )
-    ]
-  },
+  ...(PROMPT_SIMPLE_SETTINGS
+    ? []
+    : [
+        {
+          title: translate(
+            'auto.components.settings.terminal.clipboard.search.74db8721e4',
+            'Allow TUI clipboard writes (OSC 52)'
+          ),
+          description: translate(
+            'auto.components.settings.terminal.clipboard.search.459fea094a',
+            'Let programs in the terminal copy to the system clipboard through OSC 52, including over SSH.'
+          ),
+          keywords: [
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.62d1208b90',
+              'osc 52'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.9dfc125cd3',
+              'osc52'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.10d73e22d3',
+              'clipboard'
+            ),
+            // Keep the product name searchable without translation.
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.zellij',
+              'zellij',
+              { englishOnly: true }
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.grok',
+              'grok',
+              {
+                englishOnly: true
+              }
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.5ffcd13c90',
+              'tmux'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.2061d8db1a',
+              'neovim'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.64533e30cc',
+              'nvim'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.9fda309db9',
+              'fzf'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.043b32faa1',
+              'ssh'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.d106f44fb4',
+              'remote'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.a38508c419',
+              'copy'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.terminal.clipboard.search.5fb3512e8c',
+              'paste'
+            )
+          ]
+        }
+      ]),
   {
     title: translate(
       'components.settings.TerminalInteraction.copyTrimsGutter',

@@ -269,7 +269,7 @@ export function AgentLaunchSettingsCatalog({
         />
         <PromptSettingsRow part="must">{permissionControl}</PromptSettingsRow>
         {claude ? (
-          <PromptSettingsRow part="optional">
+          <PromptSettingsRow part="must">
             <AgentCatalogRow {...rowProps(claude, detectedIds?.has('claude') ?? false)} />
           </PromptSettingsRow>
         ) : null}

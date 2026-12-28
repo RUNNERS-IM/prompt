@@ -242,7 +242,7 @@ export function SessionHistorySettingsPane({
           )
         }))}
       />
-      {isWebClient ? null : (
+      {isWebClient || PROMPT_SIMPLE_SETTINGS ? null : (
         <SettingsRow
           className={PROMPT_SIMPLE_SETTINGS ? undefined : 'border-t border-border'}
           label={translate('sessionHistory.settings.openInSidebar', 'Open in the sidebar')}

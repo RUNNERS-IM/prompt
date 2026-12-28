@@ -47,3 +47,14 @@ export function getPromptGeneralAppSearchEntries(): SettingsSearchEntry[] {
       : [])
   ]
 }
+
+export function getPromptUpdateRows(): SettingsSearchEntry[] {
+  return getPromptGeneralAppSearchEntries().filter(
+    (entry) => entry.title === translate('tray.autoCheckUpdates', 'Check for updates automatically')
+  )
+}
+export function getPromptAppRows(): SettingsSearchEntry[] {
+  return getPromptGeneralAppSearchEntries().filter(
+    (entry) => entry.title !== translate('tray.autoCheckUpdates', 'Check for updates automatically')
+  )
+}

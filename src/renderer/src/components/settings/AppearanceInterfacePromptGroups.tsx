@@ -7,7 +7,6 @@ import {
   getLanguageEntries,
   getSystemTrayEntries,
   getThemeEntries,
-  getTypographyEntries,
   getZoomEntries
 } from './appearance-search'
 import { SHOW_UI_LANGUAGE_SETTING } from '@/i18n/supported-languages'
@@ -31,14 +30,14 @@ export function AppearanceInterfacePromptGroups({
   const searchQuery = useAppStore((state) => state.settingsSearchQuery)
   const isSearching = normalizeSettingsSearchQuery(searchQuery).length > 0
   const showPrimary =
-    !isSearching ||
-    forceVisiblePrimary ||
-    matchesSettingsSearch(searchQuery, [
-      ...getThemeEntries(),
-      ...(SHOW_UI_LANGUAGE_SETTING ? getLanguageEntries() : []),
-      ...getZoomEntries(),
-      ...getTypographyEntries()
-    ])
+    primaryRows.length > 0 &&
+    (!isSearching ||
+      forceVisiblePrimary ||
+      matchesSettingsSearch(searchQuery, [
+        ...getThemeEntries(),
+        ...(SHOW_UI_LANGUAGE_SETTING ? getLanguageEntries() : []),
+        ...getZoomEntries()
+      ]))
   const showWindowGroup =
     isDesktopWindows &&
     (!isSearching ||

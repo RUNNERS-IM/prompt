@@ -100,7 +100,7 @@ export const getZoomEntries = createLocalizedCatalog((): SettingsSearchEntry[] =
 
 export const getTypographyEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
-    title: translate('auto.components.settings.appearance.search.ddb991024d', 'IDE font'),
+    title: translate('auto.components.settings.appearance.search.ddb991024d', 'App font'),
     description: translate(
       'auto.components.settings.appearance.search.07c7c38fac',
       'Choose the font used by the Orca interface.'
@@ -292,7 +292,7 @@ export function getAppearancePaneSearchEntries(
     ...getAppearanceSectionEntries(),
     ...getThemeEntries(),
     ...(SHOW_UI_LANGUAGE_SETTING ? getLanguageEntries() : []),
-    ...getTypographyEntries(),
+    ...(PROMPT_SIMPLE_SETTINGS ? [] : getTypographyEntries()),
     ...getZoomEntries(),
     ...getTerminalAppearanceSearchEntries(options),
     ...(PROMPT_SIMPLE_SETTINGS ? [] : getLayoutEntries()),

@@ -122,11 +122,27 @@ export function TerminalPane({
         ...translateSearchKeyword('auto.components.settings.TerminalPane.17ad899ba4', 'bash'),
         ...translateSearchKeyword('auto.components.settings.TerminalPane.d469840b75', 'nushell'),
         ...translateSearchKeyword('auto.components.settings.TerminalPane.ddc72a4860', 'default'),
-        ...translateSearchKeyword('auto.components.settings.TerminalPane.af893aa433', 'arguments'),
-        ...translateSearchKeyword('auto.components.settings.TerminalPane.44f8a56f66', 'args'),
-        ...translateSearchKeyword('auto.components.settings.TerminalPane.4faf688f78', 'login'),
-        ...translateSearchKeyword('auto.components.settings.TerminalPane.73c211e979', 'wrapper'),
-        ...translateSearchKeyword('auto.components.settings.TerminalPane.c2ddb189e7', 'rcfile')
+        ...(PROMPT_SIMPLE_SETTINGS
+          ? []
+          : [
+              ...translateSearchKeyword(
+                'auto.components.settings.TerminalPane.af893aa433',
+                'arguments'
+              ),
+              ...translateSearchKeyword('auto.components.settings.TerminalPane.44f8a56f66', 'args'),
+              ...translateSearchKeyword(
+                'auto.components.settings.TerminalPane.4faf688f78',
+                'login'
+              ),
+              ...translateSearchKeyword(
+                'auto.components.settings.TerminalPane.73c211e979',
+                'wrapper'
+              ),
+              ...translateSearchKeyword(
+                'auto.components.settings.TerminalPane.c2ddb189e7',
+                'rcfile'
+              )
+            ])
       ]
     }) ? (
       <section key="default-shell" className="space-y-3">
@@ -207,108 +223,113 @@ export function TerminalPane({
                   )}
                 </p>
               ) : null}
-              <Collapsible open={shellArgsOpen} onOpenChange={setShellArgsOpen}>
-                <CollapsibleTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex h-7 items-center gap-1.5 px-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    aria-controls="default-shell-args-content"
-                  >
-                    {PROMPT_SIMPLE_SETTINGS
-                      ? translate(
-                          'prompt.settings.terminal.shellArgsGroup',
-                          'Shell Start Arguments'
-                        )
-                      : translate('auto.components.settings.TerminalPane.5e5f06c82c', 'Advanced')}
-                    <ChevronDown
-                      className={cn('size-3.5 transition-transform', shellArgsOpen && 'rotate-180')}
-                    />
-                  </button>
-                </CollapsibleTrigger>
-                <CollapsibleContent id="default-shell-args-content">
-                  <div
-                    className={cn(
-                      'mt-1.5 space-y-2',
-                      // Prompt: already inside the shell box, so no second box around it.
-                      !PROMPT_SIMPLE_SETTINGS &&
-                        'rounded-md border border-border/60 bg-muted/20 px-3 py-3'
-                    )}
-                  >
-                    <div className="space-y-1">
-                      <label htmlFor="default-shell-args" className="text-xs font-medium">
-                        {translate(
-                          'auto.components.settings.TerminalPane.01c600daff',
-                          'Shell arguments'
-                        )}
-                      </label>
-                      <p className="text-xs text-muted-foreground">
-                        {shellArgsMode === 'default'
-                          ? translate(
-                              'auto.components.settings.TerminalPane.884a006065',
-                              'Starts the shell as a login shell with -l.'
-                            )
-                          : translate(
-                              'auto.components.settings.TerminalPane.578ec79449',
-                              'Enter one argument per line. Leave it empty to pass no arguments.'
-                            )}
-                      </p>
-                    </div>
-                    <SettingsSegmentedControl
-                      ariaLabel={translate(
-                        'auto.components.settings.TerminalPane.5ffc4777b6',
-                        'Shell argument mode'
-                      )}
-                      value={shellArgsMode}
-                      onChange={(value) => {
-                        setShellArgsMode(value)
-                        updateSettings({
-                          terminalDefaultShellArgs:
-                            value === 'default' ? undefined : customShellArgs
-                        })
-                      }}
-                      options={[
-                        {
-                          value: 'default',
-                          label: translate(
-                            'auto.components.settings.TerminalPane.7bd83fc1d0',
-                            '-l (default)'
+              {!PROMPT_SIMPLE_SETTINGS && (
+                <Collapsible open={shellArgsOpen} onOpenChange={setShellArgsOpen}>
+                  <CollapsibleTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex h-7 items-center gap-1.5 px-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      aria-controls="default-shell-args-content"
+                    >
+                      {PROMPT_SIMPLE_SETTINGS
+                        ? translate(
+                            'prompt.settings.terminal.shellArgsGroup',
+                            'Shell Start Arguments'
                           )
-                        },
-                        {
-                          value: 'custom',
-                          label: translate(
-                            'auto.components.settings.TerminalPane.48b91a3ed2',
-                            'Custom args'
-                          )
-                        }
-                      ]}
-                    />
-                    {shellArgsMode === 'custom' ? (
-                      <Textarea
-                        id="default-shell-args"
-                        value={customShellArgs.join('\n')}
-                        onChange={(event) => {
-                          const nextArgs = event.target.value
-                            .split('\n')
-                            .filter((argument) => argument.length > 0)
-                          setCustomShellArgs(nextArgs)
-                          updateSettings({ terminalDefaultShellArgs: nextArgs })
-                        }}
-                        placeholder={translate(
-                          'auto.components.settings.TerminalPane.f58cb71f53',
-                          '--rcfile\n/path/to/rcfile'
-                        )}
-                        className="min-h-20"
-                        spellCheck={false}
-                        aria-label={translate(
-                          'auto.components.settings.TerminalPane.8dbe0bc942',
-                          'Shell arguments, one per line'
+                        : translate('auto.components.settings.TerminalPane.5e5f06c82c', 'Advanced')}
+                      <ChevronDown
+                        className={cn(
+                          'size-3.5 transition-transform',
+                          shellArgsOpen && 'rotate-180'
                         )}
                       />
-                    ) : null}
-                  </div>
-                </CollapsibleContent>
-              </Collapsible>
+                    </button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent id="default-shell-args-content">
+                    <div
+                      className={cn(
+                        'mt-1.5 space-y-2',
+                        // Prompt: already inside the shell box, so no second box around it.
+                        !PROMPT_SIMPLE_SETTINGS &&
+                          'rounded-md border border-border/60 bg-muted/20 px-3 py-3'
+                      )}
+                    >
+                      <div className="space-y-1">
+                        <label htmlFor="default-shell-args" className="text-xs font-medium">
+                          {translate(
+                            'auto.components.settings.TerminalPane.01c600daff',
+                            'Shell arguments'
+                          )}
+                        </label>
+                        <p className="text-xs text-muted-foreground">
+                          {shellArgsMode === 'default'
+                            ? translate(
+                                'auto.components.settings.TerminalPane.884a006065',
+                                'Starts the shell as a login shell with -l.'
+                              )
+                            : translate(
+                                'auto.components.settings.TerminalPane.578ec79449',
+                                'Enter one argument per line. Leave it empty to pass no arguments.'
+                              )}
+                        </p>
+                      </div>
+                      <SettingsSegmentedControl
+                        ariaLabel={translate(
+                          'auto.components.settings.TerminalPane.5ffc4777b6',
+                          'Shell argument mode'
+                        )}
+                        value={shellArgsMode}
+                        onChange={(value) => {
+                          setShellArgsMode(value)
+                          updateSettings({
+                            terminalDefaultShellArgs:
+                              value === 'default' ? undefined : customShellArgs
+                          })
+                        }}
+                        options={[
+                          {
+                            value: 'default',
+                            label: translate(
+                              'auto.components.settings.TerminalPane.7bd83fc1d0',
+                              '-l (default)'
+                            )
+                          },
+                          {
+                            value: 'custom',
+                            label: translate(
+                              'auto.components.settings.TerminalPane.48b91a3ed2',
+                              'Custom args'
+                            )
+                          }
+                        ]}
+                      />
+                      {shellArgsMode === 'custom' ? (
+                        <Textarea
+                          id="default-shell-args"
+                          value={customShellArgs.join('\n')}
+                          onChange={(event) => {
+                            const nextArgs = event.target.value
+                              .split('\n')
+                              .filter((argument) => argument.length > 0)
+                            setCustomShellArgs(nextArgs)
+                            updateSettings({ terminalDefaultShellArgs: nextArgs })
+                          }}
+                          placeholder={translate(
+                            'auto.components.settings.TerminalPane.f58cb71f53',
+                            '--rcfile\n/path/to/rcfile'
+                          )}
+                          className="min-h-20"
+                          spellCheck={false}
+                          aria-label={translate(
+                            'auto.components.settings.TerminalPane.8dbe0bc942',
+                            'Shell arguments, one per line'
+                          )}
+                        />
+                      ) : null}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              )}
             </div>
           ) : null}
         </div>
@@ -330,6 +351,7 @@ export function TerminalPane({
         gitBashAvailable={gitBashAvailable}
       />
     ) : null,
+    !PROMPT_SIMPLE_SETTINGS &&
     matchesSettingsSearch(searchQuery, getTerminalRenderingSearchEntries()) ? (
       <TerminalRenderingSection
         key="rendering"
@@ -355,7 +377,8 @@ export function TerminalPane({
         searchQuery,
         getTerminalWindowsPowershellImplementationSearchEntry()
       )) ||
-    (isMac &&
+    (!PROMPT_SIMPLE_SETTINGS &&
+      isMac &&
       (matchesSettingsSearch(searchQuery, getTerminalMacOptionSearchEntries()) ||
         matchesSettingsSearch(searchQuery, getTerminalMacYenSearchEntries()))) ? (
       <TerminalAdvancedSection

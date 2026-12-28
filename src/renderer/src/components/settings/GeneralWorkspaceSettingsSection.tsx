@@ -81,19 +81,9 @@ export function GeneralWorkspaceSettingsSection({
         </div>
       )}
 
-      <SearchableSetting
-        title={translate(
-          'auto.components.settings.GeneralWorkspaceSettingsSection.ba3480642f',
-          'Nest workspaces'
-        )}
-        description={translate(
-          'auto.components.settings.GeneralWorkspaceSettingsSection.4fbf910ded',
-          'Create workspaces inside a repo-named subfolder.'
-        )}
-        keywords={['nested', 'subfolder', 'directory']}
-      >
-        <SettingsSwitchRow
-          label={translate(
+      {!PROMPT_SIMPLE_SETTINGS && (
+        <SearchableSetting
+          title={translate(
             'auto.components.settings.GeneralWorkspaceSettingsSection.ba3480642f',
             'Nest workspaces'
           )}
@@ -101,10 +91,22 @@ export function GeneralWorkspaceSettingsSection({
             'auto.components.settings.GeneralWorkspaceSettingsSection.4fbf910ded',
             'Create workspaces inside a repo-named subfolder.'
           )}
-          checked={settings.nestWorkspaces}
-          onChange={() => updateSettings({ nestWorkspaces: !settings.nestWorkspaces })}
-        />
-      </SearchableSetting>
+          keywords={['nested', 'subfolder', 'directory']}
+        >
+          <SettingsSwitchRow
+            label={translate(
+              'auto.components.settings.GeneralWorkspaceSettingsSection.ba3480642f',
+              'Nest workspaces'
+            )}
+            description={translate(
+              'auto.components.settings.GeneralWorkspaceSettingsSection.4fbf910ded',
+              'Create workspaces inside a repo-named subfolder.'
+            )}
+            checked={settings.nestWorkspaces}
+            onChange={() => updateSettings({ nestWorkspaces: !settings.nestWorkspaces })}
+          />
+        </SearchableSetting>
+      )}
       <PromptWindowsSetting settings={settings} updateSettings={updateSettings} />
 
       {/* Keep this ID stable: the delete-worktree Don’t ask again toast deep-links here. */}

@@ -105,7 +105,10 @@ export function TerminalAdvancedSection({
       <SettingsSubsectionHeader
         title={
           PROMPT_SIMPLE_SETTINGS
-            ? translate('prompt.settings.terminal.scrollbackKeysGroup', 'Scrollback & Keys')
+            ? translate(
+                'prompt.settings.terminal.scrollbackKeysGroup',
+                'Scrollback and terminal limit'
+              )
             : translate('auto.components.settings.TerminalPane.5e5f06c82c', 'Advanced')
         }
         description={translate(
@@ -207,53 +210,58 @@ export function TerminalAdvancedSection({
 
         {hostScope ? <TerminalLimitSetting scope={hostScope} /> : null}
 
-        <SearchableSetting
-          title={translate('auto.components.settings.TerminalPane.4bebcc2b2c', 'Word separators')}
-          description={translate(
-            'settings.terminal.wordSeparators.description',
-            'Characters treated as word boundaries for double-click selection, including space.'
-          )}
-          keywords={['word', 'separator', 'boundary', 'double-click', 'selection']}
-        >
-          <SettingsRow
-            label={translate('auto.components.settings.TerminalPane.4bebcc2b2c', 'Word separators')}
+        {!PROMPT_SIMPLE_SETTINGS && (
+          <SearchableSetting
+            title={translate('auto.components.settings.TerminalPane.4bebcc2b2c', 'Word separators')}
             description={translate(
               'settings.terminal.wordSeparators.description',
               'Characters treated as word boundaries for double-click selection, including space.'
             )}
-            control={
-              <div className="flex w-56 flex-col items-end gap-1">
-                <div className="flex w-full items-center gap-1">
-                  <Input
-                    value={wordSeparatorDraft}
-                    onChange={(e) => commitWordSeparatorDraft(e.target.value)}
-                    variant="code"
-                    spellCheck={false}
-                    className="min-w-0 flex-1"
-                  />
-                  {wordSeparatorDraft !== TERMINAL_DEFAULT_WORD_SEPARATOR ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      onClick={() => commitWordSeparatorDraft(TERMINAL_DEFAULT_WORD_SEPARATOR)}
-                    >
-                      {translate('auto.components.settings.AgentsPane.5200dac9da', 'Reset')}
-                    </Button>
+            keywords={['word', 'separator', 'boundary', 'double-click', 'selection']}
+          >
+            <SettingsRow
+              label={translate(
+                'auto.components.settings.TerminalPane.4bebcc2b2c',
+                'Word separators'
+              )}
+              description={translate(
+                'settings.terminal.wordSeparators.description',
+                'Characters treated as word boundaries for double-click selection, including space.'
+              )}
+              control={
+                <div className="flex w-56 flex-col items-end gap-1">
+                  <div className="flex w-full items-center gap-1">
+                    <Input
+                      value={wordSeparatorDraft}
+                      onChange={(e) => commitWordSeparatorDraft(e.target.value)}
+                      variant="code"
+                      spellCheck={false}
+                      className="min-w-0 flex-1"
+                    />
+                    {wordSeparatorDraft !== TERMINAL_DEFAULT_WORD_SEPARATOR ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => commitWordSeparatorDraft(TERMINAL_DEFAULT_WORD_SEPARATOR)}
+                      >
+                        {translate('auto.components.settings.AgentsPane.5200dac9da', 'Reset')}
+                      </Button>
+                    ) : null}
+                  </div>
+                  {wordSeparatorDraft && !wordSeparatorDraft.includes(' ') ? (
+                    <p className="text-xs text-status-warning">
+                      {translate(
+                        'settings.terminal.wordSeparators.noSpaceHint',
+                        'No space included — double-click will select across spaces.'
+                      )}
+                    </p>
                   ) : null}
                 </div>
-                {wordSeparatorDraft && !wordSeparatorDraft.includes(' ') ? (
-                  <p className="text-xs text-status-warning">
-                    {translate(
-                      'settings.terminal.wordSeparators.noSpaceHint',
-                      'No space included — double-click will select across spaces.'
-                    )}
-                  </p>
-                ) : null}
-              </div>
-            }
-          />
-        </SearchableSetting>
+              }
+            />
+          </SearchableSetting>
+        )}
 
         {showWindowsPowerShellImplementation &&
         matchesSettingsSearch(
@@ -351,7 +359,7 @@ export function TerminalAdvancedSection({
           </SearchableSetting>
         ) : null}
 
-        {isMac ? (
+        {!PROMPT_SIMPLE_SETTINGS && isMac ? (
           <TerminalMacKeyboardSection settings={settings} updateSettings={updateSettings} />
         ) : null}
       </SettingsGroupRows>

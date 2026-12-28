@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from './settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -57,28 +58,38 @@ export const getNotificationsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.notifications.search.193e1f107c', 'task')
     ]
   },
-  {
-    title: translate('auto.components.settings.notifications.search.a5edee1d99', 'Terminal bell'),
-    description: translate(
-      'auto.components.settings.notifications.search.d3f1c48677',
-      'Notify when a background terminal emits a bell character.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.c638ae989d',
-        'terminal'
-      ),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.ae0487f8fd', 'bell'),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.a2ab73b325',
-        'attention'
-      )
-    ]
-  },
+  ...(PROMPT_SIMPLE_SETTINGS
+    ? []
+    : [
+        {
+          title: translate(
+            'auto.components.settings.notifications.search.a5edee1d99',
+            'Terminal bell'
+          ),
+          description: translate(
+            'auto.components.settings.notifications.search.d3f1c48677',
+            'Notify when a background terminal emits a bell character.'
+          ),
+          keywords: [
+            ...translateSearchKeyword(
+              'auto.components.settings.notifications.search.ca8faa40d7',
+              'notifications'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.notifications.search.c638ae989d',
+              'terminal'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.notifications.search.ae0487f8fd',
+              'bell'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.notifications.search.a2ab73b325',
+              'attention'
+            )
+          ]
+        }
+      ]),
   {
     title: translate('auto.components.settings.notifications.search.machines', 'Machines'),
     description: translate(

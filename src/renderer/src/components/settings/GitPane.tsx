@@ -295,6 +295,7 @@ export function GitPane({
         />
       </SearchableSetting>
     ) : null,
+    !PROMPT_SIMPLE_SETTINGS &&
     matchesSettingsSearch(searchQuery, {
       title: translate(
         'auto.components.settings.GitPane.sourceControlGroupOrderTitle',
@@ -312,7 +313,7 @@ export function GitPane({
         updateSettings={updateSettings}
       />
     ) : null,
-    compareAgainstUpstreamMatchesSearch(searchQuery) ? (
+    !PROMPT_SIMPLE_SETTINGS && compareAgainstUpstreamMatchesSearch(searchQuery) ? (
       <CompareAgainstUpstreamSetting
         key="compare-against-upstream"
         settings={settings}
