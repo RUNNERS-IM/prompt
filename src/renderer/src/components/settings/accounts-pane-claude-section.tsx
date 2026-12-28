@@ -1,3 +1,4 @@
+import { AccountRowUsage } from './account-row-usage'
 /* eslint-disable max-lines -- 이미 400줄을 넘은 계정 칸 그리기 파일. 나누기는 따로 한다. */
 import { Loader2, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
@@ -115,7 +116,17 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
           'accounts.claude.profileSwitching',
           'Switching applies to the next Claude you start in any tab.'
         )}
-        keywords={['claude', 'account', 'rate limit', 'status bar', 'quota']}
+        keywords={[
+          translate(
+            'prompt.settings.account.keywords',
+            'login sign in email account usage limit plan'
+          ),
+          'claude',
+          'account',
+          'rate limit',
+          'status bar',
+          'quota'
+        ]}
         className="space-y-3 py-2"
       >
         <div className="flex items-center justify-between gap-3">
@@ -243,6 +254,9 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                   )}
                 </span>
               )}
+              {!isRemoteAccountScope && accountRuntime.runtime === 'host' && systemClaudeActive ? (
+                <AccountRowUsage provider="claude" id={null} active />
+              ) : null}
             </div>
           </button>
           {systemDefaultIsSaved ? (
@@ -364,12 +378,14 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                       <ClaudeAccountPausedDim accountId={account.id}>
                         <div className="flex min-w-0 items-center gap-2">
                           <span className="truncate text-sm font-medium">{account.email}</span>
-                          <Badge
-                            variant="outline"
-                            className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
-                          >
-                            {getClaudeAccountRuntimeLabel(account, accountRuntime.label)}
-                          </Badge>
+                          {getProviderAccountRuntime(account).runtime === 'wsl' ? (
+                            <Badge
+                              variant="outline"
+                              className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
+                            >
+                              {getClaudeAccountRuntimeLabel(account, accountRuntime.label)}
+                            </Badge>
+                          ) : null}
                           {isActive ? (
                             <Badge
                               variant="outline"
@@ -398,6 +414,10 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                           )}
                         </span>
                       </ClaudeAccountPausedDim>
+                      {!isRemoteAccountScope &&
+                      getProviderAccountRuntime(account).runtime === 'host' ? (
+                        <AccountRowUsage provider="claude" id={account.id} active={isActive} />
+                      ) : null}
                     </button>
                     <div className="flex shrink-0 items-center justify-end gap-1 max-md:w-full max-md:flex-wrap">
                       {isRemoteAccountScope || accountRuntimeView.runtime !== 'host' ? null : (

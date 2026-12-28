@@ -252,7 +252,7 @@ export function TerminalSettingsPreview({
 
   return (
     <Card className="gap-4 overflow-hidden py-0">
-      <CardHeader className="gap-0 border-b border-border/50 px-4 py-3 !pb-3">
+      <CardHeader className="gap-0 bg-muted/30 px-4 py-3 !pb-3">
         <div className="flex min-h-7 items-center justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <CardTitle className="text-sm">{title}</CardTitle>

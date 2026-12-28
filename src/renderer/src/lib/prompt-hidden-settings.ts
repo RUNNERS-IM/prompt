@@ -118,10 +118,7 @@ export function promptSettingsSectionCopy(
     case 'accounts':
       return {
         title: translate('prompt.settings.claude.title', 'Claude'),
-        description: translate(
-          'prompt.settings.claude.description',
-          'How new sessions start, and usage.'
-        )
+        description: translate('prompt.settings.claude.description', 'How new sessions start.')
       }
     case 'git':
       return {
@@ -204,7 +201,19 @@ function promptAboutSettingsSection(): SettingsNavSection {
     title,
     description,
     icon: Info,
-    searchEntries: [{ title, description, keywords: ['version', 'about', 'license', 'RUNNERS'] }],
+    searchEntries: [
+      {
+        title,
+        description,
+        keywords: [
+          'version',
+          'about',
+          'license',
+          'RUNNERS',
+          translate('prompt.settings.about.keywords', 'version about license')
+        ]
+      }
+    ],
     group: 'setup'
   }
 }
@@ -224,7 +233,19 @@ function promptClaudeDetailSettingsSection(): SettingsNavSection {
       {
         title,
         description,
-        keywords: ['Claude', 'command', 'arguments', 'environment', 'hooks', 'tab title', 'usage']
+        keywords: [
+          'Claude',
+          'command',
+          'arguments',
+          'environment',
+          'hooks',
+          'tab title',
+          'usage',
+          translate(
+            'prompt.settings.claudeDetail.keywords',
+            'command arguments environment hooks tab title usage limit plan'
+          )
+        ]
       }
     ],
     group: 'workflows'
@@ -246,7 +267,19 @@ function promptAccountSettingsSection(): SettingsNavSection {
       {
         title,
         description,
-        keywords: ['RUNNERS', 'login', 'sign in', 'email', 'Claude', 'Codex', 'account']
+        keywords: [
+          'RUNNERS',
+          'login',
+          'sign in',
+          'email',
+          'Claude',
+          'Codex',
+          'account',
+          translate(
+            'prompt.settings.account.keywords',
+            'login sign in email account usage limit plan'
+          )
+        ]
       }
     ],
     group: 'setup'

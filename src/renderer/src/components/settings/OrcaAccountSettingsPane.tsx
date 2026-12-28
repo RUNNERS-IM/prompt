@@ -125,7 +125,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
           {connected ? null : <OrcaSignInWaitNotice className="basis-full" />}
         </div>
 
-        <div className="space-y-4 border-t border-border/60 pt-5">
+        <div className="space-y-4 pt-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
             {translate(
               'auto.components.settings.orcaAccount.benefitsTitle',
@@ -159,7 +159,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
             {/* Put the third benefit below at full width so it cannot squeeze the existing pair. */}
             <AccountBenefit
               icon={BookOpen}
-              className="border-t border-border/60 pt-5"
+              className="pt-5"
               title={translate('auto.components.settings.orcaAccount.skillsTitle', 'Skill sharing')}
               description={translate(
                 'auto.components.settings.orcaAccount.skillsDescription',

@@ -326,7 +326,7 @@ export function ManagedServerMenuItems({
           {translate('auto.components.settings.managedServers.row.recover', 'Recover')}
         </DropdownMenuItem>
       ) : null}
-      <DropdownMenuSeparator />
+      <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
       <DropdownMenuItem
         variant="destructive"
         disabled={disabled}

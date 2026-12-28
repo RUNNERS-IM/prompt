@@ -65,13 +65,30 @@ const scenes = {
   /** 계정 고르기 메뉴의 사용량 칸. 가짜 계정은 토큰이 없어 받아오기가 실패하므로 숫자를 지어 넣는다. */
   accountUsage(): void {
     const store = useAppStore.getState()
-    const fakes = (store.settings?.claudeManagedAccounts ?? []).filter((account) =>
-      account.email.endsWith('@example.com')
+    const fakes = (store.settings?.claudeManagedAccounts ?? []).filter(
+      (account) =>
+        account.id === '0195f2ce-7e57-4000-8000-0000000000a1' ||
+        account.id === '0195f2ce-7e57-4000-8000-0000000000a2'
     )
     const now = Date.now()
     useAppStore.setState({
       rateLimits: {
         ...store.rateLimits,
+        inactiveCodexAccounts: (store.settings?.codexManagedAccounts ?? [])
+          .filter((account) => account.id === '0195f2ce-7e57-4000-8000-0000000000c1')
+          .map((account) => ({
+            accountId: account.id,
+            rateLimits: {
+              ...usage(23, 69, 48),
+              provider: 'codex',
+              updatedAt: now - HOUR,
+              status: 'error',
+              error: 'missing-credentials',
+              usageMetadata: { failureKind: 'missing-credentials' }
+            },
+            updatedAt: now,
+            isFetching: false
+          })),
         inactiveClaudeAccounts: fakes.map((account, index) => ({
           accountId: account.id,
           rateLimits: index === 0 ? usage(34, 81, 26) : usage(12, 46, 120),

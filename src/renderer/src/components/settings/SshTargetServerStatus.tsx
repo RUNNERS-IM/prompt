@@ -100,7 +100,7 @@ export function SshTargetServerMenuItems({
   }
   return (
     <>
-      <DropdownMenuSeparator />
+      <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
       {sourceChanged ? (
         <>
           <DropdownMenuItem onSelect={() => onOpenDialog('delta-move')}>

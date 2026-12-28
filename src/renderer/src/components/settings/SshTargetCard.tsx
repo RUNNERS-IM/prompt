@@ -292,7 +292,7 @@ export function SshTargetCard({
               state={state}
               onOpenDialog={setServerDialog}
             />
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
             <DropdownMenuItem
               variant="destructive"
               disabled={hasActionInFlight}

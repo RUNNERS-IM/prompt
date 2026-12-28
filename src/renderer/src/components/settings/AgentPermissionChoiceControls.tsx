@@ -252,7 +252,7 @@ export function AgentPermissionMenu({
                 />
               </span>
             </DropdownMenuRadioItem>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
             <AgentPermissionChoiceItems
               choices={permission.choices}
               agent={agentId}

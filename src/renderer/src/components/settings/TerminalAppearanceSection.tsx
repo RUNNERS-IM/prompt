@@ -166,10 +166,7 @@ export function TerminalAppearanceSection({
       contentClassName="ml-4 pt-4"
     >
       {advancedGroups.map((group, index) => (
-        <div
-          key={group.key}
-          className={index > 0 ? 'mt-2 border-t border-border/60 pt-4' : undefined}
-        >
+        <div key={group.key} className={index > 0 ? 'mt-2 pt-4' : undefined}>
           {group.node}
         </div>
       ))}
@@ -306,7 +303,7 @@ export function TerminalAppearanceSection({
         <section className="space-y-3 pt-2">
           {typographyHeader}
 
-          <div className="ml-4 divide-y divide-border/40 border-y border-border/40">
+          <div className="ml-4 space-y-2">
             {fontSizeRow}
 
             {fontFamilyRow}

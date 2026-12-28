@@ -15,7 +15,7 @@ function Settings(): React.JSX.Element {
   const navigation = useSettingsNavigationModel(model, interactions)
   const terminal = useSettingsTerminalModel(model, navigation)
   useSettingsRepoScrollEffects(model, interactions, navigation, terminal)
-  const actions = useSettingsNavigationActions(model, interactions)
+  const actions = useSettingsNavigationActions(model, interactions, navigation)
 
   if (!model.settings) {
     return renderSettingsLoading(interactions)

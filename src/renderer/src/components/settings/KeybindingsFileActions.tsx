@@ -219,7 +219,7 @@ export function KeybindingsFileActions(): React.JSX.Element {
               'Open in Cursor'
             )}
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
+          <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
           <DropdownMenuItem onSelect={() => void revealKeybindingsFile()}>
             <FolderOpen className="size-3.5" />
             {translate(

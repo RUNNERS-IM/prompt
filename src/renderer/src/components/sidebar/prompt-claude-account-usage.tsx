@@ -68,7 +68,11 @@ function UsageLines({
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,max-content)_3.5rem_2.25rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 text-[11px] leading-4 text-muted-foreground">
       <UsageLine
-        label={translate('auto.components.status.bar.tooltip.94038ad2fa', 'Session')}
+        label={
+          session?.windowMinutes === 300
+            ? translate('prompt.settings.fiveHours', '5 hours')
+            : translate('auto.components.status.bar.tooltip.94038ad2fa', 'Session')
+        }
         window={session}
         now={now}
       />
@@ -84,14 +88,26 @@ function UsageLines({
 /** 계정 메뉴 한 줄의 사용량. 읽기에 실패한 계정은 이유 · 할 일을 먼저 보이고, 마지막으로 읽은 숫자는 흐리게 둔다. */
 export function AccountUsage({
   accountId,
-  limits
+  limits,
+  settingsRow = false
 }: {
-  accountId: string
+  accountId: string | null
   limits: ProviderRateLimits | null
+  settingsRow?: boolean
 }): React.JSX.Element {
-  useEffect(() => rememberAccountUsage(accountId, limits), [accountId, limits])
+  useEffect(() => {
+    if (accountId) {
+      rememberAccountUsage(accountId, limits)
+    }
+  }, [accountId, limits])
   const now = useResetCountdownClock([limits?.session?.resetsAt, limits?.weekly?.resetsAt])
-  const view = describeAccountUsage(limits, readRememberedAccountUsage(accountId), now)
+  const view = describeAccountUsage(
+    limits,
+    accountId ? readRememberedAccountUsage(accountId) : null,
+    now
+  )
+  const failure = limits?.usageMetadata?.failureKind
+  const needsLogin = failure === 'missing-credentials' || failure === 'stale-token'
   if (view.kind === 'empty') {
     return (
       <span className="text-[11px] leading-4 text-muted-foreground">
@@ -105,14 +121,20 @@ export function AccountUsage({
   return (
     <>
       <span className="text-[11px] leading-4 text-status-warning-text">
-        {view.reason === 'stale-token'
-          ? translate(
-              'prompt.claudeAccount.staleUsage',
-              'Sign-in is old, so usage could not be read'
-            )
-          : limits && getProviderUsageErrorMessage(limits)}
+        {settingsRow
+          ? translate('prompt.settings.readFailure', 'Read failed: {{reason}}', {
+              reason: needsLogin
+                ? translate('prompt.settings.loginRequired', 'Sign in again')
+                : limits && getProviderUsageErrorMessage(limits)
+            })
+          : view.reason === 'stale-token'
+            ? translate(
+                'prompt.claudeAccount.staleUsage',
+                'Sign-in is old, so usage could not be read'
+              )
+            : limits && getProviderUsageErrorMessage(limits)}
       </span>
-      {view.reason === 'stale-token' ? (
+      {!settingsRow && view.reason === 'stale-token' ? (
         <span className="text-[11px] leading-4 text-muted-foreground">
           {translate(
             'prompt.claudeAccount.staleUsageHint',

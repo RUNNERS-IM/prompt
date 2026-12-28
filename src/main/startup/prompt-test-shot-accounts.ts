@@ -21,6 +21,7 @@ export function addPromptTestShotAccounts(): () => void {
   }
   const before = store.getSettings()
   const saved = {
+    codexManagedAccounts: before.codexManagedAccounts,
     claudeManagedAccounts: before.claudeManagedAccounts,
     activeClaudeManagedAccountId: before.activeClaudeManagedAccountId
   }
@@ -47,8 +48,26 @@ export function addPromptTestShotAccounts(): () => void {
       lastAuthenticatedAt: now - index
     }
   })
+  const codexId = '0195f2ce-7e57-4000-8000-0000000000c1'
+  const codexProfile = join(app.getPath('userData'), 'codex-accounts', codexId)
+  const managedHomePath = join(codexProfile, 'home')
+  if (!existsSync(codexProfile)) {
+    mkdirSync(managedHomePath, { recursive: true })
+    made.push(codexProfile)
+  }
+  const codex = {
+    id: codexId,
+    email: 'coding@example.com',
+    managedHomePath,
+    createdAt: now,
+    updatedAt: now,
+    lastAuthenticatedAt: now
+  }
   store.updateSettings(
-    { claudeManagedAccounts: [...before.claudeManagedAccounts, ...accounts] },
+    {
+      claudeManagedAccounts: [...before.claudeManagedAccounts, ...accounts],
+      codexManagedAccounts: [...before.codexManagedAccounts, codex]
+    },
     { notifyListeners: true }
   )
   return () => {

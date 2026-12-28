@@ -1,3 +1,4 @@
+import { AccountRowUsage } from './account-row-usage'
 import { AlertTriangle, Loader2, Plus, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
@@ -88,11 +89,17 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
           'Manage which Codex account Orca uses for live rate limit fetching.'
         )}
         // Index every nested Codex control here so searches cannot render a matching header with an empty body.
-        keywords={getAccountsCodexSearchEntries().flatMap((entry) => [
-          entry.title,
-          entry.description ?? '',
-          ...(entry.keywords ?? [])
-        ])}
+        keywords={[
+          translate(
+            'prompt.settings.account.keywords',
+            'login sign in email account usage limit plan'
+          ),
+          ...getAccountsCodexSearchEntries().flatMap((entry) => [
+            entry.title,
+            entry.description ?? '',
+            ...(entry.keywords ?? [])
+          ])
+        ]}
         className="space-y-3 py-2"
       >
         {/* Keep a stable anchor for status-bar account-switcher deep links. */}
@@ -255,7 +262,16 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="truncate text-sm font-medium">
-                  {translate('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')}
+                  {systemCodexIdentity?.authKind === 'oauth' && systemCodexIdentity.email
+                    ? translate(
+                        'accounts.claude.systemDefaultNamed',
+                        'System default: {{value0}}',
+                        { value0: systemCodexIdentity.email }
+                      )
+                    : translate(
+                        'auto.components.settings.AccountsPane.f2a265f8c7',
+                        'System default'
+                      )}
                 </span>
                 {systemCodexActive ? (
                   <Badge
@@ -274,25 +290,35 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
                   </Badge>
                 ) : null}
               </div>
-              <span
-                className={`truncate text-[11px] ${
-                  systemCodexNeedsSignIn ? 'text-destructive' : 'text-muted-foreground'
-                }`}
-              >
-                {systemCodexNeedsSignIn
-                  ? systemCodexMissingSignIn
-                    ? translate(
-                        'auto.components.settings.AccountsPane.codexSystemDefaultNeedsSignIn',
-                        'No Codex sign-in was found for {{value0}}.',
-                        { value0: accountRuntimeSentenceLabel }
-                      )
-                    : translate(
-                        'auto.components.settings.AccountsPane.fd62f37c24',
-                        'Codex reported this {{value0}} login is out of date.',
-                        { value0: accountRuntimeSentenceLabel }
-                      )
-                  : getCodexSystemDefaultSubtitle(systemCodexIdentity, accountRuntimeSentenceLabel)}
-              </span>
+              {systemCodexIdentity?.authKind === 'oauth' &&
+              systemCodexIdentity.email &&
+              !systemCodexNeedsSignIn ? null : (
+                <span
+                  className={`truncate text-[11px] ${
+                    systemCodexNeedsSignIn ? 'text-destructive' : 'text-muted-foreground'
+                  }`}
+                >
+                  {systemCodexNeedsSignIn
+                    ? systemCodexMissingSignIn
+                      ? translate(
+                          'auto.components.settings.AccountsPane.codexSystemDefaultNeedsSignIn',
+                          'No Codex sign-in was found for {{value0}}.',
+                          { value0: accountRuntimeSentenceLabel }
+                        )
+                      : translate(
+                          'auto.components.settings.AccountsPane.fd62f37c24',
+                          'Codex reported this {{value0}} login is out of date.',
+                          { value0: accountRuntimeSentenceLabel }
+                        )
+                    : getCodexSystemDefaultSubtitle(
+                        systemCodexIdentity,
+                        accountRuntimeSentenceLabel
+                      )}
+                </span>
+              )}
+              {!isRemoteAccountScope && accountRuntime.runtime === 'host' && systemCodexActive ? (
+                <AccountRowUsage provider="codex" id={null} active />
+              ) : null}
             </div>
           </button>
           {visibleCodexAccounts.length === 0 ? (

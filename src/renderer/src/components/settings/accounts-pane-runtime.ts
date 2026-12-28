@@ -110,3 +110,20 @@ export function formatAccountTimestamp(timestamp: number): string {
     minute: '2-digit'
   })
 }
+
+export function isCodexSystemDefaultTwin(
+  account: CodexRateLimitAccountsState['accounts'][number],
+  accounts: CodexRateLimitAccountsState,
+  activeCodexAccountId: string | null
+): boolean {
+  const identity = accounts.systemDefault
+  // 같은 메일이라도 작업 공간이 다른 로그인을 합치지 않는다.
+  return (
+    activeCodexAccountId === null &&
+    account.managedHomeRuntime !== 'wsl' &&
+    identity?.authKind === 'oauth' &&
+    identity.email?.toLowerCase() === account.email.toLowerCase() &&
+    (identity.providerAccountId ?? null) === (account.providerAccountId ?? null) &&
+    (identity.workspaceLabel ?? null) === (account.workspaceLabel ?? null)
+  )
+}

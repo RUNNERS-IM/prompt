@@ -176,6 +176,19 @@ async function promptScenes(window: BrowserWindow, pass: TestShotPass): Promise<
   for (const [index, label] of labels.entries()) {
     await press(window, SETTINGS_NAV, null, index + 1)
     await pass.shot(window, 'settings', label)
+    if (
+      pass.wants('settings') &&
+      (await window.webContents.executeJavaScript(
+        "!!document.getElementById('accounts-codex') && !!document.getElementById('accounts-claude')"
+      ))
+    ) {
+      await scene(window, 'accountUsage')
+      await window.webContents.executeJavaScript(
+        "document.getElementById('accounts-codex')?.scrollIntoView({block: 'end', behavior: 'instant'})"
+      )
+      await pause(SETTLE_MS)
+      await pass.shot(window, 'settings', `${label}-Claude-Codex`)
+    }
   }
   await closeSettings(window)
 

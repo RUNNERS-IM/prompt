@@ -51,7 +51,7 @@ export function SettingsHostScopePicker({
     ? `${ENVIRONMENT_VALUE_PREFIX}${scopeEnvironmentId}`
     : LOCAL_VALUE
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-8 py-2 text-xs">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-muted/30 px-8 py-3 text-xs">
       <span className="font-medium text-foreground">{hostScopeLabel()}</span>
       <Select
         value={value}

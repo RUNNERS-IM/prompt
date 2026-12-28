@@ -1,4 +1,5 @@
-import { useCallback } from 'react'
+import { jumpToSettingsSearchRow } from './settings-search-jump'
+import { useCallback, useEffect, useRef } from 'react'
 import type { SettingsNavGroup } from '@/lib/settings-navigation-types'
 import { translate } from '@/i18n/i18n'
 import type { SettingsStoreModel } from './use-settings-store-model'
@@ -16,7 +17,8 @@ export function useSettingsNavigationActions(
     | 'setSettingsSearchQuery'
     | 'settingsSearchQuery'
   >,
-  interactions: SettingsInteractionController
+  interactions: SettingsInteractionController,
+  navigation?: SettingsNavigationModel
 ) {
   const {
     activeSectionId,
@@ -31,17 +33,27 @@ export function useSettingsNavigationActions(
     pendingNavSectionRef,
     pendingScrollTargetRef
   } = interactions
+  const cancelSearchJump = useRef<(() => void) | null>(null)
+  useEffect(() => () => cancelSearchJump.current?.(), [])
   const scrollToSection = useCallback(
     async (sectionId: string): Promise<void> => {
       if (sectionId !== activeSectionId && !(await confirmDiscardSourceControlAiPromptChanges())) {
         return
       }
+      cancelSearchJump.current?.()
       const container = contentScrollRef.current
       if (container) {
         container.scrollTo({ top: 0 })
       }
       if (settingsSearchQuery.trim() !== '') {
-        // Clear stale filtering when selecting a result’s pane.
+        if (container) {
+          cancelSearchJump.current = jumpToSettingsSearchRow(
+            container,
+            sectionId,
+            settingsSearchQuery,
+            navigation?.getSectionSearchEntries(sectionId) ?? []
+          )
+        }
         setSettingsSearchQuery('')
       }
       setActiveSectionId(sectionId)
@@ -50,6 +62,7 @@ export function useSettingsNavigationActions(
       activeSectionId,
       confirmDiscardSourceControlAiPromptChanges,
       contentScrollRef,
+      navigation,
       setActiveSectionId,
       setSettingsSearchQuery,
       settingsSearchQuery

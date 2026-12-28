@@ -442,7 +442,7 @@ html.prompt-mac-vibrancy [data-prompt-absorbed-section] {
 /* Section titles 1A ([SPLIT] 설정 칸 제목 통일): on the pages in prompt-settings-cards.ts every
    group of rows becomes its own box with a small grey title 8 above it, boxes 24 apart (the
    stack's space-y-6) with the old separators gone. The rows after a title are drawn as one box:
-   the first one rounds the top, the last one the bottom, and a hairline inset 16 parts them. */
+   the first one rounds the top, the last one the bottom, with space between rows. */
 html.prompt-mac-vibrancy [data-prompt-cards] {
   padding: 0;
   border: 0;
@@ -485,12 +485,8 @@ html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] ~ * {
   border-block: 0;
   border-block-color: var(--border);
   border-radius: 0;
-  background: var(--card) no-repeat top center / calc(100% - 32px) 0.5px;
+  background: var(--card);
   box-shadow: none;
-}
-
-html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] ~ * + * {
-  background-image: linear-gradient(var(--border), var(--border));
 }
 
 html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] + * {

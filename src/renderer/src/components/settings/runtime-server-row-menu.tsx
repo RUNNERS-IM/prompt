@@ -82,7 +82,7 @@ export function RuntimeServerRowMenuItems({
           {translate('auto.components.settings.serverList.makeDefault', 'Open new projects here')}
         </DropdownMenuItem>
       ) : null}
-      <DropdownMenuSeparator />
+      <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
       {sshAccessLinked !== null ? (
         <DropdownMenuItem onSelect={onSshAccess}>
           <Waypoints />
@@ -106,7 +106,7 @@ export function RuntimeServerRowMenuItems({
           ? translate('auto.components.settings.serverList.hideDetails', 'Hide details')
           : translate('auto.components.settings.serverList.details', 'Details')}
       </DropdownMenuItem>
-      <DropdownMenuSeparator />
+      <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
       {managedItems}
       <DropdownMenuItem variant="destructive" disabled={isBusy} onSelect={onRemove}>
         <Trash2 />

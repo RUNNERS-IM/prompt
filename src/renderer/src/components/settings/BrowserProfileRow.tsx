@@ -208,7 +208,9 @@ export function BrowserProfileRow({
                 </DropdownMenuItem>
               )
             )}
-            {detectedBrowsers.length > 0 && <DropdownMenuSeparator />}
+            {detectedBrowsers.length > 0 && (
+              <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
+            )}
             <DropdownMenuItem onSelect={() => void handleImportFromFile()}>
               {translate('auto.components.settings.BrowserProfileRow.ebb78dfd6f', 'From File…')}
             </DropdownMenuItem>

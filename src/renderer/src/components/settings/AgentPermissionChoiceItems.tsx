@@ -68,7 +68,9 @@ export function AgentPermissionChoiceItems({
       />
       {choices.includes('own') ? (
         <>
-          {modes.length > 0 ? <DropdownMenuSeparator /> : null}
+          {modes.length > 0 ? (
+            <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
+          ) : null}
           <DropdownMenuRadioItem value="own" disabled={disabled} onSelect={() => onSelect('own')}>
             <div className="min-w-0 py-0.5">
               <AgentPermissionChoiceName choice="own" ownLabel={ownLabel} />

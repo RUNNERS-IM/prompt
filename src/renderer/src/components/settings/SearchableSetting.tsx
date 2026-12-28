@@ -25,7 +25,13 @@ export function SearchableSetting({
   }
 
   return (
-    <div className={cn('scroll-mt-6 w-full max-w-3xl', className)} id={id}>
+    <div
+      data-settings-search-title={title}
+      data-settings-search-description={description}
+      data-settings-search-keywords={keywords?.join(' ')}
+      className={cn('scroll-mt-6 w-full max-w-3xl', className)}
+      id={id}
+    >
       {children}
     </div>
   )

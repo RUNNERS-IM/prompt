@@ -29,6 +29,8 @@ const fake = vi.hoisted(() => {
   const state: {
     query: string
     pendingSelect: ((roster: unknown) => void) | null
+    fetchClaude: ReturnType<typeof vi.fn>
+    fetchCodex: ReturnType<typeof vi.fn>
     write: ReturnType<typeof vi.fn>
     rosters: Map<string, unknown>
     watchedTargets: unknown[]
@@ -36,6 +38,8 @@ const fake = vi.hoisted(() => {
   } = {
     query: 'claude',
     pendingSelect: null,
+    fetchClaude: vi.fn(),
+    fetchCodex: vi.fn(),
     write: vi.fn(),
     rosters: new Map(),
     watchedTargets: [],
@@ -57,6 +61,10 @@ vi.mock('@/store', () => ({
     selector({
       settingsSearchQuery: fake.query,
       rateLimits: {
+        claude: null,
+        claudeTarget: { runtime: 'host', wslDistro: null },
+        inactiveClaudeAccounts: [],
+        inactiveCodexAccounts: [],
         codex: null,
         codexTarget: { runtime: 'host', wslDistro: null },
         minimax: null,
@@ -66,6 +74,8 @@ vi.mock('@/store', () => ({
       runtimeEnvironments: [],
       runtimeStatusByEnvironmentId: new Map(),
       recordFeatureInteraction: fake.write,
+      fetchInactiveClaudeAccountUsage: fake.fetchClaude,
+      fetchInactiveCodexAccountUsage: fake.fetchCodex,
       fetchSettings: fake.write
     })
 }))
@@ -248,4 +258,15 @@ it("shows a WSL host's distro accounts from this desktop and selects for that di
   expect(fake.selects).toEqual([
     [{ kind: 'local' }, { accountId: 'acct-w', runtime: 'wsl', wslDistro: 'Ubuntu' }]
   ])
+})
+
+it('이 기기 계정 칸을 열면 두 종류의 비활성 계정 사용량을 한 번씩 읽는다', () => {
+  fake.fetchClaude.mockClear()
+  fake.fetchCodex.mockClear()
+  const view = render(renderPane(scopeFor('server-a')))
+  expect(fake.fetchClaude).not.toHaveBeenCalled()
+  expect(fake.fetchCodex).not.toHaveBeenCalled()
+  view.rerender(renderPane(scopeFor(null)))
+  expect(fake.fetchClaude).toHaveBeenCalledTimes(1)
+  expect(fake.fetchCodex).toHaveBeenCalledTimes(1)
 })

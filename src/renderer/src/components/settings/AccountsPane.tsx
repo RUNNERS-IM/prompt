@@ -1,3 +1,4 @@
+import { useAccountUsageOnOpen } from './account-row-usage'
 import { useEffect, useRef, useState } from 'react'
 import type {
   ClaudeRateLimitAccountsState,
@@ -55,6 +56,7 @@ import type {
 } from './accounts-pane-types'
 import {
   EMPTY_WSL_DISTROS,
+  isCodexSystemDefaultTwin,
   getRuntimeSentenceLabel,
   getSelectedAccountRuntime
 } from './accounts-pane-runtime'
@@ -174,10 +176,16 @@ export function AccountsPane({
         isActiveSystemDefaultTwin(account, claudeAccounts, activeClaudeAccountId)
       )
   )
-  const visibleCodexAccounts = codexAccounts.accounts.filter((account) =>
-    providerAccountMatchesView(account, accountRuntime, accountVisibilityOptions)
-  )
   const activeCodexAccountId = getProviderAccountActiveIdForView(codexAccounts, accountRuntime)
+  const visibleCodexAccounts = codexAccounts.accounts.filter((account) => {
+    if (!providerAccountMatchesView(account, accountRuntime, accountVisibilityOptions)) {
+      return false
+    }
+    return (
+      accountRuntime.runtime !== 'host' ||
+      !isCodexSystemDefaultTwin(account, codexAccounts, activeCodexAccountId)
+    )
+  })
   // Unknown remote platforms hide WSL rows; check the full roster before marking System default active.
   const ownerPlatformUnknown = isRemoteAccountScope && accountOwnerPlatform === null
   const systemCodexActive = !(
@@ -237,6 +245,8 @@ export function AccountsPane({
     settings,
     updateSettings
   )
+
+  useAccountUsageOnOpen(!isRemoteAccountScope && accountRuntime.runtime === 'host')
 
   // Why: an account added from the sidebar, the CLI or an automatic switch changes settings, not this pane.
   const localClaudeSyncKey = scopeEnvironmentId ? null : getClaudeAccountSyncKey(settings)

@@ -28,6 +28,7 @@ const fake = vi.hoisted(() => ({
   pending: vi.fn(async () => null),
   subscribe: vi.fn(() => vi.fn()),
   refresh: vi.fn(async () => {}),
+  fetchUsage: vi.fn(),
   write: vi.fn(),
   watcher: vi.fn(() => ({ close: vi.fn() })),
   grokUsage: { updatedAt: 0 }
@@ -45,6 +46,10 @@ vi.mock('@/store', () => ({
     selector({
       settingsSearchQuery: fake.query,
       rateLimits: {
+        claude: null,
+        claudeTarget: { runtime: 'host', wslDistro: null },
+        inactiveClaudeAccounts: [],
+        inactiveCodexAccounts: [],
         codex: null,
         codexTarget: { runtime: 'host', wslDistro: null },
         minimax: null,
@@ -55,6 +60,8 @@ vi.mock('@/store', () => ({
       refreshRateLimits: fake.cursorRefresh,
       refreshGrokRateLimits: fake.refresh,
       recordFeatureInteraction: fake.write,
+      fetchInactiveClaudeAccountUsage: fake.fetchUsage,
+      fetchInactiveCodexAccountUsage: fake.fetchUsage,
       fetchSettings: fake.write
     })
 }))

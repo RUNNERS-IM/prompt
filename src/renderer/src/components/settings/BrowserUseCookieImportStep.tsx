@@ -200,7 +200,9 @@ export function BrowserUseCookieImportStep({
                 </DropdownMenuItem>
               )
             )}
-            {detectedBrowsers.length > 0 ? <DropdownMenuSeparator /> : null}
+            {detectedBrowsers.length > 0 ? (
+              <DropdownMenuSeparator className="my-1.5 h-0 bg-transparent dark:bg-transparent" />
+            ) : null}
             <DropdownMenuItem onSelect={() => void handleImportFromFile()}>
               {translate('auto.components.settings.BrowserUsePane.be6df68384', 'From File…')}
             </DropdownMenuItem>

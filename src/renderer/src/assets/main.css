@@ -3540,3 +3540,21 @@ html[data-workspace-dir='rtl'] .right-sidebar-header-side-inset {
   padding-right: 0;
   padding-left: var(--collapsed-sidebar-header-width, 0px);
 }
+
+/* 설정 카드의 바깥 테두리는 두고 안쪽은 각 줄의 여백으로 나눈다. */
+.settings-view-shell :is(.border-t, .border-b, .border-y, .divide-y > :not(:last-child)) {
+  border-block-width: 0;
+}
+
+.settings-view-shell :is([data-slot='separator'][data-orientation='horizontal'], hr) {
+  height: 0;
+  margin-block: 8px;
+  border: 0;
+  background: none;
+}
+
+.settings-view-shell [data-settings-search-hit] {
+  background-color: var(--accent) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ring) 50%, transparent) !important;
+  border-radius: var(--radius);
+}

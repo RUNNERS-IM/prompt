@@ -90,7 +90,7 @@ export function SettingsSection({
         hidden={hideHeader || absorbed}
         data-prompt-section-header=""
         className={cn(
-          'flex border-b border-border/60 pb-5',
+          'flex pb-2',
           headerActionBelow ? 'flex-col gap-4' : 'items-start justify-between gap-4'
         )}
       >

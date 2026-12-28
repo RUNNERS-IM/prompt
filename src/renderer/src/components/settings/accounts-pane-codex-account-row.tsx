@@ -1,3 +1,4 @@
+import { AccountRowUsage } from './account-row-usage'
 import { Loader2, RefreshCw, Trash2 } from 'lucide-react'
 import type { CodexRateLimitAccountsState } from '../../../../shared/managed-account-types'
 import { translate } from '@/i18n/i18n'
@@ -88,12 +89,14 @@ export function renderCodexAccountRow(
         >
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm font-medium">{account.email}</span>
-            <Badge
-              variant="outline"
-              className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
-            >
-              {getCodexAccountRuntimeLabel(account, accountRuntime.label)}
-            </Badge>
+            {getProviderAccountRuntime(account).runtime === 'wsl' ? (
+              <Badge
+                variant="outline"
+                className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
+              >
+                {getCodexAccountRuntimeLabel(account, accountRuntime.label)}
+              </Badge>
+            ) : null}
             {isActive ? (
               <Badge
                 variant="outline"
@@ -138,6 +141,9 @@ export function renderCodexAccountRow(
             {needsReauthentication ? <span className="shrink-0 opacity-50">•</span> : null}
             <span className="shrink-0">{formatAccountTimestamp(account.lastAuthenticatedAt)}</span>
           </div>
+          {!isRemoteAccountScope && getProviderAccountRuntime(account).runtime === 'host' ? (
+            <AccountRowUsage provider="codex" id={account.id} active={isActive} />
+          ) : null}
         </button>
 
         <div className="flex shrink-0 items-center justify-end gap-1 max-md:w-full max-md:flex-wrap">
