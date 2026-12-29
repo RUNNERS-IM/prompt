@@ -6,6 +6,8 @@ type TerminalCursorCell = {
   isBold(): boolean | number
   isInverse?(): boolean | number
   isDim(): boolean | number
+  isFgRGB?(): boolean | number
+  getFgColor?(): number
   isFgDefault(): boolean | number
 }
 
@@ -80,7 +82,7 @@ function isSuggestion(
   raw: string,
   cell?: TerminalCursorCell
 ): boolean {
-  if (!/^❯ \S/u.test(raw)) {
+  if (!/^❯[ \u00a0]\S/u.test(raw)) {
     return false
   }
   let dimmed = false
@@ -92,7 +94,8 @@ function isSuggestion(
     if (!current.getWidth() || !current.getChars().trim()) {
       continue
     }
-    if (current.isDim()) {
+    const gray = current.isFgRGB?.() && current.getFgColor?.() === 0x999999
+    if (current.isDim() || gray) {
       dimmed = true
     } else if (x !== 2 || !current.isInverse?.()) {
       return false
@@ -151,13 +154,15 @@ export function readTerminalCursorLineContext<Cell extends TerminalCursorCell>(
     rowsBelowCustomForeground.push(scan?.firstVisibleStyle ?? false)
   }
   const screen = [...rows, ...rowsBelow]
-  const prompt = screen.findLastIndex((row) => row.startsWith('❯ '))
+  const prompt = screen.findLastIndex((row) => /^❯[ \u00a0]/u.test(row))
   const frame = /^─{8,}\s*$/
   const promptRow = start + prompt
   const promptLine = buffer.getLine(promptRow)
   const suggestionRow =
     prompt > 0 &&
-    frame.test(screen[prompt - 1] ?? '') &&
+    promptRow === cursorRow &&
+    buffer.cursorX === 2 &&
+    /^─{8,}(?:.*─)?\s*$/u.test(screen[prompt - 1] ?? '') &&
     frame.test(screen[prompt + 1] ?? '') &&
     promptLine &&
     isSuggestion(promptLine, screen[prompt] ?? '', reusableCell)
