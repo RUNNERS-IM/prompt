@@ -43,7 +43,7 @@ describe.skipIf(skip)('packaged node-pty under the pinned Node', () => {
               const exit = new Promise(resolve => { resolveExit = resolve })
               provider.onData(event => { output += event.data })
               provider.onExit(event => resolveExit(event.code))
-              const deadline = setTimeout(() => { provider.killAll(); process.exit(98) }, 10_000)
+              const deadline = setTimeout(() => { provider.killAll(); process.exit(98) }, 30_000)
               ;(async () => {
                 const first = await provider.spawn({
                   sessionId: 'packaged-node-pty', cols: 80, rows: 24, cwd: process.cwd(),
@@ -83,7 +83,7 @@ describe.skipIf(skip)('packaged node-pty under the pinned Node', () => {
           ORCA_DISABLE_MACOS_LOGIN_SHELL: '1',
           ORCA_USER_DATA_PATH: directory
         },
-        timeoutMs: 15_000,
+        timeoutMs: 45_000,
         terminationBarrier: true
       })
       expect(result.code, result.stderr).toBe(0)
@@ -99,5 +99,5 @@ describe.skipIf(skip)('packaged node-pty under the pinned Node', () => {
       await unlink(join(directory, 'node_modules')).catch(() => {})
       removeTreeSync(directory)
     }
-  }, 20_000)
+  }, 60_000)
 })

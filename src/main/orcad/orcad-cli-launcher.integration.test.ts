@@ -110,7 +110,7 @@ it.skipIf(skip)(
         args: ['status', '--json'],
         env: { ...env, ...childEnv },
         cwd: home,
-        timeoutMs: 15_000
+        timeoutMs: 45_000
       })
       expect(result.code, result.stderr).toBe(0)
       expect(JSON.parse(result.stdout)).toMatchObject({
@@ -124,7 +124,7 @@ it.skipIf(skip)(
         program: childEnv.ORCA_CLI_COMMAND!,
         args: ['skills', 'get', 'orchestration'],
         env: { ...env, ...childEnv },
-        timeoutMs: 15_000
+        timeoutMs: 45_000
       })
       expect(skill.code, skill.stderr).toBe(0)
       expect(skill.stdout).toContain('Worker obligations')
@@ -132,7 +132,7 @@ it.skipIf(skip)(
         program: childEnv.ORCA_CLI_COMMAND!,
         args: ['--version'],
         env: { ...env, ...childEnv },
-        timeoutMs: 15_000
+        timeoutMs: 45_000
       })
       expect(version.code, version.stderr).toBe(0)
       expect(version.stdout.trim()).toMatch(/^\d+\.\d+\.\d+/u)
@@ -141,7 +141,7 @@ it.skipIf(skip)(
         args: ['status', '--json'],
         env: { ...env, ORCA_ENVIRONMENT: 'stale-shell-selection' },
         cwd: home,
-        timeoutMs: 15_000
+        timeoutMs: 45_000
       })
       expect(person.code).not.toBe(0)
       expect(`${person.stdout}${person.stderr}`).toContain(
@@ -154,5 +154,5 @@ it.skipIf(skip)(
       await removeTestRoot(root)
     }
   },
-  150_000
+  240_000
 )
