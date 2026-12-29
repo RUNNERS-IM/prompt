@@ -4,6 +4,7 @@ type TerminalCursorCell = {
   getChars(): string
   getWidth(): number
   isBold(): boolean | number
+  isInverse?(): boolean | number
   isDim(): boolean | number
   isFgDefault(): boolean | number
 }
@@ -73,6 +74,33 @@ function readUndimmedTextAndFirstVisibleStyle<Cell extends TerminalCursorCell>(
   return { text: trimRight ? text.trimEnd() : text, firstVisibleStyle }
 }
 
+// Claude Code가 첫 글자를 반전 커서로 그려도 나머지는 모두 흐려야 한다.
+function isSuggestion(
+  line: TerminalCursorLine<TerminalCursorCell>,
+  raw: string,
+  cell?: TerminalCursorCell
+): boolean {
+  if (!/^❯ \S/u.test(raw)) {
+    return false
+  }
+  let dimmed = false
+  for (let x = 2; x < line.length; x++) {
+    const current = line.getCell(x, cell)
+    if (!current) {
+      return false
+    }
+    if (!current.getWidth() || !current.getChars().trim()) {
+      continue
+    }
+    if (current.isDim()) {
+      dimmed = true
+    } else if (x !== 2 || !current.isInverse?.()) {
+      return false
+    }
+  }
+  return dimmed
+}
+
 export function readTerminalCursorLineContext<Cell extends TerminalCursorCell>(
   terminal: TerminalCursorContextSource<Cell>,
   rowsAroundCursor: number
@@ -122,7 +150,21 @@ export function readTerminalCursorLineContext<Cell extends TerminalCursorCell>(
     rowsBelowWrapped.push(line?.isWrapped ?? false)
     rowsBelowCustomForeground.push(scan?.firstVisibleStyle ?? false)
   }
+  const screen = [...rows, ...rowsBelow]
+  const prompt = screen.findLastIndex((row) => row.startsWith('❯ '))
+  const frame = /^─{8,}\s*$/
+  const promptRow = start + prompt
+  const promptLine = buffer.getLine(promptRow)
+  const suggestionRow =
+    prompt > 0 &&
+    frame.test(screen[prompt - 1] ?? '') &&
+    frame.test(screen[prompt + 1] ?? '') &&
+    promptLine &&
+    isSuggestion(promptLine, screen[prompt] ?? '', reusableCell)
+      ? promptRow - buffer.viewportY
+      : undefined
   return {
+    ...(suggestionRow !== undefined ? { suggestionRow } : {}),
     rows,
     typedRows,
     promptGlyphBoldRows,

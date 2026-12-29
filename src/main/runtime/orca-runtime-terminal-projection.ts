@@ -1,4 +1,7 @@
-import { detectTerminalComposerDraft } from '../../shared/terminal-composer-draft'
+import {
+  detectTerminalComposerDraft,
+  type TerminalComposerDraft
+} from '../../shared/terminal-composer-draft'
 import type { HeadlessEmulator } from '../daemon/headless-emulator'
 import type { HeadlessTerminalRow } from '../daemon/headless-terminal-rows'
 import type { RuntimeTerminalRowMetadata } from '../../shared/runtime-terminal-contracts'
@@ -41,6 +44,15 @@ function projectTerminalRows(
   }
 }
 
+function projectedComposer(emulator: TerminalProjectionEmulator): TerminalComposerDraft | null {
+  const context = emulator.getCursorLineContext()
+  const row = context?.suggestionRow
+  if (row !== undefined) {
+    return { promptRow: row, cursorRow: row, endRow: row, promptGlyph: '❯', text: '' }
+  }
+  return detectTerminalComposerDraft(context)
+}
+
 export function projectTerminalTailLines(
   emulator: TerminalProjectionEmulator,
   limit: number
@@ -48,7 +60,7 @@ export function projectTerminalTailLines(
   const tail = emulator.getBufferTailRows(limit)
   const visible = emulator.getVisibleRows()
   const visibleRange = emulator.getVisibleBufferRange()
-  const draft = detectTerminalComposerDraft(emulator.getCursorLineContext())
+  const draft = projectedComposer(emulator)
   if (draft && visibleRange.endExclusive === visibleRange.totalLength) {
     visible[draft.promptRow] = {
       text: draft.promptGlyph,
@@ -62,7 +74,7 @@ export function projectTerminalTailLines(
   }
   return {
     ...projectTerminalRows(tail, limit),
-    ...(draft ? { draft: draft.text } : {})
+    ...(draft?.text ? { draft: draft.text } : {})
   }
 }
 
@@ -72,7 +84,7 @@ export function projectTerminalVisibleLines(emulator: TerminalProjectionEmulator
   draft?: string
 } {
   const visible = emulator.getVisibleRows()
-  const draft = detectTerminalComposerDraft(emulator.getCursorLineContext())
+  const draft = projectedComposer(emulator)
   if (draft) {
     visible[draft.promptRow] = {
       text: draft.promptGlyph,
@@ -84,7 +96,7 @@ export function projectTerminalVisibleLines(emulator: TerminalProjectionEmulator
   }
   return {
     ...projectTerminalRows(visible),
-    ...(draft ? { draft: draft.text } : {})
+    ...(draft?.text ? { draft: draft.text } : {})
   }
 }
 

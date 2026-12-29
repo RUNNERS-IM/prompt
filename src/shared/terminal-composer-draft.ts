@@ -1,4 +1,5 @@
 export type TerminalCursorContext = {
+  suggestionRow?: number
   rows: string[]
   typedRows: string[]
   promptGlyphBoldRows: boolean[]
@@ -237,6 +238,9 @@ function detectBoxedComposerDraft(context: TerminalCursorContext): TerminalCompo
 export function detectTerminalComposerDraft(
   context: TerminalCursorContext | null | undefined
 ): TerminalComposerDraft | null {
+  if (context?.suggestionRow !== undefined) {
+    return null
+  }
   const boxed = context ? detectBoxedComposerDraft(context) : null
   if (boxed) {
     return boxed
