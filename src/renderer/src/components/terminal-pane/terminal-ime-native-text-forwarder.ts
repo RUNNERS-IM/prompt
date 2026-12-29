@@ -6,6 +6,12 @@ import {
   type ImeReleaseKeyEvent
 } from './terminal-ime-kitty-commit-encoding'
 import { getLayoutCharacterForCode } from '../../lib/keyboard-layout/layout-base-character'
+import { installTerminalImeCompositionTransaction } from './terminal-ime-composition-transaction'
+export {
+  XTERM_COMPOSITION_TRANSACTION_ACCEPTED_EVENT,
+  XTERM_COMPOSITION_TRANSACTION_SETTLED_EVENT
+} from './terminal-ime-composition-transaction'
+import { isHangulJamoKeyText } from './hangul-jamo-key'
 import { installTerminalImeRetainedHangulCommit } from './terminal-ime-retained-hangul-commit'
 
 // Claim plain printable keydowns so native input commits supply substituted text before xterm can cancel it; Linux fcitx4 candidate picks need the same path (#28213). Match key length, never source identity or character tables.
@@ -57,9 +63,6 @@ export type ImeNativeTextKeyEvent = {
   getModifierState?: (key: string) => boolean
 }
 
-export const XTERM_COMPOSITION_TRANSACTION_ACCEPTED_EVENT = 'xterm-composition-transaction-accepted'
-export const XTERM_COMPOSITION_TRANSACTION_SETTLED_EVENT = 'xterm-composition-transaction-settled'
-
 export type TerminalImeNativeTextForwarder = IDisposable & {
   /** Claim the key lifecycle by bypassing xterm; input later forwards the committed text through sendInput. */
   claimKeyEvent: (event: ImeNativeTextKeyEvent) => boolean
@@ -103,6 +106,8 @@ export function installTerminalImeNativeTextForwarder(args: {
   sendInput: (data: string) => void
   /** Read negotiated flags once per commit; keydown ownership stays protocol-blind. Omission means no negotiating pane. */
   getKittyKeyboardFlags?: () => number
+  /** Bytes the terminal sends, so a jamo xterm sent itself can still be erased when rebuilt (#9738). */
+  subscribeToTerminalData?: (listener: (data: string) => void) => IDisposable
 }): TerminalImeNativeTextForwarder {
   if (!args.terminalElement) {
     return {
@@ -112,14 +117,19 @@ export function installTerminalImeNativeTextForwarder(args: {
   }
 
   const terminalElement = args.terminalElement
-  let compositionTransactionPending = false
   let pendingCommit: PendingCommit | null = null
   // Rollover and repeat leave multiple keys held; each needs its own release record.
   const claimedKeyRecords = new Map<string, ClaimedKeyRecord>()
-  const retainedHangulCommit = installTerminalImeRetainedHangulCommit({
+  const compositionTransaction = installTerminalImeCompositionTransaction({
     terminalElement,
-    sendInput: args.sendInput,
-    getKittyKeyboardFlags: () => args.getKittyKeyboardFlags?.() ?? 0
+    sendInput: args.sendInput
+  })
+  // Installed before the input listener below so it observes commits the forwarder then swallows or skips.
+  const retainedHangulCommit = installTerminalImeRetainedHangulCommit({
+    ...args,
+    terminalElement,
+    getKittyKeyboardFlags: () => args.getKittyKeyboardFlags?.() ?? 0,
+    getPendingCompositionText: compositionTransaction.pendingText
   })
 
   const findClaimedRecordId = (event: ImeNativeTextKeyEvent): string | null => {
@@ -177,14 +187,6 @@ export function installTerminalImeNativeTextForwarder(args: {
     if (commit.keyup) {
       settleRelease(recordId, commit.keyup)
     }
-  }
-
-  const markCompositionTransactionAccepted = (): void => {
-    compositionTransactionPending = true
-  }
-
-  const markCompositionTransactionSettled = (): void => {
-    compositionTransactionPending = false
   }
 
   const claimKeyEvent = (event: ImeNativeTextKeyEvent): boolean => {
@@ -267,14 +269,17 @@ export function installTerminalImeNativeTextForwarder(args: {
   }
 
   const forwardCommittedText = (event: Event): void => {
-    if (!(event instanceof InputEvent)) {
+    if (!(event instanceof InputEvent) || compositionTransaction.claimLateCommit(event)) {
       return
     }
     // Accepted transactions already own claimed commits; leave unclaimed input to xterm’s dedup or Linux Process commits can be lost.
-    if (compositionTransactionPending && event.inputType === 'insertText' && pendingCommit) {
+    if (compositionTransaction.isPending() && event.inputType === 'insertText' && pendingCommit) {
       settleCommit(pendingCommit, null)
       pendingCommit = null
-      event.stopImmediatePropagation()
+      // macOS: xterm must see a jamo here, or the next IME input flushes the syllable without it (#88540).
+      if (!(args.subscribeToTerminalData && event.data && isHangulJamoKeyText(event.data))) {
+        event.stopImmediatePropagation()
+      }
       return
     }
     const commit = pendingCommit
@@ -310,21 +315,10 @@ export function installTerminalImeNativeTextForwarder(args: {
 
   // Blur/dispose discard records without invented releases after this element stops receiving keys.
   const cancelPending = (): void => {
-    compositionTransactionPending = false
     pendingCommit = null
     claimedKeyRecords.clear()
   }
 
-  terminalElement.addEventListener(
-    XTERM_COMPOSITION_TRANSACTION_ACCEPTED_EVENT,
-    markCompositionTransactionAccepted,
-    true
-  )
-  terminalElement.addEventListener(
-    XTERM_COMPOSITION_TRANSACTION_SETTLED_EVENT,
-    markCompositionTransactionSettled,
-    true
-  )
   terminalElement.addEventListener('input', forwardCommittedText, true)
   terminalElement.addEventListener('blur', cancelPending, true)
 
@@ -333,16 +327,7 @@ export function installTerminalImeNativeTextForwarder(args: {
     dispose: () => {
       cancelPending()
       retainedHangulCommit.dispose()
-      terminalElement.removeEventListener(
-        XTERM_COMPOSITION_TRANSACTION_ACCEPTED_EVENT,
-        markCompositionTransactionAccepted,
-        true
-      )
-      terminalElement.removeEventListener(
-        XTERM_COMPOSITION_TRANSACTION_SETTLED_EVENT,
-        markCompositionTransactionSettled,
-        true
-      )
+      compositionTransaction.dispose()
       terminalElement.removeEventListener('input', forwardCommittedText, true)
       terminalElement.removeEventListener('blur', cancelPending, true)
     }

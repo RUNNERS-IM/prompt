@@ -29,7 +29,9 @@ export function installPreviewImeBridge(
     terminalElement: terminal.element,
     isComposing: () => compositionTracker?.isActive() ?? false,
     sendInput: (data) => terminal.input(data),
-    getKittyKeyboardFlags: options.getKittyKeyboardFlags
+    getKittyKeyboardFlags: options.getKittyKeyboardFlags,
+    subscribeToTerminalData:
+      platform === 'darwin' ? (listener) => terminal.onData(listener) : undefined
   })
   return {
     claimKeyEvent: (event) => forwarder?.claimKeyEvent(event) ?? false,
