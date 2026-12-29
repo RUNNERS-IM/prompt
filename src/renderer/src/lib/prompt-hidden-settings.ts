@@ -45,7 +45,9 @@ const PROMPT_SIMPLE_HIDDEN_SECTION_IDS: ReadonlySet<string> = new Set([
   'input',
   'linear',
   'experimental',
-  'stats'
+  'stats',
+  'quick-commands',
+  'git'
 ])
 
 // 합친 칸: 왼쪽 목록에서 빠지고, 고른 칸(값) 페이지 아래에 이 순서로 이어 붙는다.
@@ -53,7 +55,9 @@ const PROMPT_SIMPLE_HIDDEN_SECTION_IDS: ReadonlySet<string> = new Set([
 // 알림 · 일반의 선택 줄은 고급 쪽, 모양의 선택 줄(터미널 글꼴)은 터미널 쪽 아래에 붙는다.
 const PROMPT_ABSORBED_SETTINGS_SECTIONS: ReadonlyMap<string, string> = new Map([
   ['agents', 'accounts'],
-  ['integrations', 'git'],
+  // 왼쪽에서 '계정'은 prompt-account이고 accounts는 Claude 실행 설정이다.
+  ['integrations', 'prompt-account'],
+  ['git', 'prompt-account'],
   ['prompt-appearance-more', 'terminal'],
   ['session-history', 'advanced'],
   ['developer-permissions', 'advanced'],
@@ -189,16 +193,7 @@ const PROMPT_SETTINGS_GROUP_SECTION_IDS: readonly (readonly [string, readonly st
   ],
   [
     'workflows',
-    [
-      'terminal',
-      'shortcuts',
-      'quick-commands',
-      'git',
-      'browser',
-      'ssh',
-      'advanced',
-      PROMPT_ABOUT_SETTINGS_SECTION_ID
-    ]
+    ['terminal', 'shortcuts', 'browser', 'ssh', 'advanced', PROMPT_ABOUT_SETTINGS_SECTION_ID]
   ]
 ]
 const PROMPT_FALLBACK_SETTINGS_GROUP = 'workflows'

@@ -1,3 +1,4 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
 import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/claude-account-switch-settings'
 import { translate } from '@/i18n/i18n'
@@ -22,7 +23,10 @@ export function ClaudeRunningSessionSwitchSetting({
 }: {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
-}): React.JSX.Element {
+}): React.JSX.Element | null {
+  if (PROMPT_SIMPLE_SETTINGS) {
+    return null
+  }
   const title = translate(
     'accounts.claude.switchSessions.settingTitle',
     'When you switch accounts while Claude is running'

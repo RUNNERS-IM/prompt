@@ -226,14 +226,10 @@ export function getAgentsPaneSearchEntries({
   }
   if (PROMPT_SIMPLE_SETTINGS) {
     const entries = getAllAgentsPaneSearchEntries()
-    const permissions = translate(
-      'auto.components.settings.agents.search.agentPermissions',
-      'Agent permissions'
-    )
+
     return entries.filter(
       (entry) =>
         entry === entries[0] ||
-        entry.title === permissions ||
         ('id' in entry &&
           (entry.id === AGENT_AWAKE_SEARCH_ENTRY_ID ||
             entry.id === AGENT_RUNTIME_SEARCH_ENTRY_ID) &&

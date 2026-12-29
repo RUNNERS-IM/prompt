@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import {
   DropdownMenuSeparator,
   DropdownMenuSub,
@@ -53,7 +54,7 @@ export function TabWorkspaceLayoutMenuSection({
   trailingSeparator?: boolean
   shortcutLabels?: Partial<Record<TabSplitDirection, string>>
 }): React.JSX.Element | null {
-  if (!canMoveTabToNewPaneColumn(unifiedTabId, groupId)) {
+  if (PROMPT_BLOCK_UPSTREAM_SERVICES || !canMoveTabToNewPaneColumn(unifiedTabId, groupId)) {
     return null
   }
 

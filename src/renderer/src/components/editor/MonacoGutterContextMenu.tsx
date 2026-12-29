@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import React from 'react'
 import type { IRange } from 'monaco-editor'
 import { getRuntimeTargetForFileOwner } from '@/lib/file-owner-runtime-target'
@@ -69,17 +70,19 @@ export function MonacoGutterContextMenu({
             'Copy Path to Line'
           )}
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={() =>
-            window.api.ui.writeClipboardText(formatPathLineReference(relativePath, line))
-          }
-        >
-          <Copy className="w-3.5 h-3.5 mr-1.5" />
-          {translate(
-            'auto.components.editor.MonacoGutterContextMenu.2e0b1cdc05',
-            'Copy Rel. Path to Line'
-          )}
-        </DropdownMenuItem>
+        {!PROMPT_BLOCK_UPSTREAM_SERVICES && (
+          <DropdownMenuItem
+            onSelect={() =>
+              window.api.ui.writeClipboardText(formatPathLineReference(relativePath, line))
+            }
+          >
+            <Copy className="w-3.5 h-3.5 mr-1.5" />
+            {translate(
+              'auto.components.editor.MonacoGutterContextMenu.2e0b1cdc05',
+              'Copy Rel. Path to Line'
+            )}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           onSelect={async () => {
             const state = useAppStore.getState()

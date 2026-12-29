@@ -1,10 +1,11 @@
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import type { SettingsSearchEntry } from './settings-search'
 import { getAdvancedNetworkSearchEntries } from './advanced-network-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from './settings-search-keywords'
 
-export const getAdvancedPaneSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
+const getAllAdvancedSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   ...getAdvancedNetworkSearchEntries(),
   {
     title: translate(
@@ -44,8 +45,12 @@ export const getAdvancedPaneSearchEntries = createLocalizedCatalog((): SettingsS
   }
 ])
 
+export function getAdvancedPaneSearchEntries(): SettingsSearchEntry[] {
+  return PROMPT_SIMPLE_SETTINGS ? [] : getAllAdvancedSearchEntries()
+}
+
 function findEntry(title: string): SettingsSearchEntry {
-  const entry = getAdvancedPaneSearchEntries().find((e) => e.title === title)
+  const entry = getAllAdvancedSearchEntries().find((e) => e.title === title)
   if (!entry) {
     throw new Error(`Missing advanced-pane search entry: "${title}"`)
   }

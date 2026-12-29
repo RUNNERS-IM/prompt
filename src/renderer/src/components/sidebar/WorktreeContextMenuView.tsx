@@ -190,13 +190,21 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
                   )}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={handleTogglePin} disabled={isDeleting}>
-                {worktree.isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
-                {worktree.isPinned
-                  ? translate('auto.components.sidebar.WorktreeContextMenu.697d0f6e1b', 'Unpin')
-                  : translate('auto.components.sidebar.WorktreeContextMenu.3baa7d6507', 'Pin')}
-              </DropdownMenuItem>
+              {!PROMPT_PROJECT_MENU_BASICS_ONLY && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleTogglePin} disabled={isDeleting}>
+                    {worktree.isPinned ? (
+                      <PinOff className="size-3.5" />
+                    ) : (
+                      <Pin className="size-3.5" />
+                    )}
+                    {worktree.isPinned
+                      ? translate('auto.components.sidebar.WorktreeContextMenu.697d0f6e1b', 'Unpin')
+                      : translate('auto.components.sidebar.WorktreeContextMenu.3baa7d6507', 'Pin')}
+                  </DropdownMenuItem>
+                </>
+              )}
               {PROMPT_PROJECT_MENU_BASICS_ONLY &&
               !showDeleteAction ? null : PROMPT_PROJECT_MENU_BASICS_ONLY ? (
                 <DropdownMenuSeparator />

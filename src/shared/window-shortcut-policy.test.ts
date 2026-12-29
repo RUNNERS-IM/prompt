@@ -483,3 +483,11 @@ describe('resolveWindowShortcutAction', () => {
     expect(resolveWindowShortcutAction({ doubleTapModifier: 'Cmd' }, 'darwin')).toBeNull()
   })
 })
+
+it('맥에서 시프트를 누른 새로고침만 캐시를 비운다', () => {
+  const input = { code: 'KeyR', key: 'r', meta: true, control: false, alt: false, shift: false }
+  expect(resolveWindowShortcutAction(input, 'darwin')).toBeNull()
+  expect(resolveWindowShortcutAction({ ...input, shift: true, key: 'R' }, 'darwin')).toEqual({
+    type: 'forceReload'
+  })
+})

@@ -218,15 +218,17 @@ function TerminalContextMenuItems({
         {translate('auto.components.terminal.pane.TerminalContextMenu.0a917b591a', 'Paste')}
         <DropdownMenuShortcut>{shortcuts.paste}</DropdownMenuShortcut>
       </DropdownMenuItem>
-      <TerminalQuickCommandsSubmenu
-        hosts={quickCommandHosts}
-        hostLoadFailed={quickCommandHostLoadFailed}
-        hostOwnershipPending={quickCommandHostOwnershipPending}
-        repoLabel={quickCommandRepoLabel}
-        onRun={onQuickCommand}
-        onClose={() => onOpenChange(false)}
-        onAdd={onAddQuickCommand}
-      />
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && (
+        <TerminalQuickCommandsSubmenu
+          hosts={quickCommandHosts}
+          hostLoadFailed={quickCommandHostLoadFailed}
+          hostOwnershipPending={quickCommandHostOwnershipPending}
+          repoLabel={quickCommandRepoLabel}
+          onRun={onQuickCommand}
+          onClose={() => onOpenChange(false)}
+          onAdd={onAddQuickCommand}
+        />
+      )}
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={onClearScreen}>
         <Eraser />
@@ -284,7 +286,7 @@ function TerminalContextMenuItems({
         </DropdownMenuItem>
       )}
       <DropdownMenuSeparator />
-      {canContinueAgentSessionInNewSession ? (
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && canContinueAgentSessionInNewSession ? (
         <AgentSessionContinuationMenuItem onSelect={onContinueAgentSessionInNewSession} />
       ) : null}
       <DropdownMenuItem onSelect={onForkAgentSession}>
@@ -294,7 +296,9 @@ function TerminalContextMenuItems({
           'Fork Agent Session…'
         )}
       </DropdownMenuItem>
-      <AgentSessionContextCopyMenuItem onSelect={onCopyAgentSessionContext} />
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && (
+        <AgentSessionContextCopyMenuItem onSelect={onCopyAgentSessionContext} />
+      )}
       {!PROMPT_BLOCK_UPSTREAM_SERVICES && canToggleNativeChat ? (
         <DropdownMenuItem onSelect={onToggleNativeChat}>
           {isNativeChatView ? <SquareTerminal /> : <MessageSquare />}

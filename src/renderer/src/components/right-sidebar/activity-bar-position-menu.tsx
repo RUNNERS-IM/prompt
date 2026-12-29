@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import React from 'react'
 import type { ActivityBarPosition } from '@/store/slices/editor'
 import {
@@ -14,7 +15,10 @@ export function ActivityBarPositionMenu({
 }: {
   currentPosition: ActivityBarPosition
   onChangePosition: (pos: ActivityBarPosition) => void
-}): React.JSX.Element {
+}): React.JSX.Element | null {
+  if (PROMPT_BLOCK_UPSTREAM_SERVICES) {
+    return null
+  }
   return (
     <ContextMenuContent>
       <ContextMenuLabel>

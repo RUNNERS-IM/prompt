@@ -692,19 +692,34 @@ describe('registerAppMenu', () => {
 it('맥 Prompt 모양과 도움말에 빈 묶음이나 앱 이름 단추가 없다', async () => {
   vi.resetModules()
   vi.doMock('../../shared/prompt-upstream', async () => ({
-    ...(await vi.importActual<object>('../../shared/prompt-upstream')),
     PROMPT_BLOCK_UPSTREAM_SERVICES: true
   }))
   try {
     const { registerAppMenu: register } = await import('./register-app-menu')
     register(buildMenuOptions())
-    const template = buildFromTemplateMock.mock.calls.at(
-      -1
-    )?.[0] as Electron.MenuItemConstructorOptions[]
-    const appearance = getSubmenu(getSubmenu(template, 'View'), 'Appearance')
+    const template: Electron.MenuItemConstructorOptions[] =
+      buildFromTemplateMock.mock.calls.at(-1)?.[0] ?? []
+    const view = getSubmenu(template, 'View')
+    const reload = vi.fn()
+    const reloadIgnoringCache = vi.fn()
+    getFocusedWindowMock.mockReturnValue({ webContents: { id: 42, reload, reloadIgnoringCache } })
+    const refresh = view.filter(
+      (item) => item.label?.startsWith('Reload') || item.label?.startsWith('Force Reload')
+    )
+    expect(refresh.map((item) => item.label)).toEqual([isMac ? 'Reload\t⌘⇧R' : 'Reload\tCtrl+⇧+R'])
+    const click = refresh[0]?.click
+    if (!click) {
+      throw new Error('새로고침 동작이 빠졌습니다')
+    }
+    click(expect.anything(), undefined, expect.anything())
+    expect(reloadIgnoringCache).toHaveBeenCalledTimes(1)
+    expect(reload).not.toHaveBeenCalled()
+    expect(view.some((item) => item.label === 'Toggle Developer Tools')).toBe(false)
+    const appearance = getSubmenu(view, 'Appearance')
     const help = getSubmenu(template, 'Help')
     expect(appearance.length).toBeGreaterThan(1)
     expect(appearance.some((row) => row.label === 'Show Titlebar App Name')).toBe(false)
+    expect(help.some((item) => item.label === 'Report Crash...')).toBe(false)
     expect(help.length).toBeGreaterThan(0)
     for (const menu of [appearance, help]) {
       expect(menu.at(-1)?.type).not.toBe('separator')

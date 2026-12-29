@@ -139,16 +139,18 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
         </SearchableSetting>
       </section>
 
-      <section className="space-y-3">
-        <SettingsSubsectionHeader
-          title={translate('auto.components.settings.AdvancedPane.network', 'Network')}
-          description={translate(
-            'auto.components.settings.AdvancedPane.networkDescription',
-            'App-level network routing for proxies and corporate environments.'
-          )}
-        />
-        <AdvancedNetworkSettingsSection settings={settings} updateSettings={updateSettings} />
-      </section>
+      {!PROMPT_SIMPLE_SETTINGS && (
+        <section className="space-y-3">
+          <SettingsSubsectionHeader
+            title={translate('auto.components.settings.AdvancedPane.network', 'Network')}
+            description={translate(
+              'auto.components.settings.AdvancedPane.networkDescription',
+              'App-level network routing for proxies and corporate environments.'
+            )}
+          />
+          <AdvancedNetworkSettingsSection settings={settings} updateSettings={updateSettings} />
+        </section>
+      )}
     </div>
   )
 }

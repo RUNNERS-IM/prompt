@@ -64,7 +64,9 @@ export function SessionActionMenuItems({
 }) {
   const Item = menuKind === 'context' ? ContextMenuItem : DropdownMenuItem
   const Separator = menuKind === 'context' ? ContextMenuSeparator : DropdownMenuSeparator
-  const hasLocalPathActions = Boolean(onOpenLog || onRevealLog || onOpenCwd)
+  const hasLocalPathActions = Boolean(
+    onOpenLog || (!PROMPT_BLOCK_UPSTREAM_SERVICES && onRevealLog) || onOpenCwd
+  )
   // Why: Jump/Resume items act on this conversation; the hand-off starts a new one, so it sits apart.
   const hasItemsAboveHandOff = Boolean(
     onJumpToOriginalPane ||
@@ -115,10 +117,19 @@ export function SessionActionMenuItems({
               )}
         </Item>
       ) : null}
-      {!resumeHidden ? (
-        <Item disabled={resumeDisabled} onSelect={onResume}>
+      {!resumeHidden || (PROMPT_BLOCK_UPSTREAM_SERVICES && onResumeInNewCli) ? (
+        <Item
+          disabled={resumeDisabled && !(PROMPT_BLOCK_UPSTREAM_SERVICES && onResumeInNewCli)}
+          onSelect={
+            PROMPT_BLOCK_UPSTREAM_SERVICES && (resumeHidden || resumeDisabled) && onResumeInNewCli
+              ? onResumeInNewCli
+              : onResume
+          }
+        >
           <Play className="size-3.5" />
-          {resumeLabel}
+          {PROMPT_BLOCK_UPSTREAM_SERVICES
+            ? translate('prompt.claudeStart.resume', 'Resume')
+            : resumeLabel}
         </Item>
       ) : null}
       <AiVaultSessionSurfaceSwitchMenuItems
@@ -126,7 +137,7 @@ export function SessionActionMenuItems({
         menuKind={menuKind}
         tooltipSide={menuKind === 'context' ? 'right' : 'left'}
         onResumeInNewChat={onResumeInNewChat}
-        onResumeInNewCli={onResumeInNewCli}
+        onResumeInNewCli={PROMPT_BLOCK_UPSTREAM_SERVICES ? undefined : onResumeInNewCli}
       />
       {onCopyResume ? (
         <Item onSelect={onCopyResume}>
@@ -158,7 +169,7 @@ export function SessionActionMenuItems({
               {translate('auto.components.right.sidebar.AiVaultSessionRow.openLog', 'Open Log')}
             </Item>
           ) : null}
-          {onRevealLog ? (
+          {!PROMPT_BLOCK_UPSTREAM_SERVICES && onRevealLog ? (
             <Item onSelect={onRevealLog}>
               <FolderOpen className="size-3.5" />
               {translate('auto.components.right.sidebar.AiVaultSessionRow.revealLog', 'Reveal Log')}
@@ -182,7 +193,7 @@ export function SessionActionMenuItems({
           'Copy Session ID'
         )}
       </Item>
-      {onCopyPath ? (
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && onCopyPath ? (
         <Item onSelect={onCopyPath}>
           {translate(
             'auto.components.right.sidebar.AiVaultSessionRow.copyLogPath',

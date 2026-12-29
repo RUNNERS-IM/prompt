@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../../../shared/prompt-upstream'
 import React, { useCallback, useMemo } from 'react'
 import { Copy, ExternalLink, Eye, FolderOpen } from 'lucide-react'
 import {
@@ -133,13 +134,15 @@ export function SourceControlEntryContextMenu({
           <Copy className="size-3.5" />
           {translate('auto.components.right.sidebar.FileExplorerRow.b5d436aa30', 'Copy Path')}
         </ContextMenuItem>
-        <ContextMenuItem onSelect={handleCopyRelativePath} disabled={!relativePath}>
-          <Copy className="size-3.5" />
-          {translate(
-            'auto.components.right.sidebar.FileExplorerRow.66a29dde82',
-            'Copy Relative Path'
-          )}
-        </ContextMenuItem>
+        {!PROMPT_BLOCK_UPSTREAM_SERVICES && (
+          <ContextMenuItem onSelect={handleCopyRelativePath} disabled={!relativePath}>
+            <Copy className="size-3.5" />
+            {translate(
+              'auto.components.right.sidebar.FileExplorerRow.66a29dde82',
+              'Copy Relative Path'
+            )}
+          </ContextMenuItem>
+        )}
         <ContextMenuSeparator />
         <ContextMenuSub>
           <ContextMenuSubTrigger disabled={!absolutePath}>

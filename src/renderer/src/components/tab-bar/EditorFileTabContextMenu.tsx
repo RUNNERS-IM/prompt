@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import { Pencil, Pin, PinOff, X } from 'lucide-react'
 import {
   DropdownMenu,
@@ -208,17 +209,19 @@ export function EditorFileTabContextMenu({
                 'Copy Path'
               )}
             </DropdownMenuItem>
-            <DropdownMenuItem
-              inset
-              onSelect={() => {
-                void window.api.ui.writeClipboardText(file.relativePath)
-              }}
-            >
-              {translate(
-                'auto.components.tab.bar.EditorFileTabContextMenu.52ce4f4605',
-                'Copy Relative Path'
-              )}
-            </DropdownMenuItem>
+            {!PROMPT_BLOCK_UPSTREAM_SERVICES && (
+              <DropdownMenuItem
+                inset
+                onSelect={() => {
+                  void window.api.ui.writeClipboardText(file.relativePath)
+                }}
+              >
+                {translate(
+                  'auto.components.tab.bar.EditorFileTabContextMenu.52ce4f4605',
+                  'Copy Relative Path'
+                )}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               inset

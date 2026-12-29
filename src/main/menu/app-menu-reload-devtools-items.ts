@@ -3,6 +3,7 @@ import { translateMain } from '../i18n/main-i18n'
 
 /** View > Reload, Force Reload and Toggle Developer Tools, which act on what has focus. */
 export function createAppMenuReloadAndDevToolsItems(options: {
+  prompt?: boolean
   forceReloadShortcutLabel: string
   onBeforeReload?: (options: { ignoreCache: boolean; webContentsId: number }) => void
   /** False when the focused contents belong to no browser page. */
@@ -24,6 +25,14 @@ export function createAppMenuReloadAndDevToolsItems(options: {
     webContents.reload()
   }
 
+  if (options.prompt) {
+    return [
+      {
+        label: `${translateMain('menu.reload', 'Reload')}\t${options.forceReloadShortcutLabel}`,
+        click: () => reloadFocusedWindow(true)
+      }
+    ]
+  }
   return [
     {
       label: translateMain('menu.reload', 'Reload'),

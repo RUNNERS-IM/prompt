@@ -262,6 +262,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     label: translateMain('menu.view', 'View'),
     submenu: [
       ...createAppMenuReloadAndDevToolsItems({
+        prompt: PROMPT_BLOCK_UPSTREAM_SERVICES,
         forceReloadShortcutLabel: shortcutLabel('app.forceReload'),
         onBeforeReload,
         toggleFocusedPageDevTools: options.toggleFocusedPageDevTools
@@ -297,8 +298,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const helpMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.help', 'Help'),
     submenu: [
-      ...(PROMPT_BLOCK_UPSTREAM_SERVICES ? [sendFeedbackItem] : []),
-      crashReportItem,
+      ...(PROMPT_BLOCK_UPSTREAM_SERVICES ? [sendFeedbackItem] : [crashReportItem]),
       ...(PROMPT_BLOCK_UPSTREAM_SERVICES
         ? []
         : [{ type: 'separator' as const }, featureTourItem, setupGuideItem]),

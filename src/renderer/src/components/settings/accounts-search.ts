@@ -280,7 +280,7 @@ export const getAccountsZcodePlanSearchEntries = createLocalizedCatalog(() => [
 export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] =>
   // Prompt runs Claude only, so the other providers' account rows are not searchable.
   PROMPT_SIMPLE_SETTINGS
-    ? getAccountsClaudeSearchEntries()
+    ? getAccountsClaudeSearchEntries().slice(0, 1)
     : [
         ...getAccountsLocationSearchEntries(),
         ...getAccountsClaudeSearchEntries(),

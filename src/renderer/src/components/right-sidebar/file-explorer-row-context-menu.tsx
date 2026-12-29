@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import React, { useCallback } from 'react'
 import {
   Copy,
@@ -176,28 +177,30 @@ export function FileExplorerRowContextMenu({
           <ContextMenuShortcut>{copyPathShortcutLabel}</ContextMenuShortcut>
         ) : null}
       </ContextMenuItem>
-      <ContextMenuItem onSelect={() => onCopyPaths('relative')}>
-        <Copy />
-        {selectionSize > 1
-          ? translate(
-              'auto.components.right.sidebar.FileExplorerRow.42e10cbf57',
-              'Copy Relative Paths'
-            )
-          : translate(
-              'auto.components.right.sidebar.FileExplorerRow.66a29dde82',
-              'Copy Relative Path'
-            )}
-        {copyRelativePathShortcutLabel !== 'Unassigned' ? (
-          <ContextMenuShortcut>{copyRelativePathShortcutLabel}</ContextMenuShortcut>
-        ) : null}
-      </ContextMenuItem>
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && (
+        <ContextMenuItem onSelect={() => onCopyPaths('relative')}>
+          <Copy />
+          {selectionSize > 1
+            ? translate(
+                'auto.components.right.sidebar.FileExplorerRow.42e10cbf57',
+                'Copy Relative Paths'
+              )
+            : translate(
+                'auto.components.right.sidebar.FileExplorerRow.66a29dde82',
+                'Copy Relative Path'
+              )}
+          {copyRelativePathShortcutLabel !== 'Unassigned' ? (
+            <ContextMenuShortcut>{copyRelativePathShortcutLabel}</ContextMenuShortcut>
+          ) : null}
+        </ContextMenuItem>
+      )}
       {!node.isDirectory && (
         <ContextMenuItem onSelect={() => onDuplicate(node)}>
           <Files />
           {translate('auto.components.right.sidebar.FileExplorerRow.0fec99bfd7', 'Duplicate')}
         </ContextMenuItem>
       )}
-      {canAddAsProject && (
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && canAddAsProject && (
         <ContextMenuItem onSelect={onAddFolderAsProject}>
           <FolderPlus />
           {translate(
@@ -215,7 +218,7 @@ export function FileExplorerRowContextMenu({
           )}
         </ContextMenuItem>
       )}
-      {shouldShowViewFileAction(node) && (
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && shouldShowViewFileAction(node) && (
         <ContextMenuItem onSelect={onViewFile}>
           <File />
           {translate('auto.components.right.sidebar.FileExplorerRow.1d8e182c32', 'View File')}

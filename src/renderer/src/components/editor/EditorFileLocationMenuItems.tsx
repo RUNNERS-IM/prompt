@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import { Copy, ExternalLink } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { LocalOnlyMenuHint } from '@/components/local-only-menu-hint'
@@ -35,10 +36,12 @@ export function EditorFileLocationMenuItems({
         <Copy />
         {translate('auto.components.editor.EditorPanelHeader.7c08a1f990', 'Copy Path')}
       </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => void window.api.ui.writeClipboardText(file.relativePath)}>
-        <Copy />
-        {translate('auto.components.editor.EditorPanelHeader.269ce4842b', 'Copy Relative Path')}
-      </DropdownMenuItem>
+      {!PROMPT_BLOCK_UPSTREAM_SERVICES && (
+        <DropdownMenuItem onSelect={() => void window.api.ui.writeClipboardText(file.relativePath)}>
+          <Copy />
+          {translate('auto.components.editor.EditorPanelHeader.269ce4842b', 'Copy Relative Path')}
+        </DropdownMenuItem>
+      )}
     </>
   )
 }

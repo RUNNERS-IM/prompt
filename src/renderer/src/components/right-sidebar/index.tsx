@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import React, { useMemo, useState } from 'react'
 import { PanelRight } from 'lucide-react'
 import { useAppStore } from '@/store'
@@ -186,7 +187,7 @@ function RightSidebarInner(): React.JSX.Element {
 
       {activityBarPosition === 'side' && (
         <ContextMenu>
-          <ContextMenuTrigger asChild>
+          <ContextMenuTrigger disabled={PROMPT_BLOCK_UPSTREAM_SERVICES} asChild>
             <div className="flex flex-col items-center w-10 min-w-[40px] bg-sidebar border-l border-border side-activity-bar-windows-inset">
               <TooltipProvider delayDuration={400}>{sideActivityBarIcons}</TooltipProvider>
             </div>

@@ -267,7 +267,7 @@ export function AgentLaunchSettingsCatalog({
         <SettingsSubsectionHeader
           title={translate('prompt.settings.claude.launchGroup', 'New sessions')}
         />
-        <PromptSettingsRow part="must">{permissionControl}</PromptSettingsRow>
+
         {claude ? (
           <PromptSettingsRow part="must">
             <AgentCatalogRow {...rowProps(claude, detectedIds?.has('claude') ?? false)} />
@@ -330,19 +330,7 @@ function sharedChoice(choices: readonly AgentPermissionChoice[]): AgentPermissio
 
 export function AgentLaunchSettingsLoading(): React.JSX.Element {
   if (PROMPT_SIMPLE_SETTINGS) {
-    return (
-      <fieldset disabled className="min-w-0 space-y-4">
-        <SettingsSubsectionHeader
-          title={translate('prompt.settings.claude.launchGroup', 'New sessions')}
-        />
-        <AllAgentsPermissionSetting
-          choice={null}
-          withoutAutoChoice={null}
-          onChange={() => {}}
-          onChangeWithoutAuto={() => {}}
-        />
-      </fieldset>
-    )
+    return <fieldset disabled className="min-w-0" />
   }
   return (
     <fieldset disabled className="min-w-0 space-y-8">

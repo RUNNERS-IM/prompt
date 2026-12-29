@@ -164,10 +164,10 @@ export function renderSettingsPage(context: SettingsRenderContext): React.JSX.El
                     {renderArtifactsSettingsSection(context)}
                     {renderShareSkillsSettingsSection(context)}
                     {renderSessionHistorySettingsSection(context)}
-                    {renderGitSettingsSection(context)}
+                    {!PROMPT_BLOCK_UPSTREAM_SERVICES && renderGitSettingsSection(context)}
                     {renderTasksSettingsSection(context)}
                     {renderTerminalSettingsSection(context)}
-                    {renderQuickCommandsSettingsSection(context)}
+                    {!PROMPT_BLOCK_UPSTREAM_SERVICES && renderQuickCommandsSettingsSection(context)}
                     {renderBrowserSettingsSection(context)}
                     {renderMobileEmulatorSettingsSection(context)}
                     {renderFloatingWorkspaceSettingsSection(context)}

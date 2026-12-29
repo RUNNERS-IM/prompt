@@ -1,3 +1,4 @@
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 import React from 'react'
 import type { ActiveRightSidebarTab, ActivityBarPosition } from '@/store/slices/editor'
 import type { CheckStatus } from '../../../../shared/github/pull-request-types'
@@ -39,7 +40,7 @@ export function RightSidebarTopActivityBar({
       <div className="flex h-[36px] min-h-[36px] items-center border-b border-border right-sidebar-header-inset right-sidebar-header-drag overflow-hidden">
         {!hasDesktopWindowChrome && (
           <TooltipProvider delayDuration={400}>
-            <ContextMenuTrigger asChild>
+            <ContextMenuTrigger disabled={PROMPT_BLOCK_UPSTREAM_SERVICES} asChild>
               <div
                 ref={topActivityStripRef}
                 className={RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_CLASS_NAME}
@@ -94,7 +95,7 @@ export function RightSidebarTopActivityBar({
       </div>
       {hasDesktopWindowChrome && (
         <TooltipProvider delayDuration={400}>
-          <ContextMenuTrigger asChild>
+          <ContextMenuTrigger disabled={PROMPT_BLOCK_UPSTREAM_SERVICES} asChild>
             <div
               ref={topActivityStripRef}
               className={RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_CLASS_NAME}
