@@ -4,6 +4,9 @@ import { WILL_QUIT_TEARDOWN_DEADLINE_MS } from '../quit-teardown-deadline'
 
 const settled = () => vi.fn(async () => {})
 const idle = () => vi.fn()
+const shutdownTelemetry = settled()
+const disconnectDaemon = settled()
+const shutdownDaemon = settled()
 const stopAgentHookServer = idle()
 const stopStructuredAgentSessionRuntime = settled()
 const beginSshShutdown = settled()
@@ -17,7 +20,7 @@ const dependencies: Record<string, Record<string, unknown>> = {
   '../ipc/worktree-base-directory-watcher': { disposeWorktreeBaseDirectoryWatchers: settled() },
   '../ipc/folder-repo-git-upgrade': { stopFolderRepoGitUpgradeWatch: idle() },
   '../ipc/pty/kill-all': { killAllPty },
-  '../daemon/daemon-provider-state': { disconnectDaemon: settled(), shutdownDaemon: settled() },
+  '../daemon/daemon-provider-state': { disconnectDaemon, shutdownDaemon },
   '../ipc/ssh/ssh-shutdown-drain': { beginSshShutdown },
   './main-process-connector-startup': { desktopConnectorCloud: () => null },
   '../agent-hooks/server': { agentHookServer: { stop: stopAgentHookServer } },
@@ -45,7 +48,7 @@ const dependencies: Record<string, Record<string, unknown>> = {
   '../worktree-background-removal': { stopBackgroundWorktreeRemovals: idle() },
   '../dock/unread-badge': { setUnreadDockBadgeCount: idle() },
   '../tray/system-tray': { destroySystemTray: idle() },
-  '../telemetry/client': { shutdownTelemetry: settled() },
+  '../telemetry/client': { shutdownTelemetry },
   '../observability': { shutdownObservability: settled() },
   '../updater': { isQuittingForUpdate: vi.fn(() => false) },
   '../updater-lifecycle-diagnostics': { recordUpdaterLifecycle: idle() },
@@ -76,7 +79,7 @@ async function startQuit(
   flushesByNextMicrotask = -1
   vi.resetModules()
   vi.useFakeTimers()
-  const app = Object.assign(new EventEmitter(), { quit: vi.fn() })
+  const app = Object.assign(new EventEmitter(), { quit: vi.fn(), exit: vi.fn() })
   const admission = { release: vi.fn() }
   const store = {
     flushFinalOrThrowAsync: vi.fn(flushFinalOrThrowAsync),
@@ -220,3 +223,13 @@ it.each([
     expect(app.quit).toHaveBeenCalledOnce()
   }
 )
+
+it('disconnects without killing daemon sessions when telemetry never settles', async () => {
+  shutdownTelemetry.mockImplementationOnce(() => new Promise<void>(() => {}))
+  const { app } = await startQuit(async () => {})
+  await vi.advanceTimersByTimeAsync(25000)
+  expect(disconnectDaemon).toHaveBeenCalled()
+  expect(shutdownDaemon).not.toHaveBeenCalled()
+  expect(app.exit).toHaveBeenCalledWith(0)
+  expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Prompt'), 'telemetry')
+})
