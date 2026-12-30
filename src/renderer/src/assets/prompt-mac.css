@@ -298,8 +298,15 @@ html.prompt-mac-vibrancy [data-prompt-landing-row] .prompt-main-frame {
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] {
-  background: transparent;
-  border-bottom: 1px solid var(--prompt-hairline);
+  background: var(--prompt-window);
+  border-bottom: 0;
+}
+
+/* 편집기와 브라우저 머리는 창 바탕색을 쓴다. */
+html.prompt-mac-vibrancy.dark
+  [data-tab-group-strip-id]:is([data-tab-content='browser'], [data-tab-content='editor']) {
+  --active-tab-surface: var(--prompt-window);
+  background: color-mix(in srgb, var(--prompt-window) 72%, black);
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip {
@@ -311,19 +318,19 @@ html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip {
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip [data-active] {
   border-color: transparent;
   background: transparent;
-  /* 위아래를 5px 띄워 둥근 바탕이 줄 높이 안에 들어앉게 한다. */
-  height: auto;
-  margin-block: 5px;
+  height: calc(100% - 5px);
+  margin-block: 5px 0;
+  /* 아래까지 바탕을 채우되 글자와 닫기 단추의 중심은 유지한다. */
+  padding-bottom: 5px;
+  border-radius: 8px 8px 0 0;
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip [data-active='false']:hover {
   background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
-  border-radius: 6px;
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] .terminal-tab-strip [data-active='true'] {
-  background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
-  border-radius: 6px;
+  background-color: var(--active-tab-surface, var(--prompt-card));
 }
 
 html.prompt-mac-vibrancy [data-tab-group-strip-id] [data-active='true'] > .h-\[2px\].bg-foreground {
