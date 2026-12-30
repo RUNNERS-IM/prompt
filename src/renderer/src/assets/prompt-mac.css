@@ -190,11 +190,11 @@ html.prompt-mac-vibrancy [data-prompt-settings-sidebar] [data-empty-projects='tr
   display: none;
 }
 
-html.prompt-mac-vibrancy :has(> [data-google-cookie-clear]) {
+html.prompt-mac-vibrancy [data-google-clear-row] {
   flex-wrap: wrap;
 }
 
-html.prompt-mac-vibrancy :has(> [data-google-cookie-clear]) > div {
+html.prompt-mac-vibrancy [data-google-clear-copy] {
   flex: 1 1 220px;
 }
 
@@ -214,11 +214,17 @@ html.prompt-mac-vibrancy [data-switch-session-list] [data-pinned] {
   padding-block: 4px;
 }
 
-html.prompt-mac-vibrancy [data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-button]) [data-content] {
+html.prompt-mac-vibrancy
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']:has([data-button])
+  [data-content] {
   flex-basis: calc(100% - 30px) !important;
 }
 
-html.prompt-mac-vibrancy [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]:first-of-type {
+html.prompt-mac-vibrancy
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']
+  [data-button]:first-of-type {
   margin-inline: auto 0 !important;
 }
 

@@ -163,8 +163,8 @@ export function BrowserSessionCookiesSection({
           />
         ))}
       </div>
-      <div className="flex items-center justify-between gap-3 pt-3">
-        <div className="min-w-0 space-y-0.5">
+      <div data-google-clear-row="" className="flex items-center justify-between gap-3 pt-3">
+        <div data-google-clear-copy="" className="min-w-0 space-y-0.5">
           <Label>{translate('browser.googleCookieClear.heading', 'Google cookies')}</Label>
           <p className="text-xs text-muted-foreground">
             {translate(
