@@ -76,13 +76,18 @@ function readUndimmedTextAndFirstVisibleStyle<Cell extends TerminalCursorCell>(
   return { text: trimRight ? text.trimEnd() : text, firstVisibleStyle }
 }
 
-// Claude Code가 첫 글자를 반전 커서로 그려도 나머지는 모두 흐려야 한다.
+// Why String.raw: the orcad bundle must stay ASCII, and the formatter unescapes regex literals.
+const SUGGESTION_PROMPT = new RegExp(String.raw`^\u276F[ \u00A0]\S`, 'u')
+const PROMPT_ROW = new RegExp(String.raw`^\u276F[ \u00A0]`, 'u')
+const FRAME_ROW = new RegExp(String.raw`^\u2500{8,}\s*$`, 'u')
+const TITLED_FRAME_ROW = new RegExp(String.raw`^\u2500{8,}(?:.*\u2500)?\s*$`, 'u')
+
 function isSuggestion(
   line: TerminalCursorLine<TerminalCursorCell>,
   raw: string,
   cell?: TerminalCursorCell
 ): boolean {
-  if (!/^❯[ \u00a0]\S/u.test(raw)) {
+  if (!SUGGESTION_PROMPT.test(raw)) {
     return false
   }
   let dimmed = false
@@ -154,15 +159,15 @@ export function readTerminalCursorLineContext<Cell extends TerminalCursorCell>(
     rowsBelowCustomForeground.push(scan?.firstVisibleStyle ?? false)
   }
   const screen = [...rows, ...rowsBelow]
-  const prompt = screen.findLastIndex((row) => /^❯[ \u00a0]/u.test(row))
-  const frame = /^─{8,}\s*$/
+  const prompt = screen.findLastIndex((row) => PROMPT_ROW.test(row))
+  const frame = FRAME_ROW
   const promptRow = start + prompt
   const promptLine = buffer.getLine(promptRow)
   const suggestionRow =
     prompt > 0 &&
     promptRow === cursorRow &&
     buffer.cursorX === 2 &&
-    /^─{8,}(?:.*─)?\s*$/u.test(screen[prompt - 1] ?? '') &&
+    TITLED_FRAME_ROW.test(screen[prompt - 1] ?? '') &&
     frame.test(screen[prompt + 1] ?? '') &&
     promptLine &&
     isSuggestion(promptLine, screen[prompt] ?? '', reusableCell)
