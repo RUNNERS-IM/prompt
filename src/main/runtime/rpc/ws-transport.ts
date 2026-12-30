@@ -1,6 +1,7 @@
 // WebSocket transport letting mobile clients reach the Orca runtime over LAN (ws://); auth is per-device tokens, and E2EE runs above this layer.
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http'
 import { WebSocketServer, type WebSocket } from 'ws'
+import { traceListener, watchListener } from './listener-recovery'
 import type { RpcTransport } from './transport'
 import { answerWithoutWebClient, createStaticWebClientHandler } from './static-web-client-handler'
 import {
@@ -58,6 +59,7 @@ export class WebSocketTransport implements RpcTransport {
   private readonly requirePinnedPort: boolean
   private readonly fallbackLadder: readonly number[]
   private persistedFallbackBindFailed = false
+  private unwatch?: () => void
   private httpServer: HttpServer | null = null
   private wss: WebSocketServer | null = null
   private messageHandler: WebSocketMessageHandler | null = null
@@ -209,11 +211,28 @@ export class WebSocketTransport implements RpcTransport {
     // Post-upgrade WS cap cannot bound raw TCP descriptors.
     httpServer.maxConnections = WEBSOCKET_TRANSPORT_MAX_TCP_CONNECTIONS
 
+    this.httpServer = httpServer
+    this.attachWebSocketServer(httpServer)
+    const address = httpServer.address()
+    if (address && typeof address === 'object') {
+      this.unwatch = watchListener(
+        httpServer,
+        { host: address.address, port: address.port },
+        () => {}
+      )
+    }
+  }
+
+  private attachWebSocketServer(httpServer: HttpServer): void {
     const wss = new WebSocketServer({
       server: httpServer,
       maxPayload: WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES
     })
 
+    // ws forwards HTTP listener errors; EventEmitter throws without this handler.
+    wss.on('error', (error: NodeJS.ErrnoException) => {
+      traceListener('error', 'websocket', error.code ?? 'websocket')
+    })
     wss.on('connection', (ws) => {
       if (wss.clients.size > WEBSOCKET_TRANSPORT_MAX_CONNECTIONS) {
         rejectNodeWebSocketOverCapacity(ws)
@@ -222,11 +241,20 @@ export class WebSocketTransport implements RpcTransport {
       this.handleConnection(ws)
     })
 
-    this.httpServer = httpServer
     this.wss = wss
+    wss.once('close', () => {
+      // An HTTP listener may still accept TCP while its upgrade handler is gone.
+      if (this.httpServer === httpServer && this.wss === wss) {
+        traceListener('lost', 'websocket', 'upgrade-close')
+        this.attachWebSocketServer(httpServer)
+        traceListener('restored', 'websocket', 'upgrade')
+      }
+    })
   }
 
   async stop(): Promise<void> {
+    this.unwatch?.()
+    this.unwatch = undefined
     const wss = this.wss
     const httpServer = this.httpServer
     this.wss = null

@@ -8,6 +8,7 @@ import type {
 import { isKeepaliveFrame, RuntimeRpcEnvelopeSchema } from './envelope-schema'
 import { RuntimeClientError, type RuntimeRpcResponse } from './types'
 import { MAX_TIMER_DELAY_MS, isSafeTimerDelayMs } from '../../shared/timer-delay'
+import { isProcessRunning } from './runtime-pid-liveness'
 import { runtimeAccessDeniedError } from './runtime-access-denied'
 
 export async function sendRequest<TResult>(
@@ -80,10 +81,17 @@ export async function sendRequest<TResult>(
         // Access denial does not establish that the app is dead.
         error:
           runtimeAccessDeniedError(error, metadata.pid) ??
-          new RuntimeClientError(
-            'runtime_unavailable',
-            'Could not connect to the running Orca app. Restart Orca and try again.'
-          )
+          (['ECONNREFUSED', 'ENOENT'].includes((error as NodeJS.ErrnoException).code ?? '') &&
+          isProcessRunning(metadata.pid)
+            ? new RuntimeClientError(
+                'runtime_unavailable',
+                'Prompt 본체는 실행 중이지만 연결 통로가 닫혔습니다.',
+                { nextSteps: ['Prompt 앱을 다시 켜세요.'] }
+              )
+            : new RuntimeClientError(
+                'runtime_unavailable',
+                'Could not connect to the running Orca app. Restart Orca and try again.'
+              ))
       })
     })
     // A clean close without a terminal frame must reject rather than wait for the timeout.

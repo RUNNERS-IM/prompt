@@ -1,6 +1,9 @@
 import { killWslChannelsInCloseGrace } from '../wsl/wsl-command-channel'
 import { markHostShuttingDown } from '../host-shutdown-state'
 import { app, type Event } from 'electron'
+import { quitProcess } from './process-quit-request'
+import { traceListener } from '../runtime/rpc/listener-recovery'
+import { armQuitDeadline } from './desktop-quit-deadline'
 import { closeAllWatchers } from '../ipc/filesystem/watchers/filesystem-watcher-shutdown'
 import { disposeWorktreeBaseDirectoryWatchers } from '../ipc/worktree-base-directory-watcher'
 import { stopFolderRepoGitUpgradeWatch } from '../ipc/folder-repo-git-upgrade'
@@ -110,6 +113,7 @@ function installWillQuitHandler(): void {
     if (!quitTeardownStartGate.tryStart(event)) {
       return
     }
+    const markStage = armQuitDeadline(() => app.exit(0))
     // Include pane grids still inside their write burst in final save.
     const paneGridFlush = state.runtime?.flushPaneGrids() ?? null
     // A renderer can veto before-quit; push must survive until quit is committed.
@@ -287,15 +291,23 @@ function installWillQuitHandler(): void {
     ])
       .then((pendingTeardowns) => {
         if (pendingTeardowns.length > 0) {
+          traceListener('quit-pending', 'desktop', pendingTeardowns.join(','))
           console.warn('[shutdown] Quit teardown deadline reached', { pendingTeardowns })
         }
       })
-      .then(() => shutdownTelemetry())
-      .then(() => shutdownObservability())
+      .then(() => {
+        markStage('telemetry')
+        return shutdownTelemetry()
+      })
+      .then(() => {
+        markStage('observability')
+        return shutdownObservability()
+      })
       .catch(() => {
         /* swallow — telemetry must never prevent app.quit() */
       })
       .then(() => {
+        markStage('quit')
         daemonDisconnectDone = true
         app.quit()
       })
@@ -321,6 +333,11 @@ function installWindowAllClosedHandler(): void {
 export function installMainProcessQuitHandlers(): void {
   // app.exit skips Electron quit events; stop the log child on forced exits too.
   process.once('exit', stopTccPromptNotice)
+  // The desktop build has no dev parent. Follow the normal disconnect path on SIGTERM.
+  if (app.isPackaged && !state.isServeMode) {
+    process.on('SIGTERM', quitProcess)
+    app.once('quit', () => process.off('SIGTERM', quitProcess))
+  }
   installBeforeQuitHandler()
   installWillQuitHandler()
   installWindowAllClosedHandler()
