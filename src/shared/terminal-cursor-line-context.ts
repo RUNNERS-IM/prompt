@@ -80,7 +80,7 @@ function readUndimmedTextAndFirstVisibleStyle<Cell extends TerminalCursorCell>(
 const SUGGESTION_PROMPT = new RegExp(String.raw`^\u276F[ \u00A0]\S`, 'u')
 const PROMPT_ROW = new RegExp(String.raw`^\u276F[ \u00A0]`, 'u')
 const FRAME_ROW = new RegExp(String.raw`^\u2500{8,}\s*$`, 'u')
-const TITLED_FRAME_ROW = new RegExp(String.raw`^\u2500{8,}(?:.*\u2500)?\s*$`, 'u')
+const TITLED_FRAME_ROW = new RegExp(String.raw`^\u2500(?:\u2500{7,}(?:.*\u2500)?|\s.*\u2500)\s*$`, 'u')
 
 function isSuggestion(
   line: TerminalCursorLine<TerminalCursorCell>,

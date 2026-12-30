@@ -39,3 +39,19 @@ it.each([
     emulator.dispose()
   }
 })
+
+it.each([
+  ['앞 제목 가로줄 회색 추천', gray + suggestion, null],
+  ['앞 제목 가로줄 직접 입력', suggestion, 'draft']
+])('%s', async (_, content, expected) => {
+  const emulator = new HeadlessEmulator({ cols: 108, rows: 8 })
+  try {
+    await emulator.write(
+      `─ 관리: LIVE — 배포 성공 ─\r\n${prefix}${content}\x1b[0m\r\n${frame}\x1b[2;3H\x1b[?25h`
+    )
+    const view = projectTerminalTailLines(emulator, 14)
+    expect(compactSkipReason({ tail: view.lines, draft: view.draft }, null, 0, 0)).toBe(expected)
+  } finally {
+    emulator.dispose()
+  }
+})
