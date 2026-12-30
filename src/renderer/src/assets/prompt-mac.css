@@ -326,9 +326,16 @@ html.prompt-mac-vibrancy
   padding-block: 7px;
 }
 
+/* Menu groups are split by space only, no line (users dislike separators). */
 html.prompt-mac-vibrancy
   :is([data-slot='dropdown-menu-separator'], [data-slot='context-menu-separator']) {
   margin-block: 8px;
+  background: transparent;
+}
+
+/* Shared four-app menus (account popover and runners-menu rows) drop their line the same way. */
+html.prompt-mac-vibrancy :is(.rm-separator, .ra-menu-sep) {
+  background: transparent;
 }
 
 html.prompt-mac-vibrancy :is([data-slot='dropdown-menu-label'], [data-slot='context-menu-label']) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { browserProfileDisplayLabel } from '@/lib/browser-profile-display-label'
 import type { BrowserSessionProfile } from '../../../../shared/browser-workspace-types'
 import {
   BROWSER_SITE_PERMISSIONS,
@@ -135,7 +136,7 @@ export function BrowserSitePermissionsSetting(): React.JSX.Element {
             <SelectContent align="end">
               {profiles.map((profile) => (
                 <SelectItem key={profile.id} value={profile.id}>
-                  {profile.label}
+                  {browserProfileDisplayLabel(profile)}
                 </SelectItem>
               ))}
             </SelectContent>

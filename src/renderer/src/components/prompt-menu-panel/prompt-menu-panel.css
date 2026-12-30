@@ -33,3 +33,8 @@
   border-radius: 50%;
   background: var(--rm-ok);
 }
+
+/* 묶음 사이는 선 없이 여백만 둔다(사용자가 구분선을 싫어함). 공용 부품은 그대로 두고 Prompt 에서만 덮는다. */
+.prompt-menu-panel .rm-separator {
+  background: transparent;
+}
