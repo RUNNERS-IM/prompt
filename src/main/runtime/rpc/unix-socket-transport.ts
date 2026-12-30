@@ -2,6 +2,7 @@
 // Own per-connection cancellation and opt-in long-poll keepalives (design §3.1).
 import { createServer, type Server, type Socket } from 'node:net'
 import { chmodSync, existsSync, rmSync } from 'node:fs'
+import { watchListener } from './listener-recovery'
 import type { RpcMessageContext, RpcTransport } from './transport'
 
 const MAX_RUNTIME_RPC_MESSAGE_BYTES = 1024 * 1024
@@ -26,6 +27,7 @@ export class UnixSocketTransport implements RpcTransport {
   private readonly endpoint: string
   private readonly kind: 'unix' | 'named-pipe'
   private readonly keepaliveIntervalMs: number
+  private unwatch?: () => void
   private server: Server | null = null
   private messageHandler: MessageHandler | null = null
   private readonly activeSockets = new Set<Socket>()
@@ -67,9 +69,20 @@ export class UnixSocketTransport implements RpcTransport {
     }
 
     this.server = server
+    this.unwatch = watchListener(
+      server,
+      { path: this.endpoint, pipe: this.kind === 'named-pipe' },
+      () => {
+        if (this.kind === 'unix') {
+          chmodSync(this.endpoint, 0o600)
+        }
+      }
+    )
   }
 
   async stop(): Promise<void> {
+    this.unwatch?.()
+    this.unwatch = undefined
     const server = this.server
     this.server = null
     if (!server) {
@@ -77,7 +90,7 @@ export class UnixSocketTransport implements RpcTransport {
     }
     const closePromise = new Promise<void>((resolve, reject) => {
       server.close((error) => {
-        if (error) {
+        if (error && (error as NodeJS.ErrnoException).code !== 'ERR_SERVER_NOT_RUNNING') {
           reject(error)
           return
         }
@@ -89,9 +102,6 @@ export class UnixSocketTransport implements RpcTransport {
       socket.destroy()
     }
     await closePromise
-    if (this.kind === 'unix' && existsSync(this.endpoint)) {
-      rmSync(this.endpoint, { force: true })
-    }
   }
 
   private handleConnection(socket: Socket): void {

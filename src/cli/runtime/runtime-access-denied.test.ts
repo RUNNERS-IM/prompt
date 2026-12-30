@@ -109,6 +109,18 @@ describe('runtime access denied', () => {
     }
   )
 
+  it.each(['ECONNREFUSED', 'ENOENT'])(
+    'reports a live process with no listener for %s',
+    async (code) => {
+      mockKill()
+      const message = formatCliError(await deniedRequest(code))
+      expect(message).toContain('본체는 실행 중')
+      expect(message).not.toContain('not running')
+      mockKill('ESRCH')
+      expect(formatCliError(await deniedRequest(code))).toContain('not running')
+    }
+  )
+
   // Sandbox denial can mask ECONNREFUSED on a dead runtime’s leftover socket.
   it('gives not-running advice when the denied endpoint belongs to a dead pid', async () => {
     mockKill('ESRCH')
