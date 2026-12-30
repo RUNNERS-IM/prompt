@@ -5,7 +5,7 @@ body {
   background: var(--rw-window-bg);
   color: rgb(0 0 0 / 0.85);
   font-family: var(--rw-font-family);
-  font-size: 13px;
+  font-size: 12px;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -16,20 +16,17 @@ html.dark body {
   color: rgb(255 255 255 / 0.9);
 }
 
-/* Open Source Notices window, same values as Split's notices sheet: 480x420, 20 around the
-   content, 13 semibold title, 10 above the text, 11px secondary text with 12 semibold headings,
-   14 above the button row, default Close button bottom right. */
 .prompt-notices {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   height: 100vh;
-  padding: 20px;
+  padding: 24px;
 }
 
 .prompt-notices-title {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 16px;
 }
@@ -39,8 +36,8 @@ html.dark body {
   min-height: 0;
   padding: 4px 0;
   overflow: auto;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 12px;
+  line-height: 17px;
   overflow-wrap: anywhere;
   color: rgb(0 0 0 / 0.5);
   -webkit-user-select: text;
@@ -77,7 +74,7 @@ html.dark body {
   background: none;
   color: var(--rw-primary);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   cursor: default;
 }
 
@@ -87,15 +84,15 @@ html.dark body {
 
 /* macOS default (accent) push button. */
 .prompt-notices-close {
-  min-width: 64px;
+  min-width: 56px;
   height: 22px;
-  padding: 0 14px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
   background: var(--rw-primary);
   color: var(--rw-on-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 22px;
   cursor: default;
 }

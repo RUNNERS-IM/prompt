@@ -173,7 +173,53 @@ html.prompt-mac-vibrancy .titlebar {
 
 html.prompt-mac-vibrancy:root:not(.dark) .prompt-main-column > .titlebar {
   background: #fff;
-  border-bottom-color: var(--prompt-border-subtle);
+  border-bottom-color: transparent;
+}
+
+html.prompt-mac-vibrancy .titlebar-left {
+  box-shadow: none;
+  border-right-color: transparent;
+}
+
+html.prompt-mac-vibrancy [data-prompt-computer-picker],
+html.prompt-mac-vibrancy [data-switch-session-list] [data-pinned] {
+  border-block-width: 0;
+}
+
+html.prompt-mac-vibrancy [data-prompt-settings-sidebar] [data-empty-projects='true'] {
+  display: none;
+}
+
+html.prompt-mac-vibrancy :has(> [data-google-cookie-clear]) {
+  flex-wrap: wrap;
+}
+
+html.prompt-mac-vibrancy :has(> [data-google-cookie-clear]) > div {
+  flex: 1 1 220px;
+}
+
+html.prompt-mac-vibrancy [data-google-cookie-clear] {
+  margin-inline-start: auto;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+}
+
+html.prompt-mac-vibrancy [data-switch-session-list] {
+  scrollbar-gutter: stable;
+  padding-inline-end: 16px;
+}
+
+html.prompt-mac-vibrancy [data-switch-session-list] [data-pinned] {
+  padding-block: 4px;
+}
+
+html.prompt-mac-vibrancy [data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-button]) [data-content] {
+  flex-basis: calc(100% - 30px) !important;
+}
+
+html.prompt-mac-vibrancy [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]:first-of-type {
+  margin-inline: auto 0 !important;
 }
 
 /* ===== Prompt UI pass: status bar text (P7), settings sidebar (P8), one selection style (P9).

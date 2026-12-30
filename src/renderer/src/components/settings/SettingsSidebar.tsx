@@ -264,7 +264,7 @@ export function SettingsSidebar({
             </div>
           ))}
 
-          <div className="space-y-1">
+          <div data-empty-projects={!hasRepos} className="space-y-1">
             <p className="px-2.5 text-2xs font-semibold text-muted-foreground">
               {translate('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')}
             </p>

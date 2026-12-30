@@ -184,6 +184,7 @@ export function BrowserSessionCookiesSection({
         <Button
           variant="destructive"
           size="xs"
+          data-google-cookie-clear=""
           className="shrink-0"
           disabled={!googleCookieClear.available || googleCookieClear.busy}
           onClick={() => void googleCookieClear.onClick()}

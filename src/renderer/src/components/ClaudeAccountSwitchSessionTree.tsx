@@ -58,6 +58,7 @@ export function ClaudeAccountSwitchSessionTree({
         'accounts.claude.switchSessions.listLabel',
         'Claude sessions to restart'
       )}
+      data-switch-session-list=""
       className="relative max-h-64 min-h-0 scroll-py-8 overflow-y-auto scrollbar-sleek rounded-md bg-worktree-sidebar p-1.5 pb-2"
       onKeyDown={moveInTree}
     >
