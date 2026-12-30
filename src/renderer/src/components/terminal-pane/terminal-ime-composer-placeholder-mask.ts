@@ -56,6 +56,11 @@ export function installTerminalImeComposerPlaceholderMask(terminal: Terminal): I
   element.addEventListener(XTERM_COMPOSITION_SESSION_START_EVENT, handleSessionStart)
   element.addEventListener(XTERM_COMPOSITION_SESSION_END_EVENT, handleSessionEnd)
   element.addEventListener('blur', handleBlur, true)
+  const outputDisposable = terminal.onWriteParsed?.(() => {
+    if (terminal.textarea && terminal.textarea.ownerDocument.activeElement === terminal.textarea) {
+      terminal.textarea.dispatchEvent(new Event('prompt-terminal-output', { bubbles: true }))
+    }
+  })
   const renderDisposable = terminal.onRender(() => {
     if (activeSessionId !== null) {
       syncPlaceholderOwnership()
@@ -69,6 +74,7 @@ export function installTerminalImeComposerPlaceholderMask(terminal: Terminal): I
       element.removeEventListener(XTERM_COMPOSITION_SESSION_START_EVENT, handleSessionStart)
       element.removeEventListener(XTERM_COMPOSITION_SESSION_END_EVENT, handleSessionEnd)
       element.removeEventListener('blur', handleBlur, true)
+      outputDisposable?.dispose()
       renderDisposable.dispose()
     }
   }

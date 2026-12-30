@@ -1,4 +1,5 @@
 import './error-report-start'
+import { registerTerminalImeLog } from './terminal-ime-log'
 import { app, clipboard, dialog, type BrowserWindow } from 'electron'
 import { isRoutedOrcaDeepLink } from './startup/orca-deep-link-url'
 import { createMacAppActivationHandler } from './window/macos-app-activation'
@@ -168,6 +169,7 @@ if (preflightReady) {
   state.pluginInstallLinks.capture(process.argv)
   // The first renderer pulls on mount; nothing listens this early.
   state.osOpenedDocuments.capture(process.argv)
+  registerTerminalImeLog()
   registerMainProcessIpcHandlers()
   installMainProcessQuitHandlers()
   preparePromptTestShots()

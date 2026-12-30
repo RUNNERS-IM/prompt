@@ -1,3 +1,4 @@
+import { deferImeFocus, markImeCall } from './terminal-ime-focus-guard'
 export type TerminalImeInputContextRefocusScheduler = (callback: () => void) => void
 
 export type TerminalImeInputContextRefreshOptions = {
@@ -44,6 +45,18 @@ export function refreshTerminalImeInputContext(
   }
 
   const ownerDocument = helper.ownerDocument
+  markImeCall(helper, 'refresh')
+  if (
+    deferImeFocus(ownerDocument, () => {
+      if (helper.isConnected && ownerDocument.activeElement === helper) {
+        refreshTerminalImeInputContext(helper, options)
+      } else {
+        options.onRefocusSkipped?.(ownerDocument.activeElement)
+      }
+    })
+  ) {
+    return true
+  }
   // Blur/refocus rebuilds stale macOS NSTextInputContext after xterm focus handoffs so CJK input resumes.
   refreshingHelpers.add(helper)
   try {

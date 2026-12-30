@@ -1,3 +1,4 @@
+import { deferImeFocus, markImeCall } from '@/components/terminal-pane/terminal-ime-focus-guard'
 import { refreshTerminalImeInputContext } from '@/components/terminal-pane/terminal-ime-input-context-refresh'
 import { UNCOVERED_TERMINAL_LEAF_SELECTOR } from '@/components/terminal-pane/native-chat-covered-pane'
 import { requestNativeChatComposerFocus } from '@/components/native-chat/use-native-chat-composer-reveal-focus'
@@ -25,6 +26,7 @@ function focusTerminalHelper(helper: HTMLElement, options: FocusTerminalTabSurfa
       return
     }
   }
+  markImeCall(helper, 'tab-focus')
   helper.focus()
   if (options.refreshImeContext) {
     // Blur/refocus refreshes stale macOS text-input context retained by long-hidden xterms.
@@ -67,6 +69,9 @@ export function focusTerminalTabSurface(
         options.shouldFocus?.() === false ||
         document.querySelector('[data-tab-rename-input="true"]')
       ) {
+        return
+      }
+      if (deferImeFocus(document, () => focusTerminalTabSurface(tabId, leafId, options))) {
         return
       }
       const escapedTabId = cssAttributeString(tabId)

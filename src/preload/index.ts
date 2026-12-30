@@ -1,3 +1,4 @@
+import { watchTerminalIme } from './terminal-ime-log'
 import { contextBridge, ipcRenderer } from 'electron'
 import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/hidden-window-frame-pump'
 import { installHiddenWindowFramePump } from './hidden-window-frame-pump'
@@ -234,3 +235,4 @@ installHiddenWindowFramePump(
     }
   }
 )
+watchTerminalIme()

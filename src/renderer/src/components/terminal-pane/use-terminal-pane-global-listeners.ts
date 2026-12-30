@@ -1,3 +1,4 @@
+import { markImeCall } from './terminal-ime-focus-guard'
 import { useEffect } from 'react'
 import { useTerminalKeyboardShortcuts } from './terminal-keyboard-hook'
 import { useTerminalPaneGlobalEffects } from './use-terminal-pane-global-effects'
@@ -179,6 +180,7 @@ export function useTerminalPaneGlobalListeners(controller: TerminalPaneCloseCont
       if (isXtermHelperTextarea(event.relatedTarget) && event.relatedTarget !== event.target) {
         refreshingImeInputContext = true
         try {
+          markImeCall(event.target, 'handoff')
           refreshTerminalImeInputContext(event.target, {})
         } finally {
           refreshingImeInputContext = false

@@ -1,3 +1,4 @@
+import { markImeCall } from './terminal-ime-focus-guard'
 import {
   isDocumentBodyOrNull,
   refreshTerminalImeInputContext,
@@ -46,6 +47,7 @@ export function releaseTerminalFocusForOutsidePointerDown(args: {
   }
 
   args.syncFocused(false)
+  markImeCall(activeHelper, 'outside-blur')
   activeHelper.blur()
   return true
 }
@@ -98,6 +100,7 @@ export function resyncTerminalFocusForWindowFocus(args: {
 
   const reclaimedHelper = helper
 
+  markImeCall(reclaimedHelper, 'window-focus')
   // Reclaim next frame only without a newer owner; macOS also blurs first to rebuild stale NSTextInputContext.
   if (needsProgrammaticFocus) {
     const schedule = args.scheduleRefocus ?? scheduleNextFrame
