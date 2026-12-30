@@ -1,4 +1,5 @@
 import { Check, Ellipsis, FileCode2, History, Import, Monitor, Plus, Settings } from 'lucide-react'
+import { browserProfileDisplayLabel } from '@/lib/browser-profile-display-label'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -140,7 +141,7 @@ export function BrowserToolbarMenuDropdown({
               <Check
                 className={`mr-2 size-3.5 shrink-0 ${isSelectedProfile ? 'opacity-100' : 'opacity-0'}`}
               />
-              <span className="truncate">{profile.label}</span>
+              <span className="truncate">{browserProfileDisplayLabel(profile)}</span>
               {profile.source?.browserFamily && (
                 <span className="ml-auto pl-2 text-[11px] text-muted-foreground">
                   {BROWSER_FAMILY_LABELS[profile.source.browserFamily] ??
