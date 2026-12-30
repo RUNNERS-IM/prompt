@@ -281,6 +281,7 @@ export default function TabGroupPanel({
         <div
           className="@container/tab-strip h-[32px] shrink-0 border-b border-border bg-card"
           data-tab-group-strip-id={groupId}
+          data-tab-content={activeTab?.contentType}
           data-terminal-focus-release-surface="true"
           data-worktree-id={worktreeId}
         >
