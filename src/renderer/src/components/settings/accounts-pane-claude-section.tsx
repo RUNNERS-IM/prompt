@@ -365,7 +365,7 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                         ) : null}
                         <ClaudeAccountPausedBadge accountId={account.id} />
                       </div>
-                      <span className="truncate text-[11px] text-muted-foreground">
+                      <span className="text-[11px] break-words text-muted-foreground">
                         {account.needsSignIn ? (
                           translate(
                             'accounts.claude.signInRequired',

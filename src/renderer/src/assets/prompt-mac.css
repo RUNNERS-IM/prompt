@@ -592,7 +592,8 @@ html.prompt-mac-vibrancy
   border-end-start-radius: var(--radius);
   border-end-end-radius: var(--radius);
 }
-html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] + * {
+/* Why :not: the `~ :not([data-prompt-group-title])` rule above sets border-block 0 and outranked `+ *`, so the first box lost its top edge. */
+html.prompt-mac-vibrancy [data-prompt-cards] [data-prompt-group-title] + :not([data-prompt-group-title]) {
   border-top-width: 0.5px;
   border-top-style: solid;
   border-radius: var(--radius) var(--radius) 0 0;

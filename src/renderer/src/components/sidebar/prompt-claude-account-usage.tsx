@@ -66,7 +66,7 @@ function UsageLines({
 }): React.JSX.Element {
   // 이름 칸은 가장 긴 이름에 맞춰 두 줄의 막대가 같은 자리에서 시작한다.
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,max-content)_3.5rem_2.25rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 text-[11px] leading-4 text-muted-foreground">
+    <div className="grid min-w-0 grid-cols-[minmax(2.5rem,max-content)_3.5rem_2.25rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 text-[11px] leading-4 text-muted-foreground">
       <UsageLine
         label={
           session?.windowMinutes === 300
