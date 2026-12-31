@@ -70,7 +70,8 @@ import { hydrateAgentReadState, sanitizeTaskResumeState } from './ui-slice-hydra
 import { hydrateStatusBarItems } from './ui-slice-hydration-status-bar-items'
 import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../../shared/prompt-upstream'
 
-const MAX_LEFT_SIDEBAR_WIDTH = 500
+// components/sidebar/index.tsx MAX_WIDTH 와 같게 둔다(12-31 사용자 요청으로 640).
+const MAX_LEFT_SIDEBAR_WIDTH = 640
 const MAX_RIGHT_SIDEBAR_WIDTH = 4000
 /** Builds hydration actions that reconcile authoritative UI state without discarding pending local edits. */
 export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Partial<UISlice> {

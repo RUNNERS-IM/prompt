@@ -71,6 +71,27 @@ html.native-shell .prompt-sidebar-column .prompt-sidebar {
   outline: none;
 }
 
+/* Why: 2026-12-31 사용자 「왼쪽 사이드 바 크기 조절 가능하게」. 카드가 둘레 8px 여백을 두고 떠 있어
+   손잡이(왼쪽 칸 안쪽 끝 6px)와 카드 가장자리 사이에 잡히지 않는 틈이 있었다. 그 틈을 왼쪽 칸 안으로
+   옮기고 손잡이로 덮어, 목록과 카드 사이 어디를 잡아도 끌린다. 겉모양(틈 8px)은 그대로다. */
+html.native-shell .prompt-shell-row.flex-row > .prompt-sidebar-column + .prompt-main-frame {
+  margin-left: 0;
+}
+
+html.native-shell .prompt-shell-row.flex-row > .prompt-sidebar-column .prompt-sidebar,
+html.native-shell .prompt-shell-row.flex-row > .prompt-sidebar-column > .titlebar-left {
+  padding-right: 8px;
+}
+
+html.native-shell
+  .prompt-shell-row.flex-row
+  > .prompt-sidebar-column
+  .prompt-sidebar
+  > [data-sidebar-resize-handle] {
+  right: 0;
+  width: 10px;
+}
+
 /* The tab group wrapper draws a seam toward the sidebar; the card edge replaces it. */
 html.prompt-mac-vibrancy
   .prompt-main-column

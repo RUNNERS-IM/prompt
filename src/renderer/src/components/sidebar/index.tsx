@@ -42,7 +42,7 @@ const ForgetSshWorkspaceDialog = lazyWithRetry(() => import('./ForgetSshWorkspac
 const AgentDashboardSidebarHost = lazyWithRetry(() => import('./AgentDashboardSidebarHost'))
 
 const MIN_WIDTH = 220
-const MAX_WIDTH = 500
+const MAX_WIDTH = 640
 // Straddle the terminal seam so the resize divider sits on the border.
 export const WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME =
   'group absolute -right-1.5 top-0 z-10 flex h-full w-3 cursor-col-resize items-stretch justify-center'
