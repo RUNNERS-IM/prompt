@@ -21,8 +21,13 @@ export function ClaudeAccountPauseButton({
 }: {
   accountId: string
   disabled: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const paused = useClaudeAccountPaused(accountId)
+  // Why: 2026-12-31 사용자 답(계정 칸 카드 1A, 「쉬게두기는 빼고」). 새로 쉬게 두는 단추는 없애고,
+  // 이미 쉬는 계정만 「다시 쓰기」를 남겨 자동 전환에서 빠진 채 묶이지 않게 한다.
+  if (!paused) {
+    return null
+  }
   const toggle = (): void => {
     const { settings, updateSettings } = useAppStore.getState()
     const ids = readClaudePausedAccountIds(settings)
