@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { translate } from '@/i18n/i18n'
 import type { TerminalThemeOption } from '@/lib/terminal-theme'
 import { motionSafeScrollBehavior } from '@/hooks/usePrefersReducedMotion'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 
 type ThemePickerProps = {
   label: string
@@ -93,27 +94,30 @@ export function ThemePicker({
         )}
       />
       <div className="rounded-lg border border-border/50">
-        <div className="flex items-center justify-between border-b border-border/50 px-3 py-2 text-xs text-muted-foreground">
-          <span>
-            {translate('auto.components.settings.SettingsFormControls.fbb428db98', 'Selected:')}{' '}
-            {selectedThemeLabel}
-          </span>
-          <span>
-            {translate('auto.components.settings.SettingsFormControls.4e11f87ca6', 'Showing')}{' '}
-            {visibleThemeCount}
-            {shouldShowThemeQueryLabel
-              ? translate(
-                  'auto.components.settings.SettingsFormControls.c822571b2e',
-                  ' matching "{{value0}}"',
-                  { value0: themeQuery }
-                )
-              : translate(
-                  'auto.components.settings.SettingsFormControls.cb330ef7f8',
-                  ' of {{value0}}',
-                  { value0: themeOptions.length }
-                )}
-          </span>
-        </div>
+        {/* Prompt: 고른 테마는 목록에서 칠해져 보여 「선택됨 · 표시 중」 줄과 그 밑 구분선은 뺀다(2027-01-01). */}
+        {PROMPT_SIMPLE_SETTINGS ? null : (
+          <div className="flex items-center justify-between border-b border-border/50 px-3 py-2 text-xs text-muted-foreground">
+            <span>
+              {translate('auto.components.settings.SettingsFormControls.fbb428db98', 'Selected:')}{' '}
+              {selectedThemeLabel}
+            </span>
+            <span>
+              {translate('auto.components.settings.SettingsFormControls.4e11f87ca6', 'Showing')}{' '}
+              {visibleThemeCount}
+              {shouldShowThemeQueryLabel
+                ? translate(
+                    'auto.components.settings.SettingsFormControls.c822571b2e',
+                    ' matching "{{value0}}"',
+                    { value0: themeQuery }
+                  )
+                : translate(
+                    'auto.components.settings.SettingsFormControls.cb330ef7f8',
+                    ' of {{value0}}',
+                    { value0: themeOptions.length }
+                  )}
+            </span>
+          </div>
+        )}
         <ScrollArea className="h-64">
           <div className="space-y-1 p-2">
             {groupedThemes.map((group) => {

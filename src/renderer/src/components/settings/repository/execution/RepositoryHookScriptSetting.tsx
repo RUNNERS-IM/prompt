@@ -40,12 +40,15 @@ function EnvVarChips(): React.JSX.Element {
   const envVars = getEnvVars()
   return (
     <div className="space-y-1.5">
-      <p className="text-[11px] text-muted-foreground">
-        {translate(
-          'auto.components.settings.RepositoryHooksSection.b2b06c7ce8',
-          'Available environment variables (hover for details):'
-        )}
-      </p>
+      {/* Prompt: 안내 줄은 뺀다. 변수 칩은 마우스를 올리면 설명이 뜬다(2027-01-01 「컴팩하게 · 깔끔하게」). */}
+      {PROMPT_SIMPLE_SETTINGS ? null : (
+        <p className="text-[11px] text-muted-foreground">
+          {translate(
+            'auto.components.settings.RepositoryHooksSection.b2b06c7ce8',
+            'Available environment variables (hover for details):'
+          )}
+        </p>
+      )}
       <TooltipProvider delayDuration={150}>
         <div className="flex flex-wrap gap-1.5">
           {envVars.map(({ name, description }) => (
@@ -209,12 +212,15 @@ export function RepositoryHookScriptSetting({
             rows={getRepositoryHookScriptTextareaRows(value)}
             className="w-full min-w-0 resize-y rounded-lg border border-input bg-muted/20 px-3 py-2 font-mono text-[12px] leading-[1.55] shadow-xs transition-[color,box-shadow] outline-none placeholder:italic placeholder:text-muted-foreground/60 focus-visible:border-ring focus-visible:bg-background focus-visible:ring-[3px] focus-visible:ring-ring/40"
           />
-          <p className="text-[11px] text-muted-foreground">
-            {translate(
-              'auto.components.settings.RepositoryHooksSection.8c2893fae0',
-              'Runs as a single shell script. Saved on this machine.'
-            )}
-          </p>
+          {/* Prompt: 안내 줄은 뺀다(2027-01-01 「컴팩하게 · 깔끔하게」). */}
+          {PROMPT_SIMPLE_SETTINGS ? null : (
+            <p className="text-[11px] text-muted-foreground">
+              {translate(
+                'auto.components.settings.RepositoryHooksSection.8c2893fae0',
+                'Runs as a single shell script. Saved on this machine.'
+              )}
+            </p>
+          )}
         </div>
       ) : (
         <Button

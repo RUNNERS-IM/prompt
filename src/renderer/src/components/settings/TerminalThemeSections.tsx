@@ -289,16 +289,19 @@ export function TerminalThemeCatalogSection({
               'Dark mode preview'
             )
       }
+      // Prompt: 미리보기 안내 줄은 뺀다(2027-01-01 「컴팩하게 · 깔끔하게」).
       description={
-        isLightTarget
-          ? translate(
-              'auto.components.settings.TerminalThemeSections.light_preview_description',
-              'Shows the effective light terminal appearance.'
-            )
-          : translate(
-              'auto.components.settings.TerminalThemeSections.dark_preview_description',
-              'Shows the effective dark terminal appearance.'
-            )
+        PROMPT_SIMPLE_SETTINGS
+          ? undefined
+          : isLightTarget
+            ? translate(
+                'auto.components.settings.TerminalThemeSections.light_preview_description',
+                'Shows the effective light terminal appearance.'
+              )
+            : translate(
+                'auto.components.settings.TerminalThemeSections.dark_preview_description',
+                'Shows the effective dark terminal appearance.'
+              )
       }
       settings={settings}
       systemPrefersDark={systemPrefersDark}

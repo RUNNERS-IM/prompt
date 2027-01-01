@@ -1,5 +1,6 @@
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
 import { Label } from '../ui/label'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import {
   getAgentAwakeDescription,
   getAgentAwakeModeLabel,
@@ -40,10 +41,16 @@ export function AgentAwakeSetting({
         description={description}
         keywords={getAgentAwakeSearchKeywords()}
       >
-        <div className="flex items-start justify-between gap-4 py-2">
+        {/* Prompt: 설명 줄은 빼고 이름과 고르기 칸을 한 줄 가운데에 맞춘다. 빈 설명 칸 때문에
+            이름만 위로 붙고 줄이 높아 보였다(2027-01-01 「컴팩하게 · 깔끔하게」). */}
+        <div
+          className={`flex justify-between gap-4 ${PROMPT_SIMPLE_SETTINGS ? 'items-center py-[13px]' : 'items-start py-2'}`}
+        >
           <div className="min-w-0 flex-1 space-y-0.5">
             <Label className="text-[13px] leading-4">{title}</Label>
-            <p className="text-2xs leading-[14px] text-muted-foreground">{description}</p>
+            {PROMPT_SIMPLE_SETTINGS ? null : (
+              <p className="text-2xs leading-[14px] text-muted-foreground">{description}</p>
+            )}
           </div>
           <SettingsSegmentedControl
             value={mode}

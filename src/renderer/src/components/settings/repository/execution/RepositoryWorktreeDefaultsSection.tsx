@@ -12,6 +12,7 @@ import {
   effectiveExternalWorktreeVisibility,
   isLegacyRepoForExternalWorktreeVisibility
 } from '../../../../../../shared/external-worktree-visibility'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 
 type RepositoryWorktreeDefaultsUpdate = Pick<Repo, 'worktreeBasePath' | 'worktreeBaseRef'> & {
   externalWorktreeVisibility?: Repo['externalWorktreeVisibility'] | null
@@ -194,12 +195,15 @@ export function RepositoryWorktreeDefaultsSection({
           }}
           className="h-9 text-sm"
         />
-        <p className="text-xs text-muted-foreground">
-          {translate(
-            'auto.components.settings.RepositoryPane.15a99d9b9f',
-            'Relative paths resolve from this project root.'
-          )}
-        </p>
+        {/* Prompt: 안내 줄은 뺀다(2027-01-01 「컴팩하게 · 깔끔하게」). */}
+        {PROMPT_SIMPLE_SETTINGS ? null : (
+          <p className="text-xs text-muted-foreground">
+            {translate(
+              'auto.components.settings.RepositoryPane.15a99d9b9f',
+              'Relative paths resolve from this project root.'
+            )}
+          </p>
+        )}
       </SearchableSetting>
     </>
   )

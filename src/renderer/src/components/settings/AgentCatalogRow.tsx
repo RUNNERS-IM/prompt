@@ -358,12 +358,15 @@ export function AgentCatalogRow({
                   />
                 </div>
               )}
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                {translate(
-                  'auto.components.settings.AgentsPane.f9f127d664',
-                  'Override the binary path or name, and edit the default launch arguments or environment for this agent.'
-                )}
-              </p>
+              {/* Prompt: 안내 줄은 뺀다(2027-01-01 「컴팩하게 · 깔끔하게」). */}
+              {PROMPT_SIMPLE_SETTINGS ? null : (
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  {translate(
+                    'auto.components.settings.AgentsPane.f9f127d664',
+                    'Override the binary path or name, and edit the default launch arguments or environment for this agent.'
+                  )}
+                </p>
+              )}
             </div>
           )}
         </div>

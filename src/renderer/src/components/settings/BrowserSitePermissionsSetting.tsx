@@ -19,6 +19,7 @@ import { getBrowserSitePermissionsSearchEntry } from './browser-site-permissions
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host'
 import { useAppStore } from '../../store'
 import { translate } from '@/i18n/i18n'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 
 function SitePermissionRow({
   entry,
@@ -144,7 +145,8 @@ export function BrowserSitePermissionsSetting(): React.JSX.Element {
         ) : null}
       </div>
 
-      {entries?.length === 0 ? (
+      {/* Prompt: 빈 목록 안내 줄은 뺀다(2027-01-01 「컴팩하게 · 깔끔하게」). */}
+      {entries?.length === 0 && !PROMPT_SIMPLE_SETTINGS ? (
         <p className="text-xs text-muted-foreground">
           {translate(
             'settings.browser.sitePermissions.empty',
