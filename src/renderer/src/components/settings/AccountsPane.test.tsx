@@ -263,9 +263,9 @@ function render(
 }
 
 function selectButtons(markup: string): string[] {
-  return [...markup.matchAll(/<button\b[^>]*>Use this account<\/button>/g)].map(
-    ([button]) => button
-  )
+  return [
+    ...markup.matchAll(/<button\b[^>]*>(?:<svg\b[\s\S]*?<\/svg>)?Use this account<\/button>/g)
+  ].map(([button]) => button)
 }
 
 describe('Claude accounts section', () => {

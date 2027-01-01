@@ -1,7 +1,7 @@
 import { isCodexSystemDefaultTwin } from './accounts-pane-runtime'
 import { OtherLogins } from './claude-accounts-on-other-computers'
 import { AccountRowUsage } from './account-row-usage'
-import { AlertTriangle, Loader2, Plus, X } from 'lucide-react'
+import { ArrowLeftRight, AlertTriangle, Loader2, Plus, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { selectCodexProviderAccount } from '@/runtime/runtime-provider-accounts-client'
@@ -249,7 +249,7 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
           ) && (
             <div
               data-account-actions-row=""
-              className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
+              className={`flex w-full items-start justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
                 systemCodexNeedsSignIn
                   ? 'border-destructive/50 bg-destructive/5'
                   : systemCodexActive
@@ -330,6 +330,7 @@ export function renderCodexAccountsSection(model: AccountsPaneSectionModel): Rea
                   disabled={codexAction !== 'idle' || accountRuntimeUnavailable}
                   className="h-6 shrink-0 px-2 text-muted-foreground hover:text-foreground"
                 >
+                  <ArrowLeftRight className="size-3" />
                   {translate('prompt.login.switch', 'Use this account')}
                 </Button>
               )}

@@ -1,7 +1,7 @@
 import { isActiveSystemDefaultTwin } from '@/lib/claude-account-label'
 import { AccountRowUsage } from './account-row-usage'
 /* eslint-disable max-lines -- 이미 400줄을 넘은 계정 칸 그리기 파일. 나누기는 따로 한다. */
-import { Loader2, Plus, RefreshCw, Trash2, X } from 'lucide-react'
+import { ArrowLeftRight, Loader2, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { selectClaudeProviderAccount } from '@/runtime/runtime-provider-accounts-client'
 import { Badge } from '../ui/badge'
@@ -17,13 +17,9 @@ import {
   getProviderAccountRuntime,
   providerAccountIsActiveInView
 } from './provider-account-visibility'
-import { formatAccountTimestamp, getClaudeAccountRuntimeLabel } from './accounts-pane-runtime'
+import { getClaudeAccountRuntimeLabel } from './accounts-pane-runtime'
 import type { AccountsPaneSectionModel } from './accounts-pane-types'
-import {
-  canOfferClaudeSignInLink,
-  ClaudeSignInLinkMenu,
-  withCopiedClaudeLink
-} from './claude-sign-in-link-menu'
+import { withCopiedClaudeLink } from './claude-sign-in-link-menu'
 import {
   ClaudeAccountPauseButton,
   ClaudeAccountPausedBadge,
@@ -167,13 +163,6 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                   ? translate('prompt.settings.account.addClaude', 'Add Claude account')
                   : translate('auto.components.settings.AccountsPane.b0e948a4f9', 'Add Account')}
               </Button>
-              {!isRemoteAccountScope && canOfferClaudeSignInLink(accountRuntime.runtime) ? (
-                <ClaudeSignInLinkMenu
-                  variant="outline"
-                  disabled={addDisabled}
-                  onCopyLink={() => void addClaudeAccount(true)}
-                />
-              ) : null}
             </ButtonGroup>
             {/* Follow the running addition; hide Cancel only when its server prompt already offers it. */}
             {claudeAction === 'adding' && !accountAdditionShownInPrompt('claude', accountOwner) ? (
@@ -210,7 +199,7 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
           ) && (
             <div
               data-account-actions-row=""
-              className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
+              className={`flex w-full items-start justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
                 systemClaudeActive
                   ? 'border-foreground/20 bg-accent/15'
                   : 'border-border/70 hover:border-border hover:bg-accent/8'
@@ -252,6 +241,7 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                   disabled={claudeAction !== 'idle' || accountRuntimeUnavailable}
                   className="h-6 shrink-0 px-2 text-muted-foreground hover:text-foreground"
                 >
+                  <ArrowLeftRight className="size-3" />
                   {translate('prompt.login.switch', 'Use this account')}
                 </Button>
               )}
@@ -336,7 +326,7 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
               <div
                 data-account-actions-row=""
                 key={account.id}
-                className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
+                className={`flex w-full items-start justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
                   isActive
                     ? 'border-foreground/20 bg-accent/15'
                     : 'border-border/70 hover:border-border hover:bg-accent/8'
@@ -373,9 +363,8 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                           )
                         ) : (
                           <>
-                            {account.organizationName ? `${account.organizationName} · ` : null}
+                            {account.organizationName ?? null}
                             <ClaudeAccountPlan accountId={account.id} accounts={claudeAccounts} />
-                            {formatAccountTimestamp(account.lastAuthenticatedAt)}
                           </>
                         )}
                       </span>
@@ -405,6 +394,7 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                         disabled={isBusy || account.needsSignIn}
                         className="h-6 shrink-0 px-2 text-muted-foreground hover:text-foreground"
                       >
+                        <ArrowLeftRight className="size-3" />
                         {translate('prompt.login.switch', 'Use this account')}
                       </Button>
                     )}
@@ -429,13 +419,6 @@ export function renderClaudeAccountsSection(model: AccountsPaneSectionModel): Re
                         )}
                         {translate('accounts.claude.signInAgain', 'Sign in again')}
                       </Button>
-                      {canOfferClaudeSignInLink(accountRuntimeView.runtime) ? (
-                        <ClaudeSignInLinkMenu
-                          variant="ghost"
-                          disabled={isRemoteAccountScope || isBusy}
-                          onCopyLink={() => void reauthenticate(true)}
-                        />
-                      ) : null}
                     </ButtonGroup>
                     <Button
                       variant="ghost"

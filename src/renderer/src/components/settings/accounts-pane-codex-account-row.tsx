@@ -1,5 +1,5 @@
 import { AccountRowUsage } from './account-row-usage'
-import { Loader2, RefreshCw, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, Loader2, RefreshCw, Trash2 } from 'lucide-react'
 import type { CodexRateLimitAccountsState } from '../../../../shared/managed-account-types'
 import { translate } from '@/i18n/i18n'
 import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
@@ -13,7 +13,7 @@ import {
   getProviderAccountRuntime,
   providerAccountIsActiveInView
 } from './provider-account-visibility'
-import { formatAccountTimestamp, getCodexAccountRuntimeLabel } from './accounts-pane-runtime'
+import { getCodexAccountRuntimeLabel } from './accounts-pane-runtime'
 import type { AccountsPaneSectionModel } from './accounts-pane-types'
 
 export function renderCodexAccountRow(
@@ -62,7 +62,7 @@ export function renderCodexAccountRow(
     <div
       data-account-actions-row=""
       key={account.id}
-      className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
+      className={`flex w-full items-start justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
         needsReauthentication
           ? 'border-destructive/50 bg-destructive/5'
           : isActive
@@ -124,7 +124,6 @@ export function renderCodexAccountRow(
               </span>
             ) : null}
             {needsReauthentication ? <span className="shrink-0 opacity-50">•</span> : null}
-            <span className="shrink-0">{formatAccountTimestamp(account.lastAuthenticatedAt)}</span>
           </div>
           {!isRemoteAccountScope && getProviderAccountRuntime(account).runtime === 'host' ? (
             <AccountRowUsage provider="codex" id={account.id} active={isActive} />
@@ -152,6 +151,7 @@ export function renderCodexAccountRow(
               disabled={isBusy}
               className="h-6 shrink-0 px-2 text-muted-foreground hover:text-foreground"
             >
+              <ArrowLeftRight className="size-3" />
               {translate('prompt.login.switch', 'Use this account')}
             </Button>
           )}

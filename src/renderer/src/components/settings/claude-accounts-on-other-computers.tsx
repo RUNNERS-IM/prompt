@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Monitor } from 'lucide-react'
+import { LogIn, RotateCw, Monitor } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/runtime-rpc-client'
 import type { ProviderAccountsSnapshot } from '@/runtime/runtime-provider-accounts-client'
@@ -129,13 +129,14 @@ export function OtherLogins(props: {
         {translate('prompt.login.others', 'Accounts on other computers')}
         <button
           type="button"
-          className="ml-auto"
+          className="ml-auto inline-flex items-center gap-1"
           disabled={!results}
           onClick={() => {
             setResults(null)
             setRefresh((n) => n + 1)
           }}
         >
+          <RotateCw className="size-3" />
           {translate('prompt.login.refresh', 'Reload')}
         </button>
       </div>
@@ -147,18 +148,23 @@ export function OtherLogins(props: {
         <p>{translate('prompt.login.empty', 'No accounts only on other Macs')}</p>
       ) : null}
       {[...missing].map(([email, names]) => (
-        <div key={email} className="flex items-center gap-3 rounded-md bg-muted/30 px-3 py-2">
+        <div
+          key={email}
+          className="flex items-center gap-3 rounded-md border border-border/70 px-3 py-2.5"
+        >
           <span className="min-w-0 flex-1 truncate">
             {email}　{[...names].join(', ')}
           </span>
           <button
             type="button"
+            className="inline-flex items-center gap-1"
             disabled={props.disabled}
             onClick={() => {
               setSelected(email)
               props.onLogin()
             }}
           >
+            <LogIn className="size-3" />
             {translate('prompt.login.add', 'Sign in on this Mac')}
           </button>
         </div>
