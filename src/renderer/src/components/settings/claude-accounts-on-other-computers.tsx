@@ -106,10 +106,10 @@ export function OtherLogins(props: {
   }, [refresh])
   const local = props.here ? new Set(claudeLoginEmails(props.here)) : emails(props.codex!)
   const missing = new Map<string, Set<string>>()
-  const failed: string[] = []
-  for (const { name, snapshot } of results ?? []) {
+  // Why: 2027-01-01 사용자(m2-ultra-1) 「이거 너무 불필요한 정보같아」. 답이 없는 맥은 줄을 따로
+  // 띄우지 않고 그냥 건너뛴다. 다시 읽기로 언제든 다시 묻는다.
+  for (const { snapshot } of results ?? []) {
     if (!snapshot?.[provider] || snapshot.failedProviders?.includes(provider)) {
-      failed.push(name)
       continue
     }
     for (const email of provider === 'claude'
@@ -143,12 +143,9 @@ export function OtherLogins(props: {
         <p>{translate('prompt.login.loading', 'Reading accounts…')}</p>
       ) : error ? (
         <p>{translate('prompt.login.error', 'Could not read the computer list.')}</p>
-      ) : !missing.size && !failed.length ? (
+      ) : !missing.size ? (
         <p>{translate('prompt.login.empty', 'No accounts only on other Macs')}</p>
       ) : null}
-      {failed.map((name) => (
-        <p key={name}>{translate('prompt.login.failed', '{{name}} did not respond.', { name })}</p>
-      ))}
       {[...missing].map(([email, names]) => (
         <div key={email} className="flex items-center gap-3 rounded-md bg-muted/30 px-3 py-2">
           <span className="min-w-0 flex-1 truncate">

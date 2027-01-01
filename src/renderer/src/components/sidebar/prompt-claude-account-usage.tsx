@@ -94,7 +94,7 @@ export function AccountUsage({
   accountId: string | null
   limits: ProviderRateLimits | null
   settingsRow?: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   useEffect(() => {
     if (accountId) {
       rememberAccountUsage(accountId, limits)
@@ -108,12 +108,9 @@ export function AccountUsage({
   )
   const failure = limits?.usageMetadata?.failureKind
   const needsLogin = failure === 'missing-credentials' || failure === 'stale-token'
+  // Why: 2027-01-01 사용자 「너무 불필요한 정보」. 아직 못 읽은 사용량은 안내 줄 없이 비워 둔다.
   if (view.kind === 'empty') {
-    return (
-      <span className="text-[11px] leading-4 text-muted-foreground">
-        {translate('prompt.claudeAccount.noUsage', 'Usage not read yet')}
-      </span>
-    )
+    return null
   }
   if (view.kind === 'live') {
     return <UsageLines session={view.session} weekly={view.weekly} now={now} />
