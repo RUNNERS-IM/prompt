@@ -7,5 +7,6 @@ import type {
 
 export const feedbackApi = {
   submit: (args: FeedbackSubmitArgs): Promise<FeedbackSubmitResult> =>
-    ipcRenderer.invoke('feedback:submit', args)
+    ipcRenderer.invoke('feedback:submit', args),
+  openContact: (): Promise<FeedbackSubmitResult> => ipcRenderer.invoke('feedback:openContact')
 } satisfies PreloadApi['feedback']

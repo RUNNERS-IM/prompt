@@ -23325,10 +23325,10 @@
     },
     "crashReport": {
       "title": "Ilmoita kaatumisesta",
-      "description": "Avaa uuden GitHub-issuen, johon muistiinpanot ja versio on valmiiksi täytetty. GitHub-tili vaaditaan.",
+      "description": "Avaa RUNNERSin yhteydenottosivun selaimessa, sovelluksen versio valmiiksi täytettynä.",
       "cancel": "Peruuta",
-      "open": "Avaa GitHubissa",
-      "opened": "GitHub-issuen sivu avattiin. Raportti lähetetään, kun lähetät sen siellä."
+      "open": "Avaa yhteydenottosivu",
+      "opened": "Yhteydenottosivu avattiin selaimessa."
     },
     "update": {
       "title": "Uusi versio saatavilla",
@@ -23638,6 +23638,9 @@
       "save": "Tallenna",
       "saved": "Tallennettu",
       "network": "Palvelimeen ei saatu yhteyttä. Yritä hetken päästä uudelleen."
+    },
+    "contact": {
+      "button": "Ota yhteyttä"
     }
   }
 }

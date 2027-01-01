@@ -23325,10 +23325,10 @@
     },
     "crashReport": {
       "title": "Crash melden",
-      "description": "Opent een nieuw GitHub-issue met uw notities en de versie al ingevuld. Een GitHub-account is vereist.",
+      "description": "Opent de contactpagina van RUNNERS in je browser, met de app-versie al ingevuld.",
       "cancel": "Annuleren",
-      "open": "Openen in GitHub",
-      "opened": "De GitHub-issuepagina is geopend. De melding wordt pas ingediend als u daar op verzenden klikt."
+      "open": "Contactpagina openen",
+      "opened": "De contactpagina is geopend in je browser."
     },
     "update": {
       "title": "Nieuwe versie beschikbaar",
@@ -23638,6 +23638,9 @@
       "save": "Bewaar",
       "saved": "Bewaard",
       "network": "Kan de server niet bereiken. Probeer het zo opnieuw."
+    },
+    "contact": {
+      "button": "Contact"
     }
   }
 }

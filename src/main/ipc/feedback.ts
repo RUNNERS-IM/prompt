@@ -1,5 +1,6 @@
 import os from 'node:os'
-import { app, ipcMain, shell } from 'electron'
+import { app, ipcMain } from 'electron'
+import { openPromptContact } from './prompt-contact'
 import { readFeedbackImagesDelivered, validateFeedbackImages } from './feedback-image-attachments'
 import type {
   FeedbackImageAttachment,
@@ -181,23 +182,10 @@ async function submitFeedbackWithDiagnosticBundle(
   }
 }
 
-const PROMPT_FEEDBACK_ISSUES_URL = 'https://github.com/RUNNERS-IM/prompt/issues/new'
-const PROMPT_FEEDBACK_MAX_BODY = 4000
-
-async function openPromptFeedbackIssue(
-  args: InternalFeedbackSubmitArgs
-): Promise<FeedbackSubmitResult> {
-  const text = typeof args.feedback === 'string' ? args.feedback : ''
-  const body = [
-    text.slice(0, PROMPT_FEEDBACK_MAX_BODY),
-    '',
-    `Prompt ${app.getVersion()} · ${os.platform()} ${os.release()} · ${os.arch()}`
-  ].join('\n')
-  const url = new URL(PROMPT_FEEDBACK_ISSUES_URL)
-  url.searchParams.set('labels', args.submissionType === 'crash' ? 'crash' : 'feedback')
-  url.searchParams.set('body', body)
+// Prompt: 피드백 · 크래시 신고는 GitHub 이슈 대신 RUNNERS 문의 쪽을 연다(2027-01-01 문의 결정 1A 2A).
+async function openPromptFeedbackContact(): Promise<FeedbackSubmitResult> {
   try {
-    await shell.openExternal(url.toString())
+    await openPromptContact()
     return { ok: true }
   } catch (error) {
     return { ok: false, ...errorFailure(error) }
@@ -209,7 +197,7 @@ export async function submitFeedback(
 ): Promise<FeedbackSubmitResult> {
   // Prompt: feedback goes to our issue tracker instead of Orca's servers.
   if (PROMPT_BLOCK_UPSTREAM_SERVICES) {
-    return openPromptFeedbackIssue(args)
+    return openPromptFeedbackContact()
   }
   // Ignore discarded crash-lane images instead of rejecting over unused attachments.
   if (args.submissionType !== 'crash' && args.images !== undefined) {
@@ -249,6 +237,8 @@ export async function submitFeedback(
 }
 
 export function registerFeedbackHandlers(): void {
+  ipcMain.removeHandler('feedback:openContact')
+  ipcMain.handle('feedback:openContact', () => openPromptFeedbackContact())
   ipcMain.removeHandler('feedback:submit')
   ipcMain.handle('feedback:submit', (_event, args: FeedbackSubmitArgs) => {
     // Validate before typed-array normalization can expand hostile renderer input.

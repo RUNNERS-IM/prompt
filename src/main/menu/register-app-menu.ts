@@ -1,4 +1,4 @@
-import { BrowserWindow, Menu, app, shell } from 'electron'
+import { BrowserWindow, Menu, app } from 'electron'
 import {
   formatKeybindingList,
   getEffectiveKeybindingsForAction,
@@ -11,7 +11,8 @@ import { createAppMenuSelectionItem, resolveNativeEditTarget } from './app-menu-
 import { createAppMenuQuitItems, type AppMenuQuitHandlers } from './app-menu-quit-item'
 import { createAppMenuReloadAndDevToolsItems } from './app-menu-reload-devtools-items'
 import { createPromptWindowMenu } from './prompt-window-menu'
-import { PROMPT_BLOCK_UPSTREAM_SERVICES, PROMPT_ISSUES_URL } from '../../shared/prompt-upstream'
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../shared/prompt-upstream'
+import { openPromptContact } from '../ipc/prompt-contact'
 import { createPromptAboutItem } from './prompt-app-menu-about-item'
 
 export type AppearanceMenuState = {
@@ -132,10 +133,10 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     click: (_menuItem, window) => onOpenCrashReport(window)
   }
 
-  // Prompt: same wording and same page (the issue list) as the menu bar menu's "Help & Feedback".
+  // Prompt: same wording and same page (runners.im/contact) as the menu bar menu's "Help & Feedback".
   const sendFeedbackItem: Electron.MenuItemConstructorOptions = {
     label: translateMain('tray.helpFeedback', 'Help & Feedback'),
-    click: () => void shell.openExternal(PROMPT_ISSUES_URL)
+    click: () => void openPromptContact()
   }
 
   const macAppMenu: Electron.MenuItemConstructorOptions = {

@@ -66,10 +66,10 @@
     },
     "crashReport": {
       "title": "回報當機問題",
-      "description": "會開啟新的 GitHub issue，並自動填入您的備註與版本。需要 GitHub 帳號。",
+      "description": "在瀏覽器中開啟 RUNNERS 聯絡頁面，並預先填好 App 版本。",
       "cancel": "取消",
-      "open": "在 GitHub 中開啟",
-      "opened": "已開啟 GitHub issue 頁面。在該頁面送出後，回報才會建立。"
+      "open": "開啟聯絡頁面",
+      "opened": "已在瀏覽器中開啟聯絡頁面。"
     },
     "update": {
       "title": "有新版本可用",
@@ -518,6 +518,9 @@
       "save": "儲存",
       "saved": "已儲存",
       "network": "無法連線到伺服器，請稍後再試。"
+    },
+    "contact": {
+      "button": "聯絡我們"
     }
   },
   "agentLaunch": {

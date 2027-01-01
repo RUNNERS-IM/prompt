@@ -66,10 +66,10 @@
     },
     "crashReport": {
       "title": "报告崩溃",
-      "description": "将打开新的 GitHub 议题，并自动填入您的备注和版本号。需要 GitHub 账号。",
+      "description": "在浏览器中打开 RUNNERS 联系页面，并预先填好应用版本。",
       "cancel": "取消",
-      "open": "在 GitHub 中打开",
-      "opened": "已打开 GitHub 议题页面。在该页面提交后，报告才会提交成功。"
+      "open": "打开联系页面",
+      "opened": "已在浏览器中打开联系页面。"
     },
     "update": {
       "title": "有新版本可用",
@@ -518,6 +518,9 @@
       "save": "保存",
       "saved": "已保存",
       "network": "无法连接服务器，请稍后再试。"
+    },
+    "contact": {
+      "button": "联系我们"
     }
   },
   "agentLaunch": {

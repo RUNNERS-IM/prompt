@@ -21,6 +21,21 @@ export const PROMPT_ISSUES_URL = `${PROMPT_REPO_URL}/issues`
 export const PROMPT_NEW_ISSUE_URL = `${PROMPT_ISSUES_URL}/new`
 export const PROMPT_RELEASES_URL = `${PROMPT_REPO_URL}/releases`
 
+/**
+ * Why: 2027-01-01 runners-wiki 문의 결정 1A 2A. 앱의 문의 · 피드백 · 크래시 신고는 GitHub 이슈가 아니라
+ * RUNNERS 사이트 문의 쪽으로 간다. 여섯 앱(Split · Prompt · Monitor · Remotrol · Draw · Office)이 같은 주소 꼴을 쓴다.
+ */
+export const PROMPT_CONTACT_URL = 'https://runners.im/contact'
+
+/** https://runners.im/contact?app=Prompt&v=<판>&os=<macOS 26.5 같은 값> (URLSearchParams 가 주소 인코딩을 맡는다). */
+export function buildPromptContactUrl(version: string, osName: string): string {
+  const url = new URL(PROMPT_CONTACT_URL)
+  url.searchParams.set('app', 'Prompt')
+  url.searchParams.set('v', version)
+  url.searchParams.set('os', osName)
+  return url.toString()
+}
+
 /** Shown wherever an Orca cloud feature (account, relay, sharing) would have started. */
 export const PROMPT_CLOUD_UNAVAILABLE_MESSAGE =
   'Prompt has no cloud account. Sign-in, relay and sharing are turned off.'

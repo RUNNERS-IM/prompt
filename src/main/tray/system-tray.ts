@@ -27,7 +27,7 @@ export type SystemTrayOptions = {
   onOpenSettings: () => void
   /** Open one more Prompt window (the app menu's Window › New Window); omitted hides the row. */
   onNewWindow?: () => void
-  /** Open the Help & Feedback page (GitHub issues). */
+  /** Open the Help & Feedback page (runners.im/contact). */
   onOpenHelp: () => void
   /** Restart the app (Prompt adds the row under Help & Feedback); omitted hides the row. */
   onRestart?: () => void

@@ -24107,10 +24107,10 @@
     },
     "crashReport": {
       "title": "Zgłoś awarię",
-      "description": "Otwiera nowy issue na GitHubie z Twoimi notatkami i wypełnioną wersją. Wymagane jest konto GitHub.",
+      "description": "Otwiera stronę kontaktową RUNNERS w przeglądarce z wpisaną wersją aplikacji.",
       "cancel": "Anuluj",
-      "open": "Otwórz w GitHub",
-      "opened": "Otwarto stronę issue na GitHubie. Zgłoszenie zostanie utworzone po jego wysłaniu na tej stronie."
+      "open": "Otwórz stronę kontaktową",
+      "opened": "Otwarto stronę kontaktową w przeglądarce."
     },
     "update": {
       "title": "Dostępna nowa wersja",
@@ -24422,6 +24422,9 @@
       "save": "Zapisz",
       "saved": "Zapisano",
       "network": "Nie udało się połączyć z serwerem. Spróbuj za chwilę."
+    },
+    "contact": {
+      "button": "Kontakt"
     }
   }
 }

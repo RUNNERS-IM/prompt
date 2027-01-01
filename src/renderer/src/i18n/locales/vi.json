@@ -22934,10 +22934,10 @@
     },
     "crashReport": {
       "title": "Báo cáo sự cố",
-      "description": "Mở issue GitHub mới với ghi chú của bạn và phiên bản đã điền sẵn. Cần có tài khoản GitHub.",
+      "description": "Mở trang liên hệ RUNNERS trong trình duyệt, phiên bản ứng dụng đã được điền sẵn.",
       "cancel": "Hủy",
-      "open": "Mở trong GitHub",
-      "opened": "Đã mở trang issue GitHub. Báo cáo sẽ được gửi sau khi bạn gửi ở đó."
+      "open": "Mở trang liên hệ",
+      "opened": "Đã mở trang liên hệ trong trình duyệt."
     },
     "update": {
       "title": "Có phiên bản mới",
@@ -23246,6 +23246,9 @@
       "save": "Lưu",
       "saved": "Đã lưu",
       "network": "Không kết nối được máy chủ. Hãy thử lại sau giây lát."
+    },
+    "contact": {
+      "button": "Liên hệ"
     }
   }
 }

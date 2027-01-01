@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { ExternalLink, Github } from 'lucide-react'
+import { ExternalLink, Mail } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,12 +25,8 @@ import { SidebarFeedbackImageAttachments } from './SidebarFeedbackImageAttachmen
 import { useSidebarFeedbackEnvironmentPrefill } from './use-sidebar-feedback-environment-prefill'
 import { useSidebarFeedbackImages } from './use-sidebar-feedback-images'
 import { openAppHttpLink } from '@/lib/app-http-link-open'
-import {
-  PROMPT_BLOCK_UPSTREAM_SERVICES,
-  PROMPT_ISSUES_URL
-} from '../../../../shared/prompt-upstream'
+import { PROMPT_BLOCK_UPSTREAM_SERVICES } from '../../../../shared/prompt-upstream'
 
-const GITHUB_ISSUES_URL = `${PROMPT_ISSUES_URL}/`
 const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
 const X_URL = 'https://x.com/orca_build'
 
@@ -280,13 +276,10 @@ export function SidebarFeedbackDialog({
               variant="outline"
               size="sm"
               className="h-8 text-xs"
-              onClick={(event) => openAppHttpLink(GITHUB_ISSUES_URL, { event })}
+              onClick={() => void window.api.feedback.openContact()}
             >
-              <Github className="size-3.5" />
-              {translate(
-                'auto.components.sidebar.SidebarFeedbackDialog.d245c4ef6c',
-                'GitHub issues'
-              )}
+              <Mail className="size-3.5" />
+              {translate('prompt.contact.button', 'Contact')}
               <ExternalLink className="size-3.5" />
             </Button>
             {/* Prompt: Orca's Discord and X accounts are not ours. */}

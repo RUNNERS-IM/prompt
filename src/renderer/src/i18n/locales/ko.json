@@ -23165,6 +23165,9 @@
       "save": "저장",
       "saved": "저장됨",
       "network": "서버에 연결하지 못했습니다. 잠시 뒤 다시 해 보세요."
+    },
+    "contact": {
+      "button": "문의"
     }
   },
   "wslDriveProject": {

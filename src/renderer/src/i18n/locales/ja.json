@@ -66,10 +66,10 @@
     },
     "crashReport": {
       "title": "クラッシュを報告",
-      "description": "メモとバージョンを入力済みの新しい GitHub Issue を開きます。GitHub アカウントが必要です。",
+      "description": "ブラウザで RUNNERS のお問い合わせページを開きます。アプリのバージョンは入力済みです。",
       "cancel": "キャンセル",
-      "open": "GitHub で開く",
-      "opened": "GitHub の Issue ページを開きました。レポートはそこで送信すると提出されます。"
+      "open": "お問い合わせページを開く",
+      "opened": "ブラウザでお問い合わせページを開きました。"
     },
     "update": {
       "title": "新バージョンがあります",
@@ -518,6 +518,9 @@
       "save": "保存",
       "saved": "保存しました",
       "network": "サーバーに接続できませんでした。しばらくしてからもう一度お試しください。"
+    },
+    "contact": {
+      "button": "お問い合わせ"
     }
   },
   "agentLaunch": {

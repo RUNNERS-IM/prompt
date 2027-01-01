@@ -23335,10 +23335,10 @@
     },
     "crashReport": {
       "title": "Report a crash",
-      "description": "Opens a new GitHub issue with your notes and the version filled in. A GitHub account is required.",
+      "description": "Opens the RUNNERS contact page in your browser with the app version filled in.",
       "cancel": "Cancel",
-      "open": "Open in GitHub",
-      "opened": "Opened the GitHub issue page. The report is filed once you submit it there."
+      "open": "Open contact page",
+      "opened": "Opened the contact page in your browser."
     },
     "update": {
       "title": "New version available",
@@ -23665,6 +23665,9 @@
       "save": "Save",
       "saved": "Saved",
       "network": "Could not reach the server. Try again in a moment."
+    },
+    "contact": {
+      "button": "Contact"
     }
   }
 }

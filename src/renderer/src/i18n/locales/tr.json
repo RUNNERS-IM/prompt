@@ -66,10 +66,10 @@
     },
     "crashReport": {
       "title": "Çökme bildir",
-      "description": "Notlarınız ve sürüm bilgisi doldurulmuş yeni bir GitHub sorunu açar. GitHub hesabı gerekir.",
+      "description": "RUNNERS iletişim sayfasını tarayıcıda, uygulama sürümü doldurulmuş olarak açar.",
       "cancel": "İptal",
-      "open": "GitHub'da aç",
-      "opened": "GitHub sorun sayfası açıldı. Bildirim, orada gönderdiğinizde oluşturulur."
+      "open": "İletişim sayfasını aç",
+      "opened": "İletişim sayfası tarayıcıda açıldı."
     },
     "update": {
       "title": "Yeni sürüm mevcut",
@@ -523,6 +523,9 @@
       "save": "Kaydet",
       "saved": "Kaydedildi",
       "network": "Sunucuya ulaşılamadı. Biraz sonra yeniden deneyin."
+    },
+    "contact": {
+      "button": "İletişim"
     }
   },
   "agentLaunch": {

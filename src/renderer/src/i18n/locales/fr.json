@@ -66,10 +66,10 @@
     },
     "crashReport": {
       "title": "Signaler un plantage",
-      "description": "Ouvre un nouveau ticket GitHub avec vos notes et la version déjà renseignées. Un compte GitHub est requis.",
+      "description": "Ouvre la page de contact RUNNERS dans le navigateur, avec la version de l’app déjà remplie.",
       "cancel": "Annuler",
-      "open": "Ouvrir dans GitHub",
-      "opened": "La page du ticket GitHub est ouverte. Le rapport est envoyé dès que vous le soumettez sur cette page."
+      "open": "Ouvrir la page de contact",
+      "opened": "La page de contact s’est ouverte dans le navigateur."
     },
     "update": {
       "title": "Nouvelle version disponible",
@@ -527,6 +527,9 @@
       "save": "Enregistrer",
       "saved": "Enregistré",
       "network": "Impossible de joindre le serveur. Réessayez dans un instant."
+    },
+    "contact": {
+      "button": "Contact"
     }
   },
   "agentLaunch": {

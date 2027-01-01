@@ -22934,10 +22934,10 @@
     },
     "crashReport": {
       "title": "Laporkan crash",
-      "description": "Membuka issue GitHub baru dengan catatan Anda dan versi yang sudah terisi. Akun GitHub diperlukan.",
+      "description": "Membuka halaman kontak RUNNERS di browser dengan versi aplikasi sudah terisi.",
       "cancel": "Batal",
-      "open": "Buka di GitHub",
-      "opened": "Halaman issue GitHub dibuka. Laporan dibuat setelah dikirim di sana."
+      "open": "Buka halaman kontak",
+      "opened": "Halaman kontak sudah dibuka di browser."
     },
     "update": {
       "title": "Versi baru tersedia",
@@ -23246,6 +23246,9 @@
       "save": "Simpan",
       "saved": "Tersimpan",
       "network": "Tidak dapat menjangkau server. Coba lagi sebentar lagi."
+    },
+    "contact": {
+      "button": "Kontak"
     }
   }
 }

@@ -9,10 +9,9 @@ import { projectViewErrorMessage } from './project-view-error-copy'
 import { isRenderableProjectViewLayout } from '../../../../shared/github/project-types'
 import type { GitHubProjectViewSummary } from '../../../../shared/github/project-types'
 import type { GitHubProjectViewError } from '../../../../shared/github/project-result-types'
-import { openAppHttpLink } from '@/lib/app-http-link-open'
-import { PROMPT_NEW_ISSUE_URL } from '../../../../shared/prompt-upstream'
+import { PROMPT_CONTACT_URL } from '../../../../shared/prompt-upstream'
 
-const ORCA_FEATURE_REQUEST_URL = PROMPT_NEW_ISSUE_URL
+const ORCA_FEATURE_REQUEST_URL = PROMPT_CONTACT_URL
 
 export function ProjectViewTabStrip({
   views,
@@ -124,7 +123,7 @@ function ProjectViewTab({
             type="button"
             size="xs"
             variant="outline"
-            onClick={(event) => openAppHttpLink(ORCA_FEATURE_REQUEST_URL, { event })}
+            onClick={() => void window.api.feedback.openContact()}
           >
             {translate(
               'auto.components.github.project.ProjectViewWrapper.4d2a77a119',

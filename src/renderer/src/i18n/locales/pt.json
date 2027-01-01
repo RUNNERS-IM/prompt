@@ -66,10 +66,10 @@
     },
     "crashReport": {
       "title": "Relatar uma falha",
-      "description": "Abre uma nova issue no GitHub com suas anotações e a versão já preenchidas. É necessário ter uma conta do GitHub.",
+      "description": "Abre a página de contato da RUNNERS no navegador com a versão do app já preenchida.",
       "cancel": "Cancelar",
-      "open": "Abrir no GitHub",
-      "opened": "A página da issue do GitHub foi aberta. O relatório só é registrado depois que você o enviar lá."
+      "open": "Abrir página de contato",
+      "opened": "A página de contato foi aberta no navegador."
     },
     "update": {
       "title": "Nova versão disponível",
@@ -527,6 +527,9 @@
       "save": "Salvar",
       "saved": "Salvo",
       "network": "Não foi possível alcançar o servidor. Tente de novo em instantes."
+    },
+    "contact": {
+      "button": "Contato"
     }
   },
   "agentLaunch": {

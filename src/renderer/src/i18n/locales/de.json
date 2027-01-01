@@ -66,10 +66,10 @@
     },
     "crashReport": {
       "title": "Absturz melden",
-      "description": "Öffnet ein neues GitHub-Issue mit deinen Notizen und der eingetragenen Version. Ein GitHub-Konto ist erforderlich.",
+      "description": "Öffnet die RUNNERS-Kontaktseite im Browser, die App-Version ist bereits eingetragen.",
       "cancel": "Abbrechen",
-      "open": "In GitHub öffnen",
-      "opened": "Die GitHub-Issue-Seite wurde geöffnet. Der Bericht wird erst eingereicht, wenn du ihn dort absendest."
+      "open": "Kontaktseite öffnen",
+      "opened": "Die Kontaktseite wurde im Browser geöffnet."
     },
     "update": {
       "title": "Neue Version verfügbar",
@@ -523,6 +523,9 @@
       "save": "Sichern",
       "saved": "Gesichert",
       "network": "Der Server ist nicht erreichbar. Versuche es gleich noch einmal."
+    },
+    "contact": {
+      "button": "Kontakt"
     }
   },
   "agentLaunch": {

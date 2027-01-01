@@ -32,4 +32,6 @@ export type CrashReportsApi = {
 
 export type FeedbackApi = {
   submit: (args: FeedbackSubmitArgs) => Promise<FeedbackSubmitResult>
+  /** Prompt: runners.im/contact 를 판 번호 · OS 와 함께 브라우저로 연다. */
+  openContact: () => Promise<FeedbackSubmitResult>
 }
