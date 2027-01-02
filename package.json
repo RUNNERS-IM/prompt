@@ -1,6 +1,6 @@
 {
   "name": "orca",
-  "version": "2.7.10201",
+  "version": "2.7.10202",
   "description": "Prompt: run and manage many Claude Code sessions side by side",
   "homepage": "https://github.com/RUNNERS-IM/prompt",
   "author": "RUNNERS",
