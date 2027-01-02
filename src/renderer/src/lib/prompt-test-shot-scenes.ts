@@ -115,6 +115,23 @@ const scenes = {
       }
     })
   },
+  /** 탭 · 터미널 · 세션 메뉴를 찍기 전에 예시 폴더를 프로젝트로 넣고 터미널 탭 하나를 연다.
+   *  빈 시작 화면 위에 메뉴만 뜨면 어느 탭의 메뉴인지 안 보여서다(2027-01-02 흐름판 검수 2번). 열었으면 true. */
+  async openSampleTab(path: string): Promise<boolean> {
+    const repo = await useAppStore.getState().addRepoPath(path, 'folder')
+    if (!repo) {
+      return false
+    }
+    await useAppStore.getState().fetchWorktrees(repo.id)
+    const worktree = useAppStore.getState().worktreesByRepo[repo.id]?.[0]
+    if (!worktree) {
+      return false
+    }
+    const tab = useAppStore.getState().createTab(worktree.id)
+    useAppStore.getState().setActiveWorktree(worktree.id, undefined, { createdTabIds: [tab.id] })
+    toast.dismiss()
+    return true
+  },
   /** 계정 바꾸기 창의 세션 목록을 맨 아래로 내린다(옮길 수 없음 묶음이 보이게). */
   scrollSwitchList(): void {
     const list = document.querySelector('[role="dialog"] .overflow-y-auto')

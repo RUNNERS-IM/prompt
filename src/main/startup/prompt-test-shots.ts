@@ -4,6 +4,9 @@ import { capturePromptMenus } from './prompt-menu-test-shots'
 // 여기에는 Prompt 의 화면을 여는 차례만 둔다(규약: ~/git/runners/_docs/[PROGRAM] 시험 촬영 규약.md).
 // 켜고 끄는 것은 RUNNERS_TEST_SHOTS 하나로만 정한다(개발 전용 분기 뒤에 두지 않아 CI 운영 빌드에서도 찍힌다).
 // 언어를 바꾸려고 설정의 uiLanguage 에 쓰므로, 끝나면 처음 값으로 되돌린 뒤 끈다. 시험은 시험용 사용자 자료 폴더로 돌린다.
+import { mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { app, nativeTheme, type BrowserWindow } from 'electron'
 import { mainProcessState as state } from './main-process-state'
 import {
@@ -23,6 +26,8 @@ const SHOT_WIDTH = 1280
 const SHOT_HEIGHT = 800
 /** 누른 뒤 화면이 다시 그려질 때까지 기다리는 시간. */
 const SETTLE_MS = 1200
+/** 메뉴 촬영용 예시 탭을 이미 열었는지. */
+let sampleTabOpened = false
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -168,6 +173,20 @@ async function promptScenes(window: BrowserWindow, pass: TestShotPass): Promise<
   await scene(window, 'clear')
 
   if (pass.wants('menu')) {
+    // 메뉴가 어느 탭 것인지 보이게 예시 폴더로 탭 하나를 먼저 연다. 폴더 이름만 화면에 나온다.
+    // 언어 · 밝기마다 다시 불리지만 탭은 처음 한 번만 연다. 연 탭은 앱이 기억해 다음 차례에도 남는다.
+    if (!sampleTabOpened) {
+      // 촬영마다 새 폴더를 쓴다. 꺼도 남는 터미널 관리 프로세스가 같은 폴더의 지난 탭을 되살리지 않게.
+      const sample = join(tmpdir(), `prompt-test-shots-${Date.now()}`, 'sample-web')
+      mkdirSync(sample, { recursive: true })
+      sampleTabOpened = await window.webContents.executeJavaScript(
+        `window.__promptTestShotScenes?.openSampleTab(${JSON.stringify(sample)})`
+      )
+      if (!sampleTabOpened) {
+        pass.note('메뉴 촬영 전 예시 탭을 열지 못함')
+      }
+      await pause(SETTLE_MS * 2)
+    }
     await capturePromptMenus(window, pass, SETTLE_MS)
     await closeSettings(window)
   }
