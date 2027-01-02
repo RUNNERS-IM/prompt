@@ -1,3 +1,4 @@
+import { clearHumanTyping } from './human-typing'
 import { ptyIncarnationById } from '../provider/ownership-state'
 import { resolvePtyExecutionHost } from '../provider/registry'
 import {
@@ -132,6 +133,7 @@ function finalizePtyExitForRenderer(
   session.pendingOverflowMarkedPtys.delete(payload.id)
   session.rendererDeliveryRestoreNeededPtys.delete(payload.id)
   lastInputAtByPty.delete(payload.id)
+  clearHumanTyping(payload.id)
   interactiveOutputCharsByPty.delete(payload.id)
   const releasedRendererCredit = getRendererInFlightCharsForPty(session, payload.id)
   session.rendererInFlightTotalChars = Math.max(

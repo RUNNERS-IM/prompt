@@ -1,3 +1,4 @@
+import { clearHumanTyping } from '../delivery/human-typing'
 import { advertisedUrlWatcher } from '../../../ports/advertised-url-watcher'
 import { unregisterPty } from '../../../memory/pty-registry'
 import { forgetCodexPaneAccount } from '../../../codex/codex-pane-account-registry'
@@ -42,6 +43,7 @@ export function clearProviderPtyState(
   ptySizes.delete(id)
   ptyIncarnationById.delete(id)
   lastInputAtByPty.delete(id)
+  clearHumanTyping(id)
   interactiveOutputCharsByPty.delete(id)
   const activeChanged = activeRendererPtys.delete(id)
   visibleRendererPtys.delete(id)

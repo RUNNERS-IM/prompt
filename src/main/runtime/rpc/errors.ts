@@ -86,6 +86,7 @@ const RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   'terminal_handle_stale',
   'terminal_not_writable',
   'agent_not_running',
+  'terminal_user_typing',
   'terminal_exited',
   'terminal_gone',
   'terminal_tab_close_timeout',

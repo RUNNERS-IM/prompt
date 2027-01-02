@@ -8,6 +8,7 @@ import { readRetryRequestFlag } from '../retry-request-flag'
 import { RuntimeClientError } from '../runtime-client'
 import { attachUnverifiedTerminalPromptRecovery } from '../runtime/terminal-prompt-mutation-recovery'
 import { getTerminalHandle } from '../selectors'
+import { callWaitingForHumanTyping } from '../human-typing-wait'
 
 type TerminalSendResult = { send: RuntimeTerminalSend; warnings?: string[] }
 
@@ -83,7 +84,7 @@ function terminalSend(guarded: boolean): CommandHandler {
         ? { legacyTerminalPrompt: true as const }
         : undefined
     const method = guarded ? 'terminal.sendToAgent' : 'terminal.send'
-    const result = await (
+    const result = await callWaitingForHumanTyping(() =>
       options
         ? client.call<TerminalSendResult>(method, params, options)
         : client.call<TerminalSendResult>(method, params)

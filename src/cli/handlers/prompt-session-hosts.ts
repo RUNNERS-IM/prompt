@@ -1,3 +1,4 @@
+import { HUMAN_TYPING_MAX_WAIT_MS } from '../human-typing-wait'
 import { runProcess } from '@orca/process-host'
 import { randomBytes } from 'node:crypto'
 import { statSync } from 'node:fs'
@@ -181,7 +182,8 @@ export async function sendToHost(
     const output = await run(
       'ssh',
       [...SSH_OPTIONS, host, remoteCommand(forwardedSendArgs(flags, message))],
-      SEND_TIMEOUT_MS + waitSubmitSeconds * 1000
+      // 그 맥에서 사람이 입력칸에 쓰는 중이면 그쪽 명령이 기다리므로 그만큼 더 기다린다.
+      SEND_TIMEOUT_MS + HUMAN_TYPING_MAX_WAIT_MS + waitSubmitSeconds * 1000
     ).catch((error: unknown) => {
       if (
         error instanceof Error &&

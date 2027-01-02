@@ -21,6 +21,7 @@ import {
   observeReplayedTerminalPrompt
 } from './terminal-prompt-receipt'
 import { observeQuestionAnswerSend } from './terminal-send-question-answered'
+import { isHumanComposing, userTypingError } from './terminal-human-typing-guard'
 
 // Every refused send reports the same zero-byte result, with the guard's reason when it has one.
 function refusedSend(
@@ -102,6 +103,19 @@ function terminalSend(
     }
     if (leaf?.ptyId && isTerminalInputPaused(runtime, leaf.ptyId, inputSource)) {
       return refusedSend(params.terminal)
+    }
+    // Prompt: 명령(prompt session send · terminal send)이 보낸 글은 사람이 입력칸에 쓰는 중이면 넣지 않는다.
+    if (
+      leaf?.ptyId &&
+      params.client?.id === 'orca-cli' &&
+      (params.text || params.enter === true) &&
+      (await isHumanComposing({
+        handle: params.terminal,
+        ptyId: leaf.ptyId,
+        readScreen: (handle) => runtime.readTerminal(handle, { screen: true, limit: 40 })
+      }))
+    ) {
+      throw userTypingError()
     }
     if (
       leaf?.ptyId &&

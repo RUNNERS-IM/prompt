@@ -13,6 +13,7 @@ import { tryGetProviderForPty } from '../provider/registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host'
 import type { TerminalInputKind } from '../../../../shared/terminal-input-kind'
 import { interactiveOutputCharsByPty, lastInputAtByPty } from '../delivery/visibility-state'
+import { recordHumanTyping } from '../delivery/human-typing'
 import { isSettledWrite, type WriteSettlement } from '../../../../shared/pty-write-settlement'
 import {
   isPromptExtraWindowSender,
@@ -216,6 +217,7 @@ export function createPtyWriteInput(deps: {
 
   const noteRendererPtyInput = (args: PtyWritePayload): void => {
     lastInputAtByPty.set(args.id, performance.now())
+    recordHumanTyping(args.id, args.inputKind, args.data)
     interactiveOutputCharsByPty.set(args.id, 0)
     runtime?.terminalRunFacts?.recordInput(args.id, args.inputKind, args.data)
     runtime?.noteRemoteDesktopHostInput(args.id, args.inputKind, args.data)
