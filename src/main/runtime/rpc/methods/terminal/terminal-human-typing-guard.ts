@@ -11,7 +11,7 @@ export const HUMAN_DRAFT_MAX_AGE_MS = 30 * 60_000
 export const TERMINAL_USER_TYPING_CODE = 'terminal_user_typing'
 
 // Claude 입력칸은 「❯ 」, Codex 는 「› 」로 시작한다.
-const PROMPT_LINE = /^\s*[❯›](.*)$/
+const PROMPT_LINE = /^\s*[\u276f\u203a](.*)$/
 
 /** 화면 끝쪽 입력칸 줄에 글이 있는지. 입력칸이 안 보이면 null. */
 export function promptLineHasText(tail: string[]): boolean | null {
