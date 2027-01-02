@@ -17,6 +17,10 @@ runs:
       with:
         package-json-file: ${{ inputs.package-json-file }}
         install: false
+        # Why: self-hosted Macs host runners for other repos too, and the default ~/setup-pnpm is
+        # shared by all of them. Another repo reinstalled a newer pnpm there mid-run, and the
+        # frozen mobile install then rewrote the lockfile. Each runner install gets its own folder.
+        dest: ${{ runner.environment == 'self-hosted' && format('{0}/setup-pnpm', runner.tool_cache) || '~/setup-pnpm' }}
 
     - name: Setup Node.js for the npm fallback
       if: steps.primary.outcome == 'failure'
