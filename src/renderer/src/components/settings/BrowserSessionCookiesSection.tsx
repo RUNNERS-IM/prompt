@@ -163,35 +163,38 @@ export function BrowserSessionCookiesSection({
           />
         ))}
       </div>
-      <div data-google-clear-row="" className="flex items-center justify-between gap-3 pt-3">
-        <div data-google-clear-copy="" className="min-w-0 space-y-0.5">
-          <Label>{translate('browser.googleCookieClear.heading', 'Google cookies')}</Label>
-          <p className="text-xs text-muted-foreground">
-            {translate(
-              'browser.googleCookieClear.explanation',
-              "Google ties its sign-ins to the browser they were made in, so Orca doesn't import Google cookies from other browsers. If Google is stuck on the wrong account or keeps signing you out, clear Google cookies from the active profile, then sign in to Google again in Orca. Other sites stay signed in."
-            )}
-          </p>
-          {googleCookieClear.available === false ? (
+      {/* Prompt: 「Google 쿠키」 줄과 지우기 단추는 설정에서 뺐다(2027-01-02 답 3A). */}
+      {PROMPT_SIMPLE_SETTINGS ? null : (
+        <div data-google-clear-row="" className="flex items-center justify-between gap-3 pt-3">
+          <div data-google-clear-copy="" className="min-w-0 space-y-0.5">
+            <Label>{translate('browser.googleCookieClear.heading', 'Google cookies')}</Label>
             <p className="text-xs text-muted-foreground">
               {translate(
-                'browser.googleCookieClear.unavailable',
-                'Unavailable for this profile on the selected host.'
+                'browser.googleCookieClear.explanation',
+                "Google ties its sign-ins to the browser they were made in, so Orca doesn't import Google cookies from other browsers. If Google is stuck on the wrong account or keeps signing you out, clear Google cookies from the active profile, then sign in to Google again in Orca. Other sites stay signed in."
               )}
             </p>
-          ) : null}
+            {googleCookieClear.available === false ? (
+              <p className="text-xs text-muted-foreground">
+                {translate(
+                  'browser.googleCookieClear.unavailable',
+                  'Unavailable for this profile on the selected host.'
+                )}
+              </p>
+            ) : null}
+          </div>
+          <Button
+            variant="destructive"
+            size="xs"
+            data-google-cookie-clear=""
+            className="shrink-0"
+            disabled={!googleCookieClear.available || googleCookieClear.busy}
+            onClick={() => void googleCookieClear.onClick()}
+          >
+            {translate('browser.googleCookieClear.action', 'Clear Google cookies…')}
+          </Button>
         </div>
-        <Button
-          variant="destructive"
-          size="xs"
-          data-google-cookie-clear=""
-          className="shrink-0"
-          disabled={!googleCookieClear.available || googleCookieClear.busy}
-          onClick={() => void googleCookieClear.onClick()}
-        >
-          {translate('browser.googleCookieClear.action', 'Clear Google cookies…')}
-        </Button>
-      </div>
+      )}
     </SearchableSetting>
   )
 }

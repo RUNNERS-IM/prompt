@@ -262,6 +262,7 @@ export function SshPane({ addTargetIntentSignal }: SshPaneProps): React.JSX.Elem
       <SshHostsHeaderPortal>
         <SshHostsHeaderActions
           syncing={syncing}
+          hostCount={targets.length}
           onSync={() => void sync()}
           onAdd={openAddTargetForm}
           onRestoreRemoved={() => setRestoreOpen(true)}

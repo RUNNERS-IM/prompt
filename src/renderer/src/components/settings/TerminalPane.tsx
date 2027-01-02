@@ -368,6 +368,8 @@ export function TerminalPane({
         searchQuery={searchQuery}
       />
     ) : null,
+    // Prompt: 뒤에서 살아 있는 터미널 목록(긴 번호 줄)은 설정에서 뺐다(2027-01-02 답 1A).
+    !PROMPT_SIMPLE_SETTINGS &&
     matchesSettingsSearch(searchQuery, getManageSessionsSearchEntries()) ? (
       <ManageSessionsSection key="manage-sessions" />
     ) : null,

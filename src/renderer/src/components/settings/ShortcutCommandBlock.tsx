@@ -15,6 +15,7 @@ import { SearchableSetting } from './SearchableSetting'
 import { ShortcutBindingSubRow } from './ShortcutBindingSubRow'
 import { ShortcutRecorderButton } from './ShortcutRecorderButton'
 import { ShortcutRemoveButton } from './ShortcutRemoveButton'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import type { ShortcutTerminalStatus } from './shortcut-terminal-status'
 import { translate } from '@/i18n/i18n'
 
@@ -135,7 +136,8 @@ export function ShortcutCommandBlock({
               {translate('auto.components.settings.ShortcutCommandBlock.3c83cd7d1c', 'Disabled')}
             </Badge>
           ) : null}
-          {terminalStatus && hasBinding ? (
+          {/* Prompt: 줄마다 붙던 「Prompt 먼저」 · 「터미널 활성」 표는 뺐다. 맨 위 고르기 칸이 같은 것을 정한다(2027-01-02 답 2A). */}
+          {!PROMPT_SIMPLE_SETTINGS && terminalStatus && hasBinding ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Badge

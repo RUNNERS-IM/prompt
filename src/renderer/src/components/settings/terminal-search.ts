@@ -191,7 +191,8 @@ export function getTerminalPaneSearchEntries(platform: {
         ]
       : []),
     ...(PROMPT_SIMPLE_SETTINGS ? [] : getTerminalRightClickToPasteSearchEntry()),
-    ...getManageSessionsSearchEntries(),
+    // Prompt: 「세션 관리」 묶음은 설정에서 뺐다(2027-01-02 답 1A).
+    ...(PROMPT_SIMPLE_SETTINGS ? [] : getManageSessionsSearchEntries()),
     ...getTerminalAdvancedSearchEntries().filter(
       (entry) =>
         !PROMPT_SIMPLE_SETTINGS ||

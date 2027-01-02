@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Loader2,
   MoreHorizontal,
@@ -11,6 +11,7 @@ import {
   X
 } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
+import { PROMPT_SIMPLE_SETTINGS } from '@/lib/prompt-hidden-settings'
 import { ImeInput } from '@/lib/ime-text-field'
 import { Button } from '../ui/button'
 import {
@@ -22,11 +23,14 @@ import {
 
 export function SshHostsHeaderActions({
   syncing,
+  hostCount,
   onSync,
   onAdd,
   onRestoreRemoved
 }: {
   syncing: boolean
+  /** 목록 호스트 수. 바뀌면(지우기 · 되살리기) 지운 호스트 수를 다시 읽는다. */
+  hostCount?: number
   onSync: () => void
   onAdd: () => void
   onRestoreRemoved: () => void
@@ -37,7 +41,10 @@ export function SshHostsHeaderActions({
   const requestRef = useRef(0)
   const loadRemovedCount = (): void => {
     const request = ++requestRef.current
-    setRemovedCount(null)
+    // Prompt: 단추가 이 수로 보였다 숨었다 하므로 다시 읽는 동안에도 앞 수를 둔다.
+    if (!PROMPT_SIMPLE_SETTINGS) {
+      setRemovedCount(null)
+    }
     const apply = (count: number): void => {
       if (request === requestRef.current) {
         setRemovedCount(count)
@@ -49,6 +56,15 @@ export function SshHostsHeaderActions({
       // Unreadable config must not block restore; its dialog explains the result.
       .catch(() => apply(-1))
   }
+  // Prompt: 「···」 메뉴는 「지운 호스트 되살리기」 하나뿐이라 지운 호스트가 있을 때만 보인다(2027-01-02 답 4A).
+  // 그래서 메뉴를 열 때가 아니라 처음 그릴 때와 동기화 · 호스트 수가 바뀔 때 수를 읽는다.
+  useEffect(() => {
+    if (PROMPT_SIMPLE_SETTINGS && !syncing) {
+      loadRemovedCount()
+    }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- loadRemovedCount 는 그릴 때마다 새로 만들어진다.
+  }, [syncing, hostCount])
+  const showMoreMenu = !PROMPT_SIMPLE_SETTINGS || (removedCount !== null && removedCount > 0)
   // An ellipsis promises a dialog, so only the enabled item carries one.
   const restoreLabel =
     removedCount === null
@@ -82,29 +98,34 @@ export function SshHostsHeaderActions({
         <Plus />
         {translate('auto.components.settings.SshPane.addHost', 'Add host')}
       </Button>
-      <DropdownMenu modal={false} onOpenChange={(open) => open && loadRemovedCount()}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={translate(
-              'auto.components.settings.SshPaneToolbar.more',
-              'More SSH host actions'
-            )}
-          >
-            <MoreHorizontal />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            onSelect={onRestoreRemoved}
-            disabled={syncing || removedCount === null || removedCount === 0}
-          >
-            <RotateCcw />
-            {restoreLabel}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {showMoreMenu ? (
+        <DropdownMenu
+          modal={false}
+          onOpenChange={(open) => open && !PROMPT_SIMPLE_SETTINGS && loadRemovedCount()}
+        >
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={translate(
+                'auto.components.settings.SshPaneToolbar.more',
+                'More SSH host actions'
+              )}
+            >
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onSelect={onRestoreRemoved}
+              disabled={syncing || removedCount === null || removedCount === 0}
+            >
+              <RotateCcw />
+              {restoreLabel}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
     </>
   )
 }

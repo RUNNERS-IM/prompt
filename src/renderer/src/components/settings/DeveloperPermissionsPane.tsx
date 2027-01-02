@@ -326,7 +326,10 @@ export function DeveloperPermissionsPane({
                   onRequest={(id) => void request(id)}
                 />
               </div>
-              {permission.id === 'local-network' && <LocalNetworkConnectionTest />}
+              {/* Prompt: 「연결 테스트」 줄은 설정에서 뺐다(2027-01-02 답 5A). */}
+              {!PROMPT_SIMPLE_SETTINGS && permission.id === 'local-network' && (
+                <LocalNetworkConnectionTest />
+              )}
             </div>
           )
         })}
